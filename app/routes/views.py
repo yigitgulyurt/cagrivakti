@@ -414,16 +414,24 @@ def sitene_ekle():
 
 @views_bp.route('/embed/<sehir>')
 def embed_widget(sehir):
-    if not is_latin_only(sehir):
+    canonical_sehir = normalize_city_name(sehir)
+    if canonical_sehir != sehir:
+        query_params = request.query_string.decode('utf-8')
+        if query_params:
+            return redirect(url_for('views.embed_widget', sehir=canonical_sehir) + '?' + query_params, 301)
+        else:
+            return redirect(url_for('views.embed_widget', sehir=canonical_sehir), 301)
+
+    if not is_latin_only(canonical_sehir):
         abort(400)
 
     country_code = request.args.get('country', 'TR')
 
     try:
-        vakitler = PrayerService.get_vakitler(sehir, country_code)
+        vakitler = PrayerService.get_vakitler(canonical_sehir, country_code)
         try:
             yarin         = (datetime.now() + timedelta(days=1)).strftime('%Y-%m-%d')
-            yarin_vakitler = PrayerService.get_vakitler(sehir, country_code, yarin)
+            yarin_vakitler = PrayerService.get_vakitler(canonical_sehir, country_code, yarin)
             if yarin_vakitler:
                 vakitler['yarin'] = {'imsak': yarin_vakitler.get('imsak')}
         except Exception:
@@ -435,17 +443,17 @@ def embed_widget(sehir):
     bg_color   = request.args.get('bg', '')
     text_color = request.args.get('text', '')
 
-    display_name    = CITY_DISPLAY_NAME_MAPPING.get(sehir, sehir.replace('-', ' ').title())
+    display_name    = CITY_DISPLAY_NAME_MAPPING.get(canonical_sehir, canonical_sehir.replace('-', ' ').title())
     widget_version  = current_app.config.get('APP_VERSION', '1.0')
     current_date    = datetime.now().strftime('%Y-%m-%d')
-    version_string  = f"{widget_version}-{sehir}-{current_date}-{theme}-{bg_color}-{text_color}"
+    version_string  = f"{widget_version}-{canonical_sehir}-{current_date}-{theme}-{bg_color}-{text_color}"
     etag            = hashlib.md5(version_string.encode('utf-8')).hexdigest()
 
     if request.if_none_match and request.if_none_match.contains(etag):
         return "", 304
 
     response = make_response(render_template('embed/widget.html',
-                                             sehir=sehir,
+                                             sehir=canonical_sehir,
                                              display_name=display_name,
                                              vakitler=vakitler,
                                              theme=theme,
