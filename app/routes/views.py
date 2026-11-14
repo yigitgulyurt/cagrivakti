@@ -962,7 +962,7 @@ def rainmeter_guide():
 
 @views_bp.route('/download-widget')
 def download_widget():
-    directory = os.path.dirname(current_app.root_path)
+    directory = os.path.join(current_app.root_path, 'static', 'data')
     return send_from_directory(directory, 'cagrivakti-widget.rmskin', as_attachment=True)
 
 
