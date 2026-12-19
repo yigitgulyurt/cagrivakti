@@ -1,0 +1,37 @@
+{% macro grid(names, id) -%}
+<div class="city-grid" id="{{ id }}">
+{% for city in names -%}
+    {% set code = countries[city] -%}
+    <a class="city-card content-loaded" href="{{ url_for(endpoint, sehir=city, country=code) }}" data-city="{{ city }}" data-country="{{ country_names.get(code, code) }}">
+        <div class="city-name">{{ get_display_name(city) }}</div>
+        {% if show_times -%}
+        <div class="vakit-bilgisi">
+            {%- if city in times -%}
+                {% set imsak, aksam, tomorrow = times[city] -%}
+                {{ 'Yarın İmsak' if tomorrow else 'İmsak' }}: {{ imsak }}<br>{{ 'İftar' if ramadan_info.is_ramadan else 'Akşam' }}: {{ aksam }}
+            {%- else -%}
+                Vakit bulunamadı
+            {%- endif -%}
+        </div>
+        {%- endif %}
+    </a>
+{% endfor -%}
+</div>
+{%- endmacro %}
+
+{% set endpoint = 'views.sehir_sayfasi' if show_times else 'views.imsakiye_detay' %}
+<noscript><style>.category-content { display: block !important; } .category-tabs, .search-container { display: none; }</style></noscript>
+{% if show_times %}
+<section class="category-content active" id="biggest">
+    {{ grid(featured, 'buyuk-sehirler-grid') }}
+</section>
+{% endif %}
+<section class="category-content{{ '' if show_times else ' active' }}" id="turkey">
+    {% for region, names in regions.items() %}
+    <h2 class="region-title">{{ region }} Bölgesi</h2>
+    {{ grid(names, 'region-' ~ loop.index) }}
+    {% endfor %}
+</section>
+<section class="category-content" id="countries">
+    {{ grid(international, 'countries-grid') }}
+</section>

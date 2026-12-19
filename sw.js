@@ -38,9 +38,7 @@ const PAGE_ASSETS = [
 
 // ── Cross-origin subdomain dosyaları (js. ve css.yigitgulyurt.net.tr) ────────
 const JS_ASSETS = [
-    'https://js.yigitgulyurt.net.tr/cagrivakti/jquery.cagrivakti.js',
     'https://js.yigitgulyurt.net.tr/cagrivakti/inappredirect.cagrivakti.js',
-    'https://js.yigitgulyurt.net.tr/cagrivakti/city-data.cagrivakti.js'
 ];
 
 const CSS_ASSETS = [
@@ -60,6 +58,7 @@ const NO_CACHE_URLS = [
     '/api/sehir/suanki_zaman',
     '/api/daily_content',
     '/api/status',
+    '/manifest.json',
     '/kaynak/under-the-red-sky/jsons/saveState.json',
     '/stream/viewers',
     '/stream/ping',

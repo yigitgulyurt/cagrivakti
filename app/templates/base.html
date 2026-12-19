@@ -125,7 +125,7 @@
           color="#FFC107">
 
     {# ---- PWA ---- #}
-    <link rel="manifest"    href="/manifest.json">
+    <link rel="manifest" href="/manifest.json" crossorigin="use-credentials">
     <meta name="theme-color"                          content="#121212">
     <meta name="msapplication-TileColor"              content="#121212">
     <meta name="msapplication-TileImage"              content="https://yigitgulyurt.net.tr/image/file/cagrivakti/favicon.ico">
@@ -543,23 +543,6 @@
     }
     window.addEventListener('online',  updateOnlineStatus);
     window.addEventListener('offline', updateOnlineStatus);
-
-
-    /* ----------------------------------------------------------------
-       City-aware manifest URL
-       Appends ?city=<saved-city> for targeted caching / shortcuts.
-       ---------------------------------------------------------------- */
-    window.addEventListener('DOMContentLoaded', () => {
-        const cityMatch = document.cookie.match(/user_city=([^;]+)/);
-        if (cityMatch && cityMatch[1]) {
-            const manifestLink = document.querySelector('link[rel="manifest"]');
-            if (manifestLink) {
-                const url = new URL(manifestLink.href, window.location.origin);
-                url.searchParams.set('city', cityMatch[1]);
-                manifestLink.href = url.toString();
-            }
-        }
-    });
 
 
     /* ----------------------------------------------------------------

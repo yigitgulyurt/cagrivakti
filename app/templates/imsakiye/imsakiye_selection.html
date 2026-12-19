@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% set show_times = false %}
 
 {% block title %}İmsakiye {{ current_year }} - İl Seçimi | Çağrı Vakti{% endblock %}
 
@@ -23,96 +24,7 @@
         <button class="category-tab" data-category="countries">Ülkeler</button>
     </nav>
 
-    <section class="category-content active" id="turkey">
-        <h2 class="region-title" data-region="marmara">Marmara Bölgesi</h2>
-        <div class="city-grid" id="Marmara">
-            {% for i in range(12) %}
-            <div class="city-card skeleton-card">
-                <div class="city-name">
-                    <div class="skeleton skeleton-text" style="width: 50%; margin: 0 auto;"></div>
-                </div>
-            </div>
-            {% endfor %}
-        </div>
-
-        <h2 class="region-title" data-region="ege">Ege Bölgesi</h2>
-        <div class="city-grid" id="Ege">
-            {% for i in range(8) %}
-            <div class="city-card skeleton-card">
-                <div class="city-name">
-                    <div class="skeleton skeleton-text" style="width: 50%; margin: 0 auto;"></div>
-                </div>
-            </div>
-            {% endfor %}
-        </div>
-
-        <h2 class="region-title" data-region="akdeniz">Akdeniz Bölgesi</h2>
-        <div class="city-grid" id="Akdeniz">
-            {% for i in range(8) %}
-            <div class="city-card skeleton-card">
-                <div class="city-name">
-                    <div class="skeleton skeleton-text" style="width: 50%; margin: 0 auto;"></div>
-                </div>
-            </div>
-            {% endfor %}
-        </div>
-
-        <h2 class="region-title" data-region="icanadolu">İç Anadolu Bölgesi</h2>
-        <div class="city-grid" id="IcAnadolu">
-            {% for i in range(13) %}
-            <div class="city-card skeleton-card">
-                <div class="city-name">
-                    <div class="skeleton skeleton-text" style="width: 50%; margin: 0 auto;"></div>
-                </div>
-            </div>
-            {% endfor %}
-        </div>
-
-        <h2 class="region-title" data-region="karadeniz">Karadeniz Bölgesi</h2>
-        <div class="city-grid" id="Karadeniz">
-            {% for i in range(17) %}
-            <div class="city-card skeleton-card">
-                <div class="city-name">
-                    <div class="skeleton skeleton-text" style="width: 50%; margin: 0 auto;"></div>
-                </div>
-            </div>
-            {% endfor %}
-        </div>
-
-        <h2 class="region-title" data-region="doguanadolu">Doğu Anadolu Bölgesi</h2>
-        <div class="city-grid" id="DoguAnadolu">
-            {% for i in range(14) %}
-            <div class="city-card skeleton-card">
-                <div class="city-name">
-                    <div class="skeleton skeleton-text" style="width: 50%; margin: 0 auto;"></div>
-                </div>
-            </div>
-            {% endfor %}
-        </div>
-
-        <h2 class="region-title" data-region="guneydoguanadolu">Güneydoğu Anadolu Bölgesi</h2>
-        <div class="city-grid" id="GuneydoguAnadolu">
-            {% for i in range(7) %}
-            <div class="city-card skeleton-card">
-                <div class="city-name">
-                    <div class="skeleton skeleton-text" style="width: 50%; margin: 0 auto;"></div>
-                </div>
-            </div>
-            {% endfor %}
-        </div>
-    </section>
-
-    <section class="category-content" id="countries">
-        <div class="city-grid" id="countries-grid">
-            {% for i in range(61) %}
-            <div class="city-card skeleton-card">
-                <div class="city-name">
-                    <div class="skeleton skeleton-text" style="width: 50%; margin: 0 auto;"></div>
-                </div>
-            </div>
-            {% endfor %}
-        </div>
-    </section>
+    {% include 'city/_cards.html' %}
 </div>
 {% endblock %}
 
@@ -230,6 +142,8 @@
 }
 
 .city-card {
+    text-decoration: none;
+    color: inherit;
     background: var(--dark);
     padding: 20px;
     border-radius: 15px;
@@ -243,10 +157,8 @@
     justify-content: center;
 }
 
-.skeleton-card {
-    cursor: default;
-    pointer-events: none;
-}
+.city-card[hidden] { display: none; }
+
 
 .city-card:hover {
     transform: translateY(-5px);
@@ -295,151 +207,5 @@
 {% endblock %}
 
 {% block footer_js %}
-<script src="https://js.yigitgulyurt.net.tr/cagrivakti/jquery.cagrivakti.js?v={{ app_version }}"></script>
-<script src="https://js.yigitgulyurt.net.tr/cagrivakti/city-data.cagrivakti.js?v={{ app_version }}" defer></script>
-<script>
-const app_version = "{{ app_version }}";
-    $(document).ready(function() {
-        const CITY_MAPPING = {{ CITY_DISPLAY_NAME_MAPPING | tojson | safe if CITY_DISPLAY_NAME_MAPPING else '{}' }};
-
-        function getDisplayName(city) {
-            return CITY_MAPPING[city] || city;
-        }
-
-        // Diğer kategorileri arka planda, kullanıcıyı engellemeden yükle
-        setTimeout(() => {
-            Object.entries(turkiyeSehirleri).forEach(([bolge, sehirler]) => {
-                renderCityGrid(`#${bolge}`, sehirler, 'TR', true);
-            });
-            renderCityGrid('#countries-grid', uluslararasiSehirler, 'AUTO', true);
-        }, 500);
-
-        $('.category-tab').click(function() {
-            const category = $(this).data('category');
-            window.location.hash = category;
-            
-            $('.category-tab').removeClass('active');
-            $(this).addClass('active');
-            $('.category-content').removeClass('active');
-            $(`#${category}`).addClass('active');
-        });
-
-        if (window.location.hash) {
-            const hash = window.location.hash.substring(1);
-            const targetTab = $(`.category-tab[data-category="${hash}"]`);
-            if (targetTab.length) targetTab.click();
-        }
-
-        const requestQueue = [];
-        let isProcessing = false;
-
-        function processQueue() {
-            if (isProcessing || requestQueue.length === 0) return;
-            isProcessing = true;
-            const { url, callback } = requestQueue.shift();
-            
-            $.get(url)
-                .done(callback)
-                .always(() => {
-                    isProcessing = false;
-                    setTimeout(processQueue, 50); // Her istek arası 50ms bekle
-                });
-        }
-
-        function renderCityGrid(containerId, sehirler, countryCode, isLazy) {
-            const grid = $(containerId);
-            
-            // Mevcut kartları temizle ama iskeletleri sadece veri geldikçe değiştir
-            grid.empty();
-
-            for (const item of sehirler) {
-                const sehir = typeof item === 'object' ? item.sehir : item;
-                const ulke = countryCode === 'AUTO' ? (item.code || 'TR') : countryCode;
-                
-                const CACHE_KEY = `cagri_vakitleri-v=${app_version}|${sehir}_${ulke}`;
-                const TODAY = new Date().toISOString().split('T')[0];
-                const cached = localStorage.getItem(CACHE_KEY);
-                let cachedData = null;
-                if (cached) {
-                    const parsed = JSON.parse(cached);
-                    if (parsed.tarih === TODAY) {
-                        cachedData = parsed.data;
-                    }
-                }
-
-                const card = $('<div>')
-                    .addClass('city-card')
-                    .click(function() {
-                        if ($(this).hasClass('skeleton-card')) return;
-                        // İmsakiye detay sayfasına yönlendir
-                        window.location.href = `/imsakiye/${sehir}?country=${ulke}`;
-                    });
-
-                const cityName = $('<div>').addClass('city-name');
-                
-                const IS_RAMADAN = {{ 'true' if ramadan_info.is_ramadan else 'false' }};
-
-                if (cachedData) {
-                    card.addClass('content-loaded');
-                    cityName.text(getDisplayName(sehir));
-                } 
-                else {
-                    card.addClass('skeleton-card');
-                    cityName.append($('<div>').addClass('skeleton skeleton-text').css({width: '50%', margin: '0 auto'}));
-                }
-
-                card.append(cityName);
-                grid.append(card);
-                
-                if (cachedData) continue;
-
-                // API isteğini sıraya ekle - IIFE ile closure sorunu çözüldü
-                (function(sehir, ulke, CACHE_KEY, TODAY, card, cityName) {
-                    const url = `https://cagrivakti.com.tr/api/cagri_vakitleri?v=${app_version}&sehir=${sehir}&ulke=${ulke}`;
-                    const callback = function(data) {
-                        if (data.durum === 'basarili' && data.data?.vakitler) {
-                            localStorage.setItem(CACHE_KEY, JSON.stringify({
-                                tarih: TODAY,
-                                data: data.data.vakitler
-                            }));
-                            card.removeClass('skeleton-card').addClass('content-loaded');
-                            cityName.empty().text(getDisplayName(sehir));
-                        } else if (!card.hasClass('content-loaded')) {
-                            card.removeClass('skeleton-card').addClass('content-loaded');
-                            cityName.empty().text(getDisplayName(sehir));
-                        }
-                    };
-
-                    if (!isLazy) {
-                        $.get(url).done(callback);
-                    } else {
-                        requestQueue.push({ url, callback });
-                        processQueue();
-                    }
-                })(sehir, ulke, CACHE_KEY, TODAY, card, cityName);
-            }
-        }
-
-        $('.search-box').on('input', function() {
-            const searchText = $(this).val().toLowerCase();
-            $('.city-card').each(function() {
-                const text = $(this).text().toLowerCase();
-                $(this).toggle(text.includes(searchText));
-            });
-
-            $('.category-content').each(function() {
-                const content = $(this);
-                if (searchText.length > 0) {
-                    content.find('.region-title').each(function() {
-                        const title = $(this);
-                        const nextGrid = title.next('.city-grid');
-                        title.toggle(nextGrid.find('.city-card:visible').length > 0);
-                    });
-                } else {
-                    $('.region-title').show();
-                }
-            });
-        });
-    });
-</script>
+{% include 'city/_selection_script.html' %}
 {% endblock %}

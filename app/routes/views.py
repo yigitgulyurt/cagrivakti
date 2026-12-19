@@ -1,6 +1,7 @@
 from flask import Blueprint, render_template, request, redirect, url_for, session, make_response, send_from_directory, current_app, abort, flash, jsonify
 from functools import wraps
 from app.services import UserService, PrayerService, get_timezone_for_city, get_daily_content, get_guide_summaries, get_guide_by_slug, get_country_for_city, CITY_DISPLAY_NAME_MAPPING, normalize_city_name
+from app.services.city_cards import card_times, city_groups
 from app.services.dini_gunler_service import DiniGunlerService
 from app.services.milli_gunler_service import MilliGunlerService
 from app.models import ContactMessage, DailyContent, Guide
@@ -128,10 +129,8 @@ def sehir_sayfasi(sehir):
 
 
 @views_bp.route('/sehir')
-@cache.cached(timeout=3600)
+@cache.cached(timeout=60)
 def sehir_secimi():
-    all_cities = UserService.get_sehirler('ALL')
-
     og_image_url = url_for(
         'og.og_image',
         title     = 'İl Seçimi — Çağrı Vakti',
@@ -146,12 +145,8 @@ def sehir_secimi():
     title       = f"İl Seçimi — Çağrı Vakti"
     description = f"Türkiye ve dünya illeri arasından seçiminizi yaparak namaz vakitlerini öğrenin."
 
-    city_data = sorted(
-        [{'name': c, 'country': get_country_for_city(c)} for c in all_cities],
-        key=lambda x: x['name'],
-    )
     return render_template('city/city_selection.html',
-                            cities=city_data,
+                            times=card_times(), **city_groups(),
                             og_image_url=og_image_url,
                             seo_title=title,
                             seo_description=description)
@@ -212,10 +207,9 @@ def imsakiye_secimi():
         _external = True,
     )
 
-    all_cities  = sorted(UserService.get_sehirler('ALL'))
     title       = f"{suanki_yil} Ramazan İmsakiyesi — Çağrı Vakti"
     description = f"Şehrinizi seçin, sahur ve iftar vakitlerini görün."
-    return render_template('imsakiye/imsakiye_selection.html', cities=all_cities, og_image_url=og_image_url, seo_title=title, seo_description=description)
+    return render_template('imsakiye/imsakiye_selection.html', **city_groups(), og_image_url=og_image_url, seo_title=title, seo_description=description)
 
 
 @views_bp.route('/imsakiye/<sehir>')
@@ -1106,10 +1100,8 @@ def serve_manifest():
                 manifest_data['shortcuts'].insert(0, new_shortcut)
 
         response = jsonify(manifest_data)
-        response.headers['Cache-Control']    = 'no-store, no-cache, must-revalidate, proxy-revalidate, max-age=0'
-        response.headers['Pragma']           = 'no-cache'
-        response.headers['Expires']          = '0'
-        response.headers['Surrogate-Control'] = 'no-store'
+        response.headers["Cache-Control"] = "private, max-age=300"
+        response.vary.add("Cookie")
         return response
     except Exception as e:
         current_app.logger.error(f"Manifest generation error: {e}")

@@ -1,0 +1,55 @@
+<script>
+(() => {
+    const tabs = [...document.querySelectorAll('.category-tab')];
+    const sections = document.querySelectorAll('.category-content');
+    const search = document.querySelector('.search-box');
+    const normalize = value => value.toLocaleLowerCase('tr').replaceAll('ı', 'i')
+        .normalize('NFD').replace(/[\u0300-\u036f]/g, '').replaceAll('-', ' ');
+    const cards = [...document.querySelectorAll('.city-card')].map(card => ({
+        card, text: normalize([card.dataset.city, card.dataset.country,
+                               card.querySelector('.city-name').textContent].join(' '))
+    }));
+
+    function select(category) {
+        tabs.forEach(tab => tab.classList.toggle('active', tab.dataset.category === category));
+        sections.forEach(section => section.classList.toggle('active', section.id === category));
+    }
+
+    function fromHash() {
+        const tab = tabs.find(item => item.dataset.category === location.hash.slice(1));
+        select((tab || tabs[0]).dataset.category);
+    }
+
+    tabs.forEach(tab => tab.addEventListener('click', () => {
+        select(tab.dataset.category);
+        history.replaceState(null, '', '#' + tab.dataset.category);
+    }));
+    window.addEventListener('hashchange', fromHash);
+    fromHash();
+
+    search.addEventListener('input', () => {
+        const query = normalize(search.value.trim());
+        for (const {card, text} of cards) card.hidden = !text.includes(query);
+        document.querySelectorAll('.region-title').forEach(title => {
+            title.hidden = !title.nextElementSibling.querySelector('.city-card:not([hidden])');
+        });
+        if (!query) return fromHash();
+        if (!document.querySelector('.category-content.active .city-card:not([hidden])')) {
+            const first = document.querySelector('.city-card:not([hidden])');
+            if (first) select(first.closest('section').id);
+        }
+    });
+
+    {% if show_times %}
+    document.addEventListener('click', event => {
+        const card = event.target.closest('a.city-card');
+        if (!card) return;
+        document.cookie = 'user_city=' + encodeURIComponent(card.dataset.city) + '; path=/; max-age=31536000; SameSite=Lax';
+        try {
+            localStorage.setItem('user_city', card.dataset.city);
+            sessionStorage.setItem('reloadingForPWA', 'true');
+        } catch { /* Depolama kapalıyken bağlantı çalışmaya devam eder. */ }
+    });
+    {% endif %}
+})();
+</script>
