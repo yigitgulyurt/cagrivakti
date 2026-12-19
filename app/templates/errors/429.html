@@ -59,14 +59,14 @@
 <main class="error-wrapper fade-in">
     <section class="error-container">
         <div class="error-icon">
-            <svg class="icon"><use xlink:href="#fa-clock"></use></svg>
+            <svg class="icon"><use xlink:href="{{ sprite_url }}#fa-clock"></use></svg>
         </div>
         <h1>429</h1>
         <p>Çok fazla istek gönderdiniz. Lütfen bir süre bekleyip yeniden deneyiniz.</p>
         
         {% if request.headers.get('X-API-Key') %}
         <div class="alert alert-warning" style="background: rgba(255, 193, 7, 0.1); border: 1px solid #ffc107; color: #ffc107; padding: 15px; border-radius: 12px; margin-bottom: 24px;">
-            <svg class="icon" style="width: 20px; height: 20px; vertical-align: middle; margin-right: 8px;"><use xlink:href="#fa-exclamation-triangle"></use></svg>
+            <svg class="icon" style="width: 20px; height: 20px; vertical-align: middle; margin-right: 8px;"><use xlink:href="{{ sprite_url }}#fa-exclamation-triangle"></use></svg>
             <strong>VIP API Anahtarı Hatası:</strong> Geçersiz bir API anahtarı kullanıyor olabilirsiniz veya anahtarınızın limitleri aşılmış olabilir.
         </div>
         {% endif %}
@@ -78,10 +78,10 @@
 
         <div class="error-actions">
             <a href="{{ url_for('views.index') }}" class="btn btn-primary">
-                <svg class="icon"><use xlink:href="#fa-home"></use></svg> Ana Sayfaya Dön
+                <svg class="icon"><use xlink:href="{{ sprite_url }}#fa-home"></use></svg> Ana Sayfaya Dön
             </a>
             <a href="javascript:location.reload()" class="btn btn-secondary">
-                <svg class="icon"><use xlink:href="#fa-sync"></use></svg> Tekrar Dene
+                <svg class="icon"><use xlink:href="{{ sprite_url }}#fa-sync"></use></svg> Tekrar Dene
             </a>
         </div>
     </section>

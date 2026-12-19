@@ -59,7 +59,7 @@
 <main class="error-wrapper fade-in">
     <section class="error-container">
         <div class="error-icon">
-            <svg class="icon"><use xlink:href="#fa-ban"></use></svg>
+            <svg class="icon"><use xlink:href="{{ sprite_url }}#fa-ban"></use></svg>
         </div>
         <h1>405</h1>
         <p>Bu sayfa için kullanılan HTTP yöntemi desteklenmiyor.</p>
@@ -71,10 +71,10 @@
 
         <div class="error-actions">
             <a href="{{ url_for('views.index') }}" class="btn btn-primary">
-                <svg class="icon"><use xlink:href="#fa-home"></use></svg> Ana Sayfaya Dön
+                <svg class="icon"><use xlink:href="{{ sprite_url }}#fa-home"></use></svg> Ana Sayfaya Dön
             </a>
             <a href="javascript:history.back()" class="btn btn-secondary">
-                <svg class="icon"><use xlink:href="#fa-arrow-left"></use></svg> Geri Git
+                <svg class="icon"><use xlink:href="{{ sprite_url }}#fa-arrow-left"></use></svg> Geri Git
             </a>
         </div>
     </section>

@@ -36,7 +36,7 @@
     <div class="tutorial-modal">
 
         <button class="tutorial-close" onclick="closeTutorialModal()" aria-label="Tanıtımı Kapat">
-            <svg class="icon" aria-hidden="true"><use xlink:href="#fa-xmark"></use></svg>
+            <svg class="icon" aria-hidden="true"><use xlink:href="{{ sprite_url }}#fa-xmark"></use></svg>
         </button>
 
         <div class="tutorial-content">
@@ -44,7 +44,7 @@
             {# Step 1 #}
             <div id="step-1" class="tutorial-step" style="display: block;">
                 <div class="tutorial-icon-box">
-                    <svg class="icon" aria-hidden="true"><use xlink:href="#fa-mosque"></use></svg>
+                    <svg class="icon" aria-hidden="true"><use xlink:href="{{ sprite_url }}#fa-mosque"></use></svg>
                 </div>
                 <h3>Çağrı Vakti'ne Hoş Geldiniz</h3>
                 <p>Modern ve kullanıcı dostu arayüzümüzle hizmetinizdeyiz.
@@ -54,7 +54,7 @@
             {# Step 2 #}
             <div id="step-2" class="tutorial-step" style="display: none;">
                 <div class="tutorial-icon-box">
-                    <svg class="icon" aria-hidden="true"><use xlink:href="#fa-city"></use></svg>
+                    <svg class="icon" aria-hidden="true"><use xlink:href="{{ sprite_url }}#fa-city"></use></svg>
                 </div>
                 <h3>Vakitleri Keşfedin</h3>
                 <p>"Vakti Keşfet" özelliğini kullanarak dilediğiniz şehri seçebilir,
@@ -64,7 +64,7 @@
             {# Step 3 #}
             <div id="step-3" class="tutorial-step" style="display: none;">
                 <div class="tutorial-icon-box">
-                    <svg class="icon" aria-hidden="true"><use xlink:href="#fa-location-dot"></use></svg>
+                    <svg class="icon" aria-hidden="true"><use xlink:href="{{ sprite_url }}#fa-location-dot"></use></svg>
                 </div>
                 <h3>Size En Yakın Vakitler</h3>
                 <p>"Konumumu Bul" özelliğiyle bulunduğunuz yeri otomatik tespit ederek,
@@ -74,7 +74,7 @@
             {# Step 4 #}
             <div id="step-4" class="tutorial-step" style="display: none;">
                 <div class="tutorial-icon-box">
-                    <svg class="icon" aria-hidden="true"><use xlink:href="#fa-bars"></use></svg>
+                    <svg class="icon" aria-hidden="true"><use xlink:href="{{ sprite_url }}#fa-bars"></use></svg>
                 </div>
                 <h3>Faydalı Araçlar</h3>
                 <p>İmsakiye, Kıble Pusulası, Ramazan Rehberi ve çok daha fazlası...
@@ -351,16 +351,16 @@ function prevStep() {
                    class="status-badge update"
                    style="font-size: 13px;"
                    title="{{ current_year }} Güncel İmsakiye Verileri">
-                    <svg class="icon" aria-hidden="true"><use xlink:href="#fa-check-circle"></use></svg>
+                    <svg class="icon" aria-hidden="true"><use xlink:href="{{ sprite_url }}#fa-check-circle"></use></svg>
                     <span>{{ current_year }} Güncel Veriler</span>
-                    <svg class="icon-sm" aria-hidden="true"><use xlink:href="#fa-chevron-right"></use></svg>
+                    <svg class="icon-sm" aria-hidden="true"><use xlink:href="{{ sprite_url }}#fa-chevron-right"></use></svg>
                 </a>
 
                 {% if ramadan_info.status != 'none' and ramadan_info.status != 'finished' %}
                 <a href="{{ url_for('views.ramazan_nedir') }}"
                    class="status-badge ramadan"
                    title="Ramazan Bilgileri">
-                    <svg class="icon" aria-hidden="true"><use xlink:href="#fa-moon"></use></svg>
+                    <svg class="icon" aria-hidden="true"><use xlink:href="{{ sprite_url }}#fa-moon"></use></svg>
                     <span>
                         {% if ramadan_info.status == 'upcoming' %}
                             Ramazan'a {{ ramadan_info.days_to_start }} Gün
@@ -368,7 +368,7 @@ function prevStep() {
                             Ramazan {{ ramadan_info.current_day }}. Gün
                         {% endif %}
                     </span>
-                    <svg class="icon-sm"><use xlink:href="#fa-chevron-right"></use></svg>
+                    <svg class="icon-sm"><use xlink:href="{{ sprite_url }}#fa-chevron-right"></use></svg>
                 </a>
                 {% endif %}
             </div>{# /.hero-badges #}
@@ -402,14 +402,14 @@ function prevStep() {
                    title="Şehir Seçimi Yap">
                     <div class="btn-inner">
                         <div class="btn-icon-box">
-                            <svg class="icon" aria-hidden="true"><use xlink:href="#fa-sun"></use></svg>
+                            <svg class="icon" aria-hidden="true"><use xlink:href="{{ sprite_url }}#fa-sun"></use></svg>
                         </div>
                         <div class="btn-text-content">
                             <span class="btn-label">VAKTİ KEŞFET</span>
                             <span class="btn-desc fade-in">İlini Seç ve Başla</span>
                         </div>
                         <div class="btn-arrow">
-                            <svg class="icon" aria-hidden="true"><use xlink:href="#fa-chevron-right"></use></svg>
+                            <svg class="icon" aria-hidden="true"><use xlink:href="{{ sprite_url }}#fa-chevron-right"></use></svg>
                         </div>
                     </div>
                 </a>
@@ -420,14 +420,14 @@ function prevStep() {
                    title="Otomatik Konum Bul">
                     <div class="btn-inner">
                         <div class="btn-icon-box">
-                            <svg class="icon" aria-hidden="true"><use xlink:href="#fa-map-marker-alt"></use></svg>
+                            <svg class="icon" aria-hidden="true"><use xlink:href="{{ sprite_url }}#fa-map-marker-alt"></use></svg>
                         </div>
                         <div class="btn-text-content">
                             <span class="btn-label">KONUMUMU BUL</span>
                             <span id="location-desc" class="btn-desc fade-in">Şehrini Otomatik Belirle</span>
                         </div>
                         <div class="btn-arrow">
-                            <svg class="icon" aria-hidden="true"><use xlink:href="#fa-chevron-right"></use></svg>
+                            <svg class="icon" aria-hidden="true"><use xlink:href="{{ sprite_url }}#fa-chevron-right"></use></svg>
                         </div>
                     </div>
                 </a>
@@ -436,7 +436,7 @@ function prevStep() {
         </div>{# /.hero-content #}
 
         <button class="hero-scroll" id="scroll-to-features" aria-label="Aşağı Kaydır">
-            <svg class="icon"><use xlink:href="#fa-chevron-down"></use></svg>
+            <svg class="icon"><use xlink:href="{{ sprite_url }}#fa-chevron-down"></use></svg>
         </button>
     </section>{# /hero #}
 
@@ -453,7 +453,7 @@ function prevStep() {
                     class="close-intro-btn"
                     aria-label="Tanıtımı Gizle"
                     title="Bu bölümleri kalıcı olarak gizle">
-                <svg class="icon"><use xlink:href="#fa-xmark-custom"></use></svg>
+                <svg class="icon"><use xlink:href="{{ sprite_url }}#fa-xmark-custom"></use></svg>
             </button>
         </div>
 
@@ -461,7 +461,7 @@ function prevStep() {
             <div class="feature-card">
                 <div class="feature-icon-wrapper">
                     <div class="feature-icon">
-                        <svg class="icon"><use xlink:href="#fa-shield-alt"></use></svg>
+                        <svg class="icon"><use xlink:href="{{ sprite_url }}#fa-shield-alt"></use></svg>
                     </div>
                 </div>
                 <h3>Doğru Veri</h3>
@@ -471,7 +471,7 @@ function prevStep() {
             <div class="feature-card">
                 <div class="feature-icon-wrapper">
                     <div class="feature-icon">
-                        <svg class="icon"><use xlink:href="#fa-bolt"></use></svg>
+                        <svg class="icon"><use xlink:href="{{ sprite_url }}#fa-bolt"></use></svg>
                     </div>
                 </div>
                 <h3>Hızlı Ulaşım</h3>
@@ -481,7 +481,7 @@ function prevStep() {
             <div class="feature-card">
                 <div class="feature-icon-wrapper">
                     <div class="feature-icon">
-                        <svg class="icon"><use xlink:href="#fa-mobile-screen-button"></use></svg>
+                        <svg class="icon"><use xlink:href="{{ sprite_url }}#fa-mobile-screen-button"></use></svg>
                     </div>
                 </div>
                 <h3>PWA Desteği</h3>
@@ -491,7 +491,7 @@ function prevStep() {
             <div class="feature-card">
                 <div class="feature-icon-wrapper">
                     <div class="feature-icon">
-                        <svg class="icon"><use xlink:href="#fa-clock"></use></svg>
+                        <svg class="icon"><use xlink:href="{{ sprite_url }}#fa-clock"></use></svg>
                     </div>
                 </div>
                 <h3>Geri Sayım</h3>
@@ -503,7 +503,7 @@ function prevStep() {
                style="text-decoration: none; color: inherit; cursor: pointer;">
                 <div class="feature-icon-wrapper">
                     <div class="feature-icon">
-                        <svg class="icon"><use xlink:href="#fa-file-code"></use></svg>
+                        <svg class="icon"><use xlink:href="{{ sprite_url }}#fa-file-code"></use></svg>
                     </div>
                 </div>
                 <h3>Sitenize Ekleyin</h3>
@@ -526,7 +526,7 @@ function prevStep() {
             <div class="step-card">
                 <div class="step-number-badge">01</div>
                 <div class="step-icon">
-                    <svg class="icon"><use xlink:href="#fa-search"></use></svg>
+                    <svg class="icon"><use xlink:href="{{ sprite_url }}#fa-search"></use></svg>
                 </div>
                 <h3>İlini Seç</h3>
                 <p>Dünya genelindeki binlerce il arasından konumunu bul.</p>
@@ -535,7 +535,7 @@ function prevStep() {
             <div class="step-card">
                 <div class="step-number-badge">02</div>
                 <div class="step-icon">
-                    <svg class="icon"><use xlink:href="#fa-check-circle"></use></svg>
+                    <svg class="icon"><use xlink:href="{{ sprite_url }}#fa-check-circle"></use></svg>
                 </div>
                 <h3>Onayla</h3>
                 <p>Seçtiğin konumu doğrula ve vakitleri yükle.</p>
@@ -544,7 +544,7 @@ function prevStep() {
             <div class="step-card">
                 <div class="step-number-badge">03</div>
                 <div class="step-icon">
-                    <svg class="icon"><use xlink:href="#fa-mosque"></use></svg>
+                    <svg class="icon"><use xlink:href="{{ sprite_url }}#fa-mosque"></use></svg>
                 </div>
                 <h3>Takip Et</h3>
                 <p>Vakitleri, geri sayımı ve günlük içerikleri görüntüle.</p>
@@ -565,7 +565,7 @@ function prevStep() {
                     class="close-intro-btn"
                     aria-label="Bilgi Köşesini Gizle"
                     title="Bu bölümü kalıcı olarak gizle">
-                <svg class="icon"><use xlink:href="#fa-xmark-custom"></use></svg>
+                <svg class="icon"><use xlink:href="{{ sprite_url }}#fa-xmark-custom"></use></svg>
             </button>
         </div>
 
@@ -575,7 +575,7 @@ function prevStep() {
                class="guide-preview-card">
                 <div class="guide-card-content">
                     <div class="guide-category">
-                        <svg class="icon"><use xlink:href="#fa-tag-solid"></use></svg>
+                        <svg class="icon"><use xlink:href="{{ sprite_url }}#fa-tag-solid"></use></svg>
                         {{ get_display_name(guide.category) }}
                     </div>
                     <h3>{{ get_display_name(guide.title) }}</h3>
@@ -584,7 +584,7 @@ function prevStep() {
                 <div class="guide-card-footer">
                     <span class="read-btn">
                         İncele
-                        <svg class="icon"><use xlink:href="#fa-chevron-right-solid"></use></svg>
+                        <svg class="icon"><use xlink:href="{{ sprite_url }}#fa-chevron-right"></use></svg>
                     </span>
                 </div>
             </a>
@@ -604,7 +604,7 @@ function prevStep() {
     <section class="telegram-bot-promo rainmeter-promo" id="rainmeter-section">
         <div class="promo-container">
             <div class="promo-icon">
-                <svg class="icon"><use xlink:href="#fa-tools"></use></svg>
+                <svg class="icon"><use xlink:href="{{ sprite_url }}#fa-tools"></use></svg>
             </div>
             <div class="promo-content">
                 <div class="guide-category" style="margin-bottom: 10px;">YENİ</div>
@@ -615,26 +615,26 @@ function prevStep() {
                 <ul style="list-style: none; padding: 0; margin-bottom: 25px; color: var(--gray);
                            display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
                     <li style="display: flex; align-items: center; gap: 8px;">
-                        <svg class="icon" style="width: 16px; height: 16px; color: var(--primary);"><use xlink:href="#fa-circle-check"></use></svg>
+                        <svg class="icon" style="width: 16px; height: 16px; color: var(--primary);"><use xlink:href="{{ sprite_url }}#fa-circle-check-solid"></use></svg>
                         Şık Tasarım
                     </li>
                     <li style="display: flex; align-items: center; gap: 8px;">
-                        <svg class="icon" style="width: 16px; height: 16px; color: var(--primary);"><use xlink:href="#fa-circle-check"></use></svg>
+                        <svg class="icon" style="width: 16px; height: 16px; color: var(--primary);"><use xlink:href="{{ sprite_url }}#fa-circle-check-solid"></use></svg>
                         Otomatik Güncelleme
                     </li>
                     <li style="display: flex; align-items: center; gap: 8px;">
-                        <svg class="icon" style="width: 16px; height: 16px; color: var(--primary);"><use xlink:href="#fa-circle-check"></use></svg>
+                        <svg class="icon" style="width: 16px; height: 16px; color: var(--primary);"><use xlink:href="{{ sprite_url }}#fa-circle-check-solid"></use></svg>
                         Düşük Kaynak Kullanımı
                     </li>
                     <li style="display: flex; align-items: center; gap: 8px;">
-                        <svg class="icon" style="width: 16px; height: 16px; color: var(--primary);"><use xlink:href="#fa-circle-check"></use></svg>
+                        <svg class="icon" style="width: 16px; height: 16px; color: var(--primary);"><use xlink:href="{{ sprite_url }}#fa-circle-check-solid"></use></svg>
                         Ücretsiz
                     </li>
                 </ul>
 
                 <div class="promo-actions">
                     <a href="{{ url_for('views.rainmeter_guide') }}" class="btn btn-primary promo-btn">
-                        <svg class="icon"><use xlink:href="#fa-circle-info-solid-full"></use></svg>
+                        <svg class="icon"><use xlink:href="{{ sprite_url }}#fa-circle-info-solid-full"></use></svg>
                         Kurulum Rehberini Gör
                     </a>
                 </div>
@@ -649,7 +649,7 @@ function prevStep() {
     <section class="telegram-bot-promo" id="telegram-section">
         <div class="promo-container">
             <div class="promo-icon">
-                <svg class="icon"><use xlink:href="#fa-paper-plane"></use></svg>
+                <svg class="icon"><use xlink:href="{{ sprite_url }}#fa-paper-plane"></use></svg>
             </div>
             <div class="promo-content">
                 <h2>Telegram Botumuz Yayında!</h2>
@@ -657,7 +657,7 @@ function prevStep() {
                    vakitlerden önce bildirim alabilirsiniz.</p>
                 <div class="promo-actions">
                     <a href="https://t.me/cagrivaktibot" target="_blank" class="btn btn-primary promo-btn">
-                        <svg class="icon"><use xlink:href="#fa-telegram"></use></svg>
+                        <svg class="icon"><use xlink:href="{{ sprite_url }}#fa-telegram"></use></svg>
                         Botu Başlat
                     </a>
                 </div>

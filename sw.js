@@ -10,7 +10,9 @@ const CSS_CACHE    = `cv-css-v${CACHE_VERSION}`;
 // // console.log('[SW] Loading, CACHE_VERSION:', CACHE_VERSION);
 
 // ── Statik dosyalar (İkonlar) ──────────────────────────────────────────────
+const SPRITE_URL = `/static/icons/sprite.svg?v=${CACHE_VERSION}`;
 const STATIC_ASSETS = [
+    SPRITE_URL,
     '/static/icons/ios/180.png',
     '/static/icons/android/android-launchericon-192-192.png',
     '/static/icons/android/android-launchericon-512-512.png',
@@ -55,6 +57,9 @@ const CSS_REQUESTS = CSS_ASSETS.map(
 
 // ── Hiç önbelleğe alınmayacak URL'ler ─────────────
 const NO_CACHE_URLS = [
+    '/api/sehir/suanki_zaman',
+    '/api/daily_content',
+    '/api/status',
     '/kaynak/under-the-red-sky/jsons/saveState.json',
     '/stream/viewers',
     '/stream/ping',
@@ -68,9 +73,10 @@ self.addEventListener('install', (event) => {
         Promise.all([
             caches.open(STATIC_CACHE).then((cache) => {
                 // console.log('[SW] Pre-caching static assets');
-                return cache.addAll([...STATIC_ASSETS, ...PAGE_ASSETS]).catch(err => {
-                    console.warn('[SW] Some static assets failed to cache:', err);
-                });
+                const urls = [...STATIC_ASSETS, ...PAGE_ASSETS];
+                return Promise.all(urls.map(url => cache.add(url).catch(err => {
+                    console.warn('[SW] Cannot cache', url, err);
+                })));
             }),
             caches.open(JS_CACHE).then((cache) => {
                 // console.log('[SW] Pre-caching JS assets');
@@ -120,6 +126,11 @@ self.addEventListener('fetch', (event) => {
     if (event.request.method !== 'GET') return;
 
     const url = new URL(event.request.url);
+
+    if (url.origin === self.location.origin && url.pathname === '/static/icons/sprite.svg') {
+        event.respondWith(caches.match(event.request).then(hit => hit || fetch(event.request)));
+        return;
+    }
 
     // Font ve stream bypass
     if (

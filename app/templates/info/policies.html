@@ -159,20 +159,20 @@
 {% block content %}
 <main class="policy-container fade-in">
     <a href="{{ url_for('views.index') }}" class="back-link">
-        <svg class="icon"><use xlink:href="#fa-arrow-left"></use></svg> Platforma Dön
+        <svg class="icon"><use xlink:href="{{ sprite_url }}#fa-arrow-left"></use></svg> Platforma Dön
     </a>
     
     <article class="policy-card">
         <h1>İlkeler ve Kullanım Standartları</h1>
 
         <nav class="policy-nav">
-            <a href="#gizlilik"><svg class="icon"><use xlink:href="#fa-user-shield"></use></svg> Gizlilik</a>
-            <a href="#kullanim"><svg class="icon"><use xlink:href="#fa-file-contract"></use></svg> Kullanım</a>
-            <a href="#sorumluluk"><svg class="icon"><use xlink:href="#fa-info-circle"></use></svg> Sorumluluk</a>
+            <a href="#gizlilik"><svg class="icon"><use xlink:href="{{ sprite_url }}#fa-user-shield"></use></svg> Gizlilik</a>
+            <a href="#kullanim"><svg class="icon"><use xlink:href="{{ sprite_url }}#fa-file-contract"></use></svg> Kullanım</a>
+            <a href="#sorumluluk"><svg class="icon"><use xlink:href="{{ sprite_url }}#fa-info-circle"></use></svg> Sorumluluk</a>
         </nav>
         
         <section id="gizlilik" class="section">
-            <h2><svg class="icon"><use xlink:href="#fa-shield-alt"></use></svg> Veri Gizliliği Politikası</h2>
+            <h2><svg class="icon"><use xlink:href="{{ sprite_url }}#fa-shield-alt"></use></svg> Veri Gizliliği Politikası</h2>
             <p>Çağrı Vakti olarak, kullanıcılarımızın dijital mahremiyetini en temel hak olarak kabul ediyoruz. Platformumuzun her katmanı, verilerin şeffaf, güvenli ve yalnızca kullanıcı faydasına odaklı bir şekilde işlenmesi üzerine kurgulanmıştır.</p>
 
             <h3>1. Veri İşleme Prensipleri</h3>
@@ -191,7 +191,7 @@
         </section>
 
         <section id="kullanim" class="section">
-            <h2><svg class="icon"><use xlink:href="#fa-gavel"></use></svg> Hizmet Kullanım Şartları</h2>
+            <h2><svg class="icon"><use xlink:href="{{ sprite_url }}#fa-gavel"></use></svg> Hizmet Kullanım Şartları</h2>
             <p>Çağrı Vakti platformuna erişim sağlayarak, modern dijital etik ve hukuki kullanım standartlarını kabul etmiş sayılmaktasınız.</p>
 
             <h3>1. Hizmetin Niteliği ve Misyon</h3>
@@ -206,7 +206,7 @@
         </section>
 
         <section id="sorumluluk" class="section">
-            <h2><svg class="icon"><use xlink:href="#fa-info-circle"></use></svg> Sorumluluk Beyanı</h2>
+            <h2><svg class="icon"><use xlink:href="{{ sprite_url }}#fa-info-circle"></use></svg> Sorumluluk Beyanı</h2>
             <div class="source-info">
                 <p>Platformumuzda sunulan vakit verileri, küresel ve yerel otoritelerle tam senkronize çalışmaktadır:</p>
                 <ul>

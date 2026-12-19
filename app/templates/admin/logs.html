@@ -366,7 +366,7 @@
                 <option value="30000">30 saniye</option>
             </select>
             <button id="toggleAutoUpdate" class="refresh-btn">
-                <svg class="icon"><use xlink:href="#fa-pause"></use></svg>
+                <svg class="icon"><use xlink:href="{{ sprite_url }}#fa-pause"></use></svg>
                 <span id="toggleBtnText">Duraklat</span>
             </button>
         </div>
@@ -393,17 +393,17 @@
     
     <div class="top-section">
         <div class="top-list">
-            <h3><svg class="icon"><use xlink:href="#fa-file-alt"></use></svg> En Aktif Sayfalar</h3>
+            <h3><svg class="icon"><use xlink:href="{{ sprite_url }}#fa-file-contract"></use></svg> En Aktif Sayfalar</h3>
             <div id="top_pages"></div>
         </div>
         <div class="top-list">
-            <h3><svg class="icon"><use xlink:href="#fa-user"></use></svg> En Aktif IP'ler</h3>
+            <h3><svg class="icon"><use xlink:href="{{ sprite_url }}#fa-user-circle"></use></svg> En Aktif IP'ler</h3>
             <div id="top_ips"></div>
         </div>
     </div>
 
     <div class="log-section">
-        <h2><svg class="icon"><use xlink:href="#fa-list"></use></svg> Tüm İstekler</h2>
+        <h2><svg class="icon"><use xlink:href="{{ sprite_url }}#fa-list-ul"></use></svg> Tüm İstekler</h2>
         <div class="filter-row">
             <div class="mode-toggle">
                 <button class="mode-btn active" data-mode="normal" id="mode_normal">Normal</button>
@@ -437,19 +437,19 @@
     </div>
 
     <div class="log-section">
-        <h2><svg class="icon"><use xlink:href="#fa-exclamation-triangle"></use></svg> App Hataları</h2>
+        <h2><svg class="icon"><use xlink:href="{{ sprite_url }}#fa-exclamation-triangle"></use></svg> App Hataları</h2>
         <input id="app_filter" type="text" placeholder="Metin/UID filtrele..." class="admin-select" style="margin-bottom:12px; width: 100%; max-width: 400px;">
         <div id="app_logs" class="log-viewer"></div>
     </div>
 
     <div class="log-section">
-        <h2><svg class="icon"><use xlink:href="#fa-robot"></use></svg> Bot Aktivite Raporu</h2>
+        <h2><svg class="icon"><use xlink:href="{{ sprite_url }}#fa-robot"></use></svg> Bot Aktivite Raporu</h2>
         <input id="bot_filter" type="text" placeholder="Metin filtrele..." class="admin-select" style="margin-bottom:12px; width: 100%; max-width: 400px;">
         <div id="bot_logs" class="log-viewer"></div>
     </div>
 
     <div class="log-section">
-        <h2><svg class="icon"><use xlink:href="#fa-shield-alt"></use></svg> Güvenlik Olayları</h2>
+        <h2><svg class="icon"><use xlink:href="{{ sprite_url }}#fa-shield-alt"></use></svg> Güvenlik Olayları</h2>
         <input id="sec_filter" type="text" placeholder="Metin/UID filtrele..." class="admin-select" style="margin-bottom:12px; width: 100%; max-width: 400px;">
         <div id="security_logs" class="log-viewer"></div>
     </div>
@@ -801,7 +801,7 @@ function updateUIState() {
             Otomatik Güncelleme Aktif
         `;
         toggleBtnText.textContent = 'Duraklat';
-        icon.setAttribute('xlink:href', '#fa-pause');
+        icon.setAttribute('xlink:href', '{{ sprite_url }}#fa-pause');
     } else {
         statusBadge.classList.add('inactive');
         statusBadge.classList.remove('pulse');
@@ -810,7 +810,7 @@ function updateUIState() {
             Otomatik Güncelleme Duraklatıldı
         `;
         toggleBtnText.textContent = 'Devam Ettir';
-        icon.setAttribute('xlink:href', '#fa-play');
+        icon.setAttribute('xlink:href', '{{ sprite_url }}#fa-play');
     }
 }
 

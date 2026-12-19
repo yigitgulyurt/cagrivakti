@@ -5,7 +5,7 @@ from dotenv import load_dotenv
 load_dotenv()
 
 class Config:
-    APP_VERSION = "8.08"
+    APP_VERSION = "8.09"
     # Tek versiyon kaynağı: APP_VERSION
     SEND_FILE_MAX_AGE_DEFAULT = 31536000 # Flask static dosya cache süresi (1 Yıl)
     SERVER_NAME = os.environ.get('SERVER_NAME')
@@ -54,8 +54,9 @@ class Config:
     # Cache Settings
     CACHE_TYPE = os.environ.get('CACHE_TYPE', 'RedisCache' if os.environ.get('REDIS_URL') else 'SimpleCache')
     CACHE_REDIS_URL = os.environ.get('REDIS_URL', 'redis://localhost:6379/0')
+    YEAR_CACHE_ENABLED = os.getenv("YEAR_CACHE_ENABLED", "true").lower() == "true"
     CACHE_DEFAULT_TIMEOUT = 3600
-    CACHE_KEY_PREFIX = 'cv:'
+    CACHE_KEY_PREFIX = f'cv:{APP_VERSION}:'
     # Redis için ekstra ayarlar (sadece Redis kullanıldığında geçerli)
     if os.environ.get('REDIS_URL') or CACHE_TYPE == 'RedisCache':
         CACHE_OPTIONS = {

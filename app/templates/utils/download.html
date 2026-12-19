@@ -17,7 +17,7 @@
             <!-- PWA Yükleme Butonu (JS ile aktifleşir) -->
             <div id="pwa-install-container" style="margin-top: 20px;">
                 <button id="pwa-install-btn-main" class="btn btn-primary" style="display: none; padding: 12px 24px; font-size: 1.1em; border-radius: 50px; box-shadow: 0 4px 15px rgba(255, 193, 7, 0.3);">
-                    <svg class="icon inline-icon" style="margin-right: 8px;"><use xlink:href="#fa-download-solid-full"></use></svg>
+                    <svg class="icon inline-icon" style="margin-right: 8px;"><use xlink:href="{{ sprite_url }}#fa-download-solid-full"></use></svg>
                     Uygulamayı Yükle
                 </button>
             </div>
@@ -27,7 +27,7 @@
         <div id="android-content" class="platform-section" style="display: none;">
             <div class="install-card android-install">
                 <div class="card-icon">
-                    <svg class="icon"><use xlink:href="#brand-android"></use></svg>
+                    <svg class="icon"><use xlink:href="{{ sprite_url }}#brand-android"></use></svg>
                 </div>
                 <h3>Android İçin Yükle</h3>
                 <p>Uygulamayı Android aygıtınıza yüklemek için aşağıdaki basamakları izleyin:</p>
@@ -35,7 +35,7 @@
                 <div class="platform-steps">
                     <div class="step">
                         <span class="step-num">1</span>
-                        <p>Sağ üstteki <strong>üç noktaya</strong> <svg class="icon inline-icon"><use xlink:href="#fa-ellipsis-vertical"></use></svg> tıklayın.</p>
+                        <p>Sağ üstteki <strong>üç noktaya</strong> <svg class="icon inline-icon"><use xlink:href="{{ sprite_url }}#fa-ellipsis-vertical"></use></svg> tıklayın.</p>
                     </div>
                     <div class="step">
                         <span class="step-num">2</span>
@@ -57,7 +57,7 @@
         <div id="ios-content" class="platform-section" style="display: none;">
             <div class="install-card ios-install">
                 <div class="card-icon">
-                    <svg class="icon"><use xlink:href="#brand-apple"></use></svg>
+                    <svg class="icon"><use xlink:href="{{ sprite_url }}#brand-apple"></use></svg>
                 </div>
                 <h3>iOS (iPhone/iPad) İçin Yükle</h3>
                 <p>Apple aygıtınızda Safari kullanarak ana ekranınıza ekleyin.</p>
@@ -65,7 +65,7 @@
                 <div class="platform-steps">
                     <div class="step">
                         <span class="step-num">1</span>
-                        <p>Safari alt menüsündeki <strong>Paylaş</strong> <svg class="icon inline-icon"><use xlink:href="#fa-share-square"></use></svg> simgesine dokunun.</p>
+                        <p>Safari alt menüsündeki <strong>Paylaş</strong> <svg class="icon inline-icon"><use xlink:href="{{ sprite_url }}#fa-share-square"></use></svg> simgesine dokunun.</p>
                     </div>
                     <div class="step">
                         <span class="step-num">2</span>
@@ -84,7 +84,7 @@
             <div class="desktop-single-card">
                 <div class="qr-card">
                     <div class="card-icon">
-                        <svg class="icon"><use xlink:href="#fa-mobile-screen-button"></use></svg>
+                        <svg class="icon"><use xlink:href="{{ sprite_url }}#fa-mobile-screen-button"></use></svg>
                     </div>
                     <h3>Telefona Yükle</h3>
                     <p>Telefonunuzun kamerasını kullanarak QR kodu okutun ve hemen yükleyin.</p>
@@ -110,13 +110,13 @@
         <div class="telegram-alternative-section">
             <div class="install-card telegram-card">
                 <div class="card-icon">
-                    <svg class="icon"><use xlink:href="#fa-telegram"></use></svg>
+                    <svg class="icon"><use xlink:href="{{ sprite_url }}#fa-telegram"></use></svg>
                 </div>
                 <h3>Telegram Botu Alternatifi</h3>
                 <p>Uygulama yüklemek istemezseniz, Telegram botumuz ile vakitleri takip edebilir ve bildirim alabilirsiniz.</p>
                 <div class="telegram-actions">
                     <a href="https://t.me/cagrivaktibot" target="_blank" class="btn btn-primary">
-                        <svg class="icon"><use xlink:href="#fa-paper-plane"></use></svg>
+                        <svg class="icon"><use xlink:href="{{ sprite_url }}#fa-paper-plane"></use></svg>
                         Botu Başlat
                     </a>
                 </div>

@@ -7,7 +7,7 @@
     <div class="container">
         <div class="location-card">
             <div id="status-icon" class="status-icon">
-                <svg class="icon fa-spin"><use xlink:href="#fa-spinner"></use></svg>
+                <svg class="icon fa-spin"><use xlink:href="{{ sprite_url }}#fa-spinner"></use></svg>
             </div>
             <h1 id="status-title">Konumunuz Alınıyor</h1>
             <p id="status-text">Size en yakın şehri bulmak için cihazınızın konum bilgisi kullanılıyor...</p>
@@ -125,7 +125,7 @@ function getLatinName(turkishName) {
     const cityUrlPattern = document.querySelector('.location-wrapper').dataset.cityUrl;
     const savedCity = localStorage.getItem('user_city');
     if (savedCity) {
-        statusIcon.innerHTML = '<svg class="icon"><use xlink:href="#fa-check-circle"></use></svg>';
+        statusIcon.innerHTML = '<svg class="icon"><use xlink:href="{{ sprite_url }}#fa-check-circle"></use></svg>';
         statusTitle.textContent = "Kayıtlı Şehir Yükleniyor";
         statusText.textContent = `${getDisplayName(savedCity)} için yönlendiriliyorsunuz...`;
         
@@ -135,7 +135,7 @@ function getLatinName(turkishName) {
         return;
     }
 
-    statusIcon.innerHTML = '<svg class="icon fa-spin"><use xlink:href="#fa-spinner"></use></svg>';
+    statusIcon.innerHTML = '<svg class="icon fa-spin"><use xlink:href="{{ sprite_url }}#fa-spinner"></use></svg>';
     statusTitle.textContent = "Konumunuz Alınıyor";
     statusText.textContent = "Size en yakın şehri bulmak için cihazınızın konum bilgisi kullanılıyor...";
     errorActions.style.display = 'none';
@@ -172,7 +172,7 @@ function getLatinName(turkishName) {
                         // Cookie'ye de kaydet (PWA shortcut için)
                         document.cookie = `user_city=${latinCityName}; path=/; max-age=31536000; SameSite=Lax`;
                         
-                        statusIcon.innerHTML = '<svg class="icon"><use xlink:href="#fa-check-circle"></use></svg>';
+                        statusIcon.innerHTML = '<svg class="icon"><use xlink:href="{{ sprite_url }}#fa-check-circle"></use></svg>';
                         statusTitle.textContent = "Şehir Bulundu!";
                         statusText.textContent = `${originalCityName} olarak kaydedildi ve yönlendiriliyorsunuz...`;
                         
@@ -214,7 +214,7 @@ function showError(message) {
     const statusText = document.getElementById('status-text');
     const errorActions = document.getElementById('error-actions');
 
-    statusIcon.innerHTML = '<svg class="icon" style="color: #ef4444;"><use xlink:href="#fa-exclamation-circle"></use></svg>';
+    statusIcon.innerHTML = '<svg class="icon" style="color: #ef4444;"><use xlink:href="{{ sprite_url }}#fa-exclamation-circle"></use></svg>';
     statusTitle.textContent = "Hata Oluştu";
     statusText.textContent = message;
     errorActions.style.display = 'flex';

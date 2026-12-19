@@ -8,7 +8,7 @@
 <main class="container fade-in">
     <header class="ramadan-hero">
         <div class="hero-icon">
-            <svg><use xlink:href="#fa-moon"></use></svg>
+            <svg><use xlink:href="{{ sprite_url }}#fa-moon"></use></svg>
         </div>
         <h1>On Bir Ayın Sultanı: Ramazan-ı Şerif</h1>
         <p>Manevi iklimin kalbi, yardımlaşma, sabır ve arınma ayı hakkında kapsamlı bilgi köşesi.</p>
@@ -19,14 +19,14 @@
         <section class="info-card">
             <div class="info-card-header">
                 <div class="card-icon-wrapper ramadan-main">
-                    <svg class="icon"><use xlink:href="#fa-mosque"></use></svg>
+                    <svg class="icon"><use xlink:href="{{ sprite_url }}#fa-mosque"></use></svg>
                 </div>
                 <h2>Ramazan Nedir?</h2>
             </div>
             <div class="info-card-body">
                 <p>Ramazan ayı, İslam takvimine göre dokuzuncu aydır ve Kur'an-ı Kerim'in indirilmeye başlandığı mübarek bir zaman dilimidir. Müslümanlar için bu ay; sadece fiziksel bir açlık değil, ruhun disipline edildiği, nefis terbiyesinin ön plana çıktığı ve toplumsal dayanışmanın zirveye ulaştığı bir "arınma" dönemidir.</p>
                 <div class="feature-tag">
-                    <svg class="icon"><use xlink:href="#fa-circle-check-solid"></use></svg>
+                    <svg class="icon"><use xlink:href="{{ sprite_url }}#fa-circle-check-solid"></use></svg>
                     <span>Manevi Gelişim</span>
                 </div>
                 <p><strong>Manevi Önemi:</strong> Ramazan, kişinin kendisiyle hesaplaştığı, sabrı öğrendiği ve ihtiyaç sahiplerinin halini daha iyi anladığı eşsiz bir medresedir. Bu ayda yapılan ibadetlerin manevi mükafatı çok daha fazladır.</p>
@@ -37,14 +37,14 @@
         <section class="info-card">
             <div class="info-card-header">
                 <div class="card-icon-wrapper sahur-main">
-                    <svg class="icon"><use xlink:href="#fa-sun"></use></svg>
+                    <svg class="icon"><use xlink:href="{{ sprite_url }}#fa-sun"></use></svg>
                 </div>
                 <h2>Oruç, Sahur ve İftar</h2>
             </div>
             <div class="info-card-body">
                 <p><strong>İbadetin Özü:</strong> Oruç, imsak vaktinden akşam ezanına kadar niyet ederek yeme, içme ve nefsani arzulardan uzak durmaktır. Sahur, bu ibadete hazırlık için gece yapılan bereketli bir öğün; iftar ise gün boyu süren sabrın şükürle taçlandığı an dır.</p>
                 <div class="feature-tag">
-                    <svg class="icon"><use xlink:href="#fa-clock-solid"></use></svg>
+                    <svg class="icon"><use xlink:href="{{ sprite_url }}#fa-clock-solid"></use></svg>
                     <span>Vakit Hassasiyeti</span>
                 </div>
                 <p><strong>Doğru Vakitler:</strong> İbadetlerin sıhhati için imsak ve iftar vakitlerinin doğruluğu kritiktir. Coğrafi konuma göre değişen bu vakitleri, Diyanet İşleri Başkanlığı verileriyle sitemizden anlık takip edebilirsiniz.</p>
@@ -55,7 +55,7 @@
         <section class="info-card full-width">
             <div class="info-card-header">
                 <div class="card-icon-wrapper links-main">
-                    <svg class="icon"><use xlink:href="#fa-link-solid"></use></svg>
+                    <svg class="icon"><use xlink:href="{{ sprite_url }}#fa-link-solid"></use></svg>
                 </div>
                 <h2>Hızlı Erişim ve Rehberler</h2>
             </div>
@@ -63,23 +63,23 @@
                 <div class="useful-links-grid">
                     <a href="{{ url_for('views.imsakiye_secimi') }}" class="useful-link-card">
                         <div class="link-icon">
-                            <svg><use xlink:href="#fa-calendar-days-solid"></use></svg>
+                            <svg><use xlink:href="{{ sprite_url }}#fa-calendar-days-solid"></use></svg>
                         </div>
                         <div class="link-info">
                             <h3>{{ current_year }} İmsakiye</h3>
                             <p>Tüm iller için iftar ve sahur vakitleri</p>
                         </div>
-                        <svg class="arrow-icon"><use xlink:href="#fa-chevron-right"></use></svg>
+                        <svg class="arrow-icon"><use xlink:href="{{ sprite_url }}#fa-chevron-right"></use></svg>
                     </a>
                     <a href="{{ url_for('views.orucu_bozan_durumlar') }}" class="useful-link-card">
                         <div class="link-icon">
-                            <svg><use xlink:href="#fa-circle-question"></use></svg>
+                            <svg><use xlink:href="{{ sprite_url }}#fa-circle-question"></use></svg>
                         </div>
                         <div class="link-info">
                             <h3>Oruç Rehberi</h3>
                             <p>Sıkça sorulan sorular ve dikkat edilmesi gerekenler</p>
                         </div>
-                        <svg class="arrow-icon"><use xlink:href="#fa-chevron-right"></use></svg>
+                        <svg class="arrow-icon"><use xlink:href="{{ sprite_url }}#fa-chevron-right"></use></svg>
                     </a>
                 </div>
             </div>

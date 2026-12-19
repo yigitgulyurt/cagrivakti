@@ -1,4 +1,4 @@
-from flask import Flask, request, g, current_app
+from flask import Flask, request, g, current_app, url_for
 from flask_cors import CORS
 # from flask_compress import Compress
 from flask_minify import Minify
@@ -7,8 +7,9 @@ import uuid
 from dotenv import load_dotenv
 from datetime import datetime
 
-from app.extensions import db, migrate, cache, csrf, limiter, assets
+from app.extensions import db, migrate, cache, csrf, limiter
 from app.config import Config
+from app.services.year_cache import YearCache
 from app.error_handlers import register_error_handlers
 from app.middleware import setup_middleware
 from app.logging_config import setup_logging, setup_api_logging, setup_security_logging, setup_all_requests_logging
@@ -71,24 +72,11 @@ def create_app(config_class=Config):
         }
     })
     
-    assets.init_app(app)
-
-    # css_bundle = Bundle('css/main.css', filters='cssmin', output='css/main.min.css')
-    # assets.register('css_main', css_bundle)
-
-    # js_bundle = Bundle(
-    #     'js/jquery-cagrivakti.js',
-    #     'js/inappredirect-cagrivakti.js',
-    #     filters='rjsmin',
-    #     output='js/main.min.js'
-    # )
-    # assets.register('js_main', js_bundle)
-
-    app.jinja_env.add_extension('webassets.ext.jinja2.AssetsExtension')
-    app.jinja_env.assets_environment = assets                          
     db.init_app(app)
     migrate.init_app(app, db)
     cache.init_app(app)
+    if app.config.get("YEAR_CACHE_ENABLED") and not app.testing:
+        app.extensions["year_cache"] = YearCache(app.config["CACHE_REDIS_URL"])
     csrf.init_app(app)
     limiter.init_app(app)
     Minify(app=app, html=False, js=False, cssless=True)
@@ -208,6 +196,7 @@ def create_app(config_class=Config):
         return dict(
             ramadan_info=RamadanService.get_ramadan_info(),
             current_year=datetime.now().year,
+            sprite_url=url_for("static", filename="icons/sprite.svg"),
             app_version=app.config.get('APP_VERSION', '1.0'),
             get_display_name=get_display_name,
             CITY_DISPLAY_NAME_MAPPING=CITY_DISPLAY_NAME_MAPPING,
@@ -216,31 +205,4 @@ def create_app(config_class=Config):
             is_date_friday=is_date_friday
         )
 
-    # ── Versiyon değişince Flask cache'ini otomatik temizle ──
-    with app.app_context():
-        _clear_cache_on_version_change(app)
-
     return app
-
-
-def _clear_cache_on_version_change(app):
-    """Redis'e kaydedilen son versiyonla mevcut versiyonu karşılaştırır.
-    Farklıysa Flask cache'ini temizler ve yeni versiyonu kaydeder."""
-    try:
-        import redis as redis_lib
-        r = redis_lib.from_url(
-            os.environ.get('REDIS_URL', 'redis://localhost:6379/0'),
-            decode_responses=True
-        )
-        current_version = app.config.get('APP_VERSION', '')
-        stored_version = r.get('app:deployed_version')
-        if stored_version != current_version:
-            cache.clear()
-            r.set('app:deployed_version', current_version)
-            app.logger.info(
-                f'[version] {stored_version} → {current_version} — Flask cache temizlendi.'
-            )
-    except Exception as e:
-        app.logger.warning(f'[version] Cache temizleme kontrolü başarısız: {e}')
-
-

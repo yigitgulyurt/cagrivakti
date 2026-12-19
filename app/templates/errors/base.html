@@ -365,10 +365,10 @@
             <div class="error-actions">
                 {% block error_actions %}
                 <a href="{{ url_for('views.index') }}" class="btn btn-primary">
-                    <svg class="icon"><use xlink:href="#fa-home"></use></svg> Ana Sayfaya Dön
+                    <svg class="icon"><use xlink:href="{{ sprite_url }}#fa-home"></use></svg> Ana Sayfaya Dön
                 </a>
                 <a href="javascript:history.back()" class="btn btn-secondary">
-                    <svg class="icon"><use xlink:href="#fa-arrow-left"></use></svg> Geri Git
+                    <svg class="icon"><use xlink:href="{{ sprite_url }}#fa-arrow-left"></use></svg> Geri Git
                 </a>
                 {% endblock %}
             </div>
@@ -403,8 +403,5 @@
         </div>
     </div>
 
-    <div style="display: none;">
-        {% include 'img/icons.svg' %}
-    </div>
 </body>
 </html>

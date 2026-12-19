@@ -243,7 +243,7 @@
 <div class="guide-detail-container fade-in">
     <nav class="back-nav">
         <a href="{{ url_for('views.bilgi_kosesi_liste') }}" class="back-btn">
-            <svg class="icon" style="width:16px;height:16px;"><use xlink:href="#fa-chevron-left-solid"></use></svg>
+            <svg class="icon" style="width:16px;height:16px;"><use xlink:href="{{ sprite_url }}#fa-chevron-left-solid"></use></svg>
             Tüm Bilgi Köşesi Yazıları
         </a>
     </nav>
@@ -251,7 +251,7 @@
     <article class="article-card">
         <header class="article-header">
             <div class="category-badge">
-                <svg class="icon" style="width:14px;height:14px;"><use xlink:href="#fa-tag-solid"></use></svg>
+                <svg class="icon" style="width:14px;height:14px;"><use xlink:href="{{ sprite_url }}#fa-tag-solid"></use></svg>
                 {{ get_display_name(guide.category) }}
             </div>
             <h1>{{ get_display_name(guide.title) }}</h1>
@@ -269,12 +269,12 @@
     </article>
 
     <section class="suggested-section">
-        <h2><svg class="icon" style="width:24px;height:24px;color:var(--guide-primary);"><use xlink:href="#fa-sparkles-solid"></use></svg> İlginizi Çekebilir</h2>
+        <h2><svg class="icon" style="width:24px;height:24px;color:var(--guide-primary);"><use xlink:href="{{ sprite_url }}#fa-star"></use></svg> İlginizi Çekebilir</h2>
         <div class="suggested-grid">
             {% for other in guides if other.slug != guide.slug %}
             <a href="{{ url_for('views.bilgi_kosesi_detay', slug=other.slug) }}" class="suggested-card">
                 <h3>{{ get_display_name(other.title) }}</h3>
-                <span>Göz At <svg class="icon" style="width:14px;height:14px;"><use xlink:href="#fa-chevron-right-solid"></use></svg></span>
+                <span>Göz At <svg class="icon" style="width:14px;height:14px;"><use xlink:href="{{ sprite_url }}#fa-chevron-right"></use></svg></span>
             </a>
             {% endfor %}
         </div>

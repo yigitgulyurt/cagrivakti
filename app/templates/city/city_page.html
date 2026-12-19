@@ -84,19 +84,19 @@
             <button class="btn btn-primary btn-share" 
                     id="btn-share-vakit"
                     title="Bugünkü Vakitleri Görsel Olarak Paylaş">
-                <svg class="icon" aria-hidden="true"><use xlink:href="#fa-share-solid-full"></use></svg>
+                <svg class="icon" aria-hidden="true"><use xlink:href="{{ sprite_url }}#fa-share-solid-full"></use></svg>
                 <span>Paylaş</span>
             </button>
             <a href="{{ url_for('views.index') }}"
                class="btn btn-secondary"
                title="Ana Sayfaya Dön">
-                <svg class="icon" aria-hidden="true"><use xlink:href="#fa-home"></use></svg>
+                <svg class="icon" aria-hidden="true"><use xlink:href="{{ sprite_url }}#fa-home"></use></svg>
                 <span>Ana Sayfa</span>
             </a>
             <a href="{{ url_for('views.sehir_secimi') }}"
                class="btn btn-primary"
                title="Başka Bir Şehir Seç">
-                <svg class="icon" aria-hidden="true"><use xlink:href="#fa-map-marker-alt"></use></svg>
+                <svg class="icon" aria-hidden="true"><use xlink:href="{{ sprite_url }}#fa-map-marker-alt"></use></svg>
                 <span>İl Değiştir</span>
             </a>
         </div>
@@ -164,7 +164,7 @@
 
     {# ---- Disclaimer ---- #}
     <div class="prayer-warning-footer fade-in">
-        <svg class="icon" aria-hidden="true"><use xlink:href="#fa-circle-info"></use></svg>
+        <svg class="icon" aria-hidden="true"><use xlink:href="{{ sprite_url }}#fa-circle-info"></use></svg>
         <span>
             <strong>Uyarı:</strong>
             Vakitler konuma göre birkaç dakika değişebilir,
@@ -506,7 +506,7 @@ function renderDailyContent(data) {
     if (ezanVakitleri.is_ramadan) {
         card.innerHTML = `
             <div class="daily-icon">
-                <svg class="icon"><use xlink:href="#fa-moon"></use></svg>
+                <svg class="icon"><use xlink:href="{{ sprite_url }}#fa-moon"></use></svg>
             </div>
             <div class="daily-text">
                 <span class="daily-label">Günün Ramazan İletisi</span>
@@ -780,7 +780,7 @@ document.addEventListener('DOMContentLoaded', async function () {
 
             const originalContent = shareBtn.innerHTML;
             shareBtn.disabled = true;
-            shareBtn.innerHTML = `<svg class="icon spin"><use xlink:href="#fa-sync"></use></svg> <span>Hazırlanıyor...</span>`;
+            shareBtn.innerHTML = `<svg class="icon spin"><use xlink:href="{{ sprite_url }}#fa-sync"></use></svg> <span>Hazırlanıyor...</span>`;
 
             try {
                 const sehirAdi = "{{ get_display_name(sehir) }}";

@@ -136,13 +136,13 @@
     <link rel="apple-touch-startup-image"             href="https://yigitgulyurt.net.tr/image/file/cagrivakti/favicon.ico">
 
     {# ---- Main CSS bundle ---- #}
-    {% assets "css_main" %}
+    <link rel="preconnect" href="https://css.yigitgulyurt.net.tr">
+    <link rel="preconnect" href="https://yigitgulyurt.net.tr">
+    <link rel="preconnect" href="https://yigitgulyurt.net.tr" crossorigin>
     <link rel="stylesheet" href="https://css.yigitgulyurt.net.tr/cagrivakti/main.cagrivakti.css?v={{ app_version }}">
-    {% endassets %}
 
     {# ---- Preconnect to API & Fonts ---- #}
     <link rel="preconnect" href="https://api.cagrivakti.com.tr">
-    <link rel="preconnect" href="https://yigitgulyurt.net.tr/font">
     <link rel="stylesheet" href="https://yigitgulyurt.net.tr/font/cssy?family=Amiri:ital,wght@0,400;0,700;1,400;1,700&family=Cinzel:wght@400..900&family=Crimson+Pro:ital,wght@0,200..900;1,200..900&family=JetBrainsMonoNerdFont:ital,wght@0,100..800;1,100..800&family=Montserrat:ital,wght@0,100..900;1,100..900&family=Orbitron:wght@400..900&family=Playfair:ital,wght@0,300..900;1,300..900&family=Rajdhani:wght@300..700&display=swap">
 
 {% block extra_css %}{% endblock %}
@@ -250,10 +250,6 @@
     })();
     </script>
 
-    {# ---- SVG icon sprite (hidden) ---- #}
-    <div style="display: none;">
-        {% include 'img/icons.svg' %}
-    </div>
 
     {# ================================================================
        NAVBAR
@@ -270,7 +266,7 @@
                     color: var(--primary); white-space: nowrap;"></div>
 
         <button class="nav-toggle" id="navToggle" aria-label="Menüyü Aç/Kapat">
-            <svg class="icon" aria-hidden="true"><use xlink:href="#fa-bars"></use></svg>
+            <svg class="icon" aria-hidden="true"><use xlink:href="{{ sprite_url }}#fa-bars"></use></svg>
         </button>
 
         <div class="nav-links" id="navLinks">
@@ -308,38 +304,38 @@
         <div class="footer-content">
 
             <div class="footer-brand">
-                <svg class="icon"><use xlink:href="#fa-mosque"></use></svg>
+                <svg class="icon"><use xlink:href="{{ sprite_url }}#fa-mosque"></use></svg>
                 <span>Çağrı Vakti</span>
             </div>
 
             {# Popular city shortcuts #}
             <div class="footer-popular-cities">
                 <a href="{{ url_for('views.sehir_sayfasi', sehir='Istanbul',   country='TR') }}">
-                    <svg class="icon" aria-hidden="true"><use xlink:href="#fa-city"></use></svg>
+                    <svg class="icon" aria-hidden="true"><use xlink:href="{{ sprite_url }}#fa-city"></use></svg>
                     İstanbul
                 </a>
                 <a href="{{ url_for('views.sehir_sayfasi', sehir='Ankara',     country='TR') }}">
-                    <svg class="icon" aria-hidden="true"><use xlink:href="#fa-city"></use></svg>
+                    <svg class="icon" aria-hidden="true"><use xlink:href="{{ sprite_url }}#fa-city"></use></svg>
                     Ankara
                 </a>
                 <a href="{{ url_for('views.sehir_sayfasi', sehir='Izmir',      country='TR') }}">
-                    <svg class="icon" aria-hidden="true"><use xlink:href="#fa-city"></use></svg>
+                    <svg class="icon" aria-hidden="true"><use xlink:href="{{ sprite_url }}#fa-city"></use></svg>
                     İzmir
                 </a>
                 <a href="{{ url_for('views.sehir_sayfasi', sehir='Antalya',    country='TR') }}">
-                    <svg class="icon" aria-hidden="true"><use xlink:href="#fa-city"></use></svg>
+                    <svg class="icon" aria-hidden="true"><use xlink:href="{{ sprite_url }}#fa-city"></use></svg>
                     Antalya
                 </a>
                 <a href="{{ url_for('views.sehir_sayfasi', sehir='Trabzon',    country='TR') }}">
-                    <svg class="icon" aria-hidden="true"><use xlink:href="#fa-city"></use></svg>
+                    <svg class="icon" aria-hidden="true"><use xlink:href="{{ sprite_url }}#fa-city"></use></svg>
                     Trabzon
                 </a>
                 <a href="{{ url_for('views.sehir_sayfasi', sehir='Erzurum',    country='TR') }}">
-                    <svg class="icon" aria-hidden="true"><use xlink:href="#fa-city"></use></svg>
+                    <svg class="icon" aria-hidden="true"><use xlink:href="{{ sprite_url }}#fa-city"></use></svg>
                     Erzurum
                 </a>
                 <a href="{{ url_for('views.sehir_sayfasi', sehir='Diyarbakir', country='TR') }}">
-                    <svg class="icon" aria-hidden="true"><use xlink:href="#fa-city"></use></svg>
+                    <svg class="icon" aria-hidden="true"><use xlink:href="{{ sprite_url }}#fa-city"></use></svg>
                     Diyarbakır
                 </a>
             </div>
@@ -349,19 +345,19 @@
                 <div class="footer-column">
                     <h4>Vakit Araçları</h4>
                     <a href="{{ url_for('views.sehir_secimi') }}">
-                        <svg class="icon" aria-hidden="true"><use xlink:href="#fa-clock-solid"></use></svg>
+                        <svg class="icon" aria-hidden="true"><use xlink:href="{{ sprite_url }}#fa-clock-solid"></use></svg>
                         Namaz Vakitleri
                     </a>
                     <a href="{{ url_for('views.imsakiye_secimi') }}">
-                        <svg class="icon" aria-hidden="true"><use xlink:href="#fa-calendar-days-solid"></use></svg>
+                        <svg class="icon" aria-hidden="true"><use xlink:href="{{ sprite_url }}#fa-calendar-days-solid"></use></svg>
                         İmsakiye {{ current_year }}
                     </a>
                     <a href="{{ url_for('views.kible_pusulasi') }}">
-                        <svg class="icon" aria-hidden="true"><use xlink:href="#fa-compass-solid"></use></svg>
+                        <svg class="icon" aria-hidden="true"><use xlink:href="{{ sprite_url }}#fa-compass-solid"></use></svg>
                         Kıble Pusulası
                     </a>
                     <a href="{{ url_for('views.dini_gunler') }}">
-                        <svg class="icon" aria-hidden="true"><use xlink:href="#fa-calendar-days-solid"></use></svg>
+                        <svg class="icon" aria-hidden="true"><use xlink:href="{{ sprite_url }}#fa-calendar-days-solid"></use></svg>
                         Dini Günler
                     </a>
                 </div>
@@ -369,19 +365,19 @@
                 <div class="footer-column">
                     <h4>Diğer Araçlar</h4>
                     <a href="{{ url_for('views.indir') }}">
-                        <svg class="icon" aria-hidden="true"><use xlink:href="#fa-download-solid-full"></use></svg>
+                        <svg class="icon" aria-hidden="true"><use xlink:href="{{ sprite_url }}#fa-download-solid-full"></use></svg>
                         Uygulamayı İndir
                     </a>
                     <a href="{{ url_for('views.rainmeter_guide') }}">
-                        <svg class="icon" aria-hidden="true"><use xlink:href="#fa-file-edit-solid-full"></use></svg>
+                        <svg class="icon" aria-hidden="true"><use xlink:href="{{ sprite_url }}#fa-file-edit-solid-full"></use></svg>
                         Masaüstü Widget
                     </a>
                     <a href="{{ url_for('views.prime_number') }}">
-                        <svg class="icon" aria-hidden="true"><use xlink:href="#fa-code"></use></svg>
+                        <svg class="icon" aria-hidden="true"><use xlink:href="{{ sprite_url }}#fa-code"></use></svg>
                         Asal Sayı (20000 Basamak)
                     </a>
                     <a href="{{ url_for('views.under_the_red_sky') }}">
-                        <svg class="icon" aria-hidden="true"><use xlink:href="#fa-star"></use></svg>
+                        <svg class="icon" aria-hidden="true"><use xlink:href="{{ sprite_url }}#fa-star"></use></svg>
                         Oyun
                     </a>
                 </div>
@@ -389,19 +385,19 @@
                 <div class="footer-column">
                     <h4>Hakkımızda</h4>
                     <a href="{{ url_for('views.ataturk') }}" class="footer-link-ataturk">
-                        <svg class="icon" aria-hidden="true"><use xlink:href="#fa-star"></use></svg>
+                        <svg class="icon" aria-hidden="true"><use xlink:href="{{ sprite_url }}#fa-star"></use></svg>
                         Atatürk
                     </a>
                     <a href="{{ url_for('views.milli_gunler') }}">
-                        <svg class="icon" aria-hidden="true"><use xlink:href="#fa-calendar-days-solid"></use></svg>
+                        <svg class="icon" aria-hidden="true"><use xlink:href="{{ sprite_url }}#fa-calendar-days-solid"></use></svg>
                         Milli Günler
                     </a>
                     <a href="{{ url_for('views.neden_biz') }}">
-                        <svg class="icon" aria-hidden="true"><use xlink:href="#fa-circle-info-solid-full"></use></svg>
+                        <svg class="icon" aria-hidden="true"><use xlink:href="{{ sprite_url }}#fa-circle-info-solid-full"></use></svg>
                         Neden Biz?
                     </a>
                     <a href="{{ url_for('views.ilkelerimiz') }}">
-                        <svg class="icon" aria-hidden="true"><use xlink:href="#fa-shield-alt"></use></svg>
+                        <svg class="icon" aria-hidden="true"><use xlink:href="{{ sprite_url }}#fa-shield-alt"></use></svg>
                         İlkelerimiz
                     </a>
                 </div>
@@ -409,19 +405,19 @@
                 <div class="footer-column">
                     <h4>İletişim</h4>
                     <a href="{{ url_for('views.iletisim') }}">
-                        <svg class="icon" aria-hidden="true"><use xlink:href="#fa-envelope-solid-full"></use></svg>
+                        <svg class="icon" aria-hidden="true"><use xlink:href="{{ sprite_url }}#fa-envelope-solid-full"></use></svg>
                         İletişim
                     </a>
                     <a href="{{ url_for('views.sitene_ekle') }}">
-                        <svg class="icon" aria-hidden="true"><use xlink:href="#fa-code"></use></svg>
+                        <svg class="icon" aria-hidden="true"><use xlink:href="{{ sprite_url }}#fa-code"></use></svg>
                         Sitene Ekle
                     </a>
                     <a href="https://github.com/yigitgulyurt/cagrivakti" target="_blank" rel="noopener noreferrer">
-                        <svg class="icon" aria-hidden="true"><use xlink:href="#fa-code"></use></svg>
+                        <svg class="icon" aria-hidden="true"><use xlink:href="{{ sprite_url }}#fa-code"></use></svg>
                         GitHub
                     </a>
                     <a href="https://durum.cagrivakti.com.tr" target="_blank" rel="noopener noreferrer" id="status-link">
-                        <svg class="icon" aria-hidden="true"><use xlink:href="#fa-circle-check-solid"></use></svg>
+                        <svg class="icon" aria-hidden="true"><use xlink:href="{{ sprite_url }}#fa-circle-check-solid"></use></svg>
                         Sistem Durumu
                     </a>
                 </div>
@@ -435,9 +431,9 @@
             </div>
 
             <div class="national-identity" title="Varlığım Türk varlığına armağan olsun.">
-                <svg class="icon left"  aria-hidden="true"><use xlink:href="#icon-turk-bayragi"></use></svg>
+                <svg class="icon left"  aria-hidden="true"><use xlink:href="{{ sprite_url }}#icon-turk-bayragi"></use></svg>
                 <a href="https://yigitgulyurt.net.tr/Mustafa-Kemal-Ataturk" target="_blank" class="text">NE MUTLU TÜRKÜM DİYENE</a>
-                <svg class="icon right" aria-hidden="true"><use xlink:href="#icon-turk-bayragi"></use></svg>
+                <svg class="icon right" aria-hidden="true"><use xlink:href="{{ sprite_url }}#icon-turk-bayragi"></use></svg>
             </div>
 
             <div class="footer-brand">
@@ -471,7 +467,7 @@
     <div id="locationPermissionModal" class="custom-modal-overlay">
         <div class="custom-modal">
             <div class="modal-icon">
-                <svg class="icon"><use xlink:href="#fa-map-marker-alt"></use></svg>
+                <svg class="icon"><use xlink:href="{{ sprite_url }}#fa-map-marker-alt"></use></svg>
             </div>
             <h3>Size Özel Vakitler</h3>
             <p>Doğru ezan vakitlerini hesaplayabilmemiz için konum bilginize ihtiyacımız var.
@@ -486,7 +482,7 @@
     {# ---- Process toast ---- #}
     <div id="processToast" class="process-toast">
         <div class="toast-spinner"></div>
-        <svg class="icon toast-success-icon"><use xlink:href="#fa-check-circle"></use></svg>
+        <svg class="icon toast-success-icon"><use xlink:href="{{ sprite_url }}#fa-check-circle"></use></svg>
         <span id="toastMessage">İşlem yapılıyor...</span>
     </div>
 
@@ -506,12 +502,12 @@
         <div class="pwa-actions">
             <button id="pwaInstallBtn" class="btn btn-primary btn-sm" title="Uygulamayı Cihaza Yükle">
                 <svg class="icon" aria-hidden="true" style="margin-right: 4px;">
-                    <use xlink:href="#fa-download-solid-full"></use>
+                    <use xlink:href="{{ sprite_url }}#fa-download-solid-full"></use>
                 </svg>
                 Yükle
             </button>
             <button id="pwaCloseBtn" class="btn-close-pwa" title="Kapat">
-                <svg class="icon" aria-hidden="true"><use xlink:href="#fa-xmark"></use></svg>
+                <svg class="icon" aria-hidden="true"><use xlink:href="{{ sprite_url }}#fa-xmark"></use></svg>
             </button>
         </div>
     </div>
@@ -521,10 +517,7 @@
     {% block extra_js %}{% endblock %}
 
     {# ---- Main JS bundle ---- #}
-    {% assets "js_main" %}
-    <script src="https://js.yigitgulyurt.net.tr/cagrivakti/jquery.cagrivakti.js?v={{ app_version }}"></script>
-    <script src="https://js.yigitgulyurt.net.tr/cagrivakti/inappredirect.cagrivakti.js?v={{ app_version }}"></script>
-    {% endassets %}
+    <script defer src="https://js.yigitgulyurt.net.tr/cagrivakti/inappredirect.cagrivakti.js?v={{ app_version }}"></script>
 
     {# ================================================================
        GLOBAL SCRIPTS
@@ -661,7 +654,7 @@
             if (pwaTitle)  pwaTitle.textContent = 'Kuruluma Hazır';
             if (pwaText)   pwaText.textContent  = 'Her şey hazır, şimdi uygulamayı yükleyebilirsin.';
             if (installBtn) {
-                installBtn.innerHTML = '<svg class="icon" style="font-size:1.2em;margin-right:8px;"><use xlink:href="#fa-download-solid-full"></use></svg> Uygulamayı Yükle';
+                installBtn.innerHTML = '<svg class="icon" style="font-size:1.2em;margin-right:8px;"><use xlink:href="{{ sprite_url }}#fa-download-solid-full"></use></svg> Uygulamayı Yükle';
                 installBtn.classList.add('pulse-animation');
             }
 
@@ -774,7 +767,7 @@
                             if (toast) {
                                 toast.classList.add('success');
                                 const icon = toast.querySelector('.toast-success-icon use');
-                                if (icon) icon.setAttribute('xlink:href', '#fa-check-circle');
+                                if (icon) icon.setAttribute('xlink:href', '{{ sprite_url }}#fa-check-circle');
                             }
 
                             setTimeout(() => {
@@ -841,7 +834,7 @@
             const isOpen = navLinks.classList.toggle('active');
             navToggle.querySelector('use').setAttribute(
                 'xlink:href',
-                isOpen ? '#fa-xmark' : '#fa-bars'
+                isOpen ? '{{ sprite_url }}#fa-xmark' : '{{ sprite_url }}#fa-bars'
             );
             document.body.style.overflow = isOpen ? 'hidden' : 'auto';
         });
@@ -850,7 +843,7 @@
         navLinks.querySelectorAll('.nav-link').forEach(link => {
             link.addEventListener('click', () => {
                 navLinks.classList.remove('active');
-                navToggle.querySelector('use').setAttribute('xlink:href', '#fa-bars');
+                navToggle.querySelector('use').setAttribute('xlink:href', '{{ sprite_url }}#fa-bars');
                 document.body.style.overflow = 'auto';
             });
         });

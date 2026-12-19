@@ -345,18 +345,26 @@ def public_api_vakitler():
         
         if full_year:
             yil = int(yil)
-            vakitler_list = PrayerService.get_vakitler_range(sehir, country_code, date(yil, 1, 1), date(yil, 12, 31))
-            return jsonify({
-                'durum': 'basarili', 
-                'tip': 'yillik', 
-                'data': {
-                    'sehir': sehir, 
-                    'ulke': country_code, 
-                    'yil': yil, 
-                    'vakitler': vakitler_list,
-                    'timezone': timezone_str
-                }
+            shared = current_app.extensions.get("year_cache")
+            key = f"cv:year:{current_app.config.get('APP_VERSION')}:{country_code}:{sehir}:{yil}"
+            if shared:
+                body = shared.get(key)
+                if body is not None:
+                    return current_app.response_class(body, mimetype="application/json")
+
+            start, end = date(yil, 1, 1), date(yil, 12, 31)
+            rows = PrayerService.get_vakitler_range(sehir, country_code, start, end)
+            response = jsonify({
+                "durum": "basarili",
+                "tip": "yillik",
+                "data": {
+                    "sehir": sehir, "ulke": country_code, "yil": yil,
+                    "vakitler": rows, "timezone": timezone_str,
+                },
             })
+            if shared and len(rows) == (end - start).days + 1:
+                shared.put(key, response.get_data())
+            return response
 
         vakitler = PrayerService.get_vakitler(sehir, country_code, tarih)
         if vakitler and vakitler.get('imsak') != "--:--":

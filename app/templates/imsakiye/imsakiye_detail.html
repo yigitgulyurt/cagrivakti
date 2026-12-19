@@ -49,7 +49,7 @@
             </div>
 
             <div id="error-message" class="error-container" style="display: none;">
-                <svg class="icon"><use xlink:href="#fa-circle-exclamation-solid"></use></svg>
+                <svg class="icon"><use xlink:href="{{ sprite_url }}#fa-circle-exclamation-solid"></use></svg>
                 <p>Vakitler getirilirken bir sorun çıktı. Lütfen bir süre sonra yeniden deneyin.</p>
                 <button class="btn btn-secondary btn-sm" onclick="fetchVakitler()">Yeniden Dene</button>
             </div>
@@ -57,7 +57,7 @@
 
         <div class="imsakiye-footer">
             <div class="info-box">
-                <svg class="icon"><use xlink:href="#fa-circle-question"></use></svg>
+                <svg class="icon"><use xlink:href="{{ sprite_url }}#fa-circle-question"></use></svg>
                 <p>Vakitler T.C. Diyanet İşleri Başkanlığı ile uygundur. Bulunduğunuz konuma göre birkaç dakika değişiklik gösterebilir.</p>
             </div>
             <div class="actions">
@@ -65,11 +65,11 @@
                     <span>Yazdır</span>
                 </button>
                 <a href="{{ url_for('views.sehir_secimi') }}" class="btn btn-primary">
-                    <svg class="icon"><use xlink:href="#fa-map-marker-alt"></use></svg>
+                    <svg class="icon"><use xlink:href="{{ sprite_url }}#fa-map-marker-alt"></use></svg>
                     <span>İl Değiştir</span>
                 </a>
                 <a href="{{ url_for('views.sehir_sayfasi', sehir=sehir, country=country_code) }}" class="btn btn-primary">
-                    <svg class="icon"><use xlink:href="#fa-clock-solid"></use></svg>
+                    <svg class="icon"><use xlink:href="{{ sprite_url }}#fa-clock-solid"></use></svg>
                     <span>Bugünkü Vakitler</span>
                 </a>
             </div>

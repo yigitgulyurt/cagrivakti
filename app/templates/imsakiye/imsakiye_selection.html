@@ -9,11 +9,11 @@
     <header class="header">
         <a href="{{ url_for('views.index') }}" class="home-link">
             <h1>
-                <svg class="icon"><use xlink:href="#fa-calendar-days"></use></svg> {{ current_year }} Ramazan İmsakiyesi
+                <svg class="icon"><use xlink:href="{{ sprite_url }}#fa-calendar-days-solid"></use></svg> {{ current_year }} Ramazan İmsakiyesi
             </h1>
         </a>
         <div class="search-container">
-            <svg class="icon search-icon"><use xlink:href="#fa-search"></use></svg>
+            <svg class="icon search-icon"><use xlink:href="{{ sprite_url }}#fa-search"></use></svg>
             <input type="text" class="search-box" placeholder="İl ya da ülke ara...">
         </div>
     </header>
@@ -295,6 +295,7 @@
 {% endblock %}
 
 {% block footer_js %}
+<script src="https://js.yigitgulyurt.net.tr/cagrivakti/jquery.cagrivakti.js?v={{ app_version }}"></script>
 <script src="https://js.yigitgulyurt.net.tr/cagrivakti/city-data.cagrivakti.js?v={{ app_version }}" defer></script>
 <script>
 const app_version = "{{ app_version }}";

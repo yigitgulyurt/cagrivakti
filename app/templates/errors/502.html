@@ -59,7 +59,7 @@
 <main class="error-wrapper fade-in">
     <section class="error-container">
         <div class="error-icon">
-            <svg class="icon"><use xlink:href="#fa-network-wired"></use></svg>
+            <svg class="icon"><use xlink:href="{{ sprite_url }}#fa-network-wired"></use></svg>
         </div>
         <h1>502</h1>
         <p>Ağ geçidi hatası oluştu. Lütfen biraz sonra yeniden deneyiniz.</p>
@@ -71,10 +71,10 @@
 
         <div class="error-actions">
             <a href="{{ url_for('views.index') }}" class="btn btn-primary">
-                <svg class="icon"><use xlink:href="#fa-home"></use></svg> Ana Sayfaya Dön
+                <svg class="icon"><use xlink:href="{{ sprite_url }}#fa-home"></use></svg> Ana Sayfaya Dön
             </a>
             <a href="javascript:location.reload()" class="btn btn-secondary">
-                <svg class="icon"><use xlink:href="#fa-sync"></use></svg> Tekrar Dene
+                <svg class="icon"><use xlink:href="{{ sprite_url }}#fa-sync"></use></svg> Tekrar Dene
             </a>
         </div>
     </section>
