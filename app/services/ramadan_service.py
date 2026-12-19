@@ -1,7 +1,8 @@
 from datetime import datetime, date, timedelta
 import pytz
 from app.extensions import cache
-from app.models import DailyContent
+from .content import select_content
+from .hijri_calendar import lookup_gregorian, lookup_hijri
 
 class RamadanService:
     # Otomatik hesaplama için yardımcı metodlar
@@ -16,6 +17,11 @@ class RamadanService:
         Gregoryen tarihi Hicri tarihe çevirir.
         Tabular Islamic Calendar (Kuwaiti Algorithm) kullanılır.
         """
+        if isinstance(date_obj, datetime):
+            date_obj = date_obj.date()
+        official = lookup_hijri(date_obj)
+        if official:
+            return official
         y = date_obj.year
         m = date_obj.month
         d = date_obj.day
@@ -57,6 +63,9 @@ class RamadanService:
         """
         Hicri tarihi Gregoryen tarihe çevirir.
         """
+        official = lookup_gregorian(year, month, day)
+        if official:
+            return official
         jd = RamadanService._int_part((11 * year + 3) / 30.0) + \
              354 * year + \
              30 * month - \
@@ -89,6 +98,17 @@ class RamadanService:
         return date(y, m, d)
 
     @classmethod
+    def ramadan_range(cls, hijri_year):
+        start = cls.hijri_to_gregorian(hijri_year, 9, 1)
+        end = cls.hijri_to_gregorian(hijri_year, 10, 1) - timedelta(days=1)
+        return start, end
+
+    @classmethod
+    def ramadan_for_year(cls, year):
+        hijri_year, month, day = cls.gregorian_to_hijri(date(year, 1, 1))
+        return cls.ramadan_range(hijri_year + int(month > 9 or (month == 9 and day > 1)))
+
+    @classmethod
     def get_ramadan_info(cls, current_date=None):
         if current_date is None:
             # Türkiye saatine göre bugün
@@ -96,7 +116,7 @@ class RamadanService:
             current_date = datetime.now(tz).date()
         
         # Cache anahtarı: ramadan_info_YYYY-MM-DD
-        cache_key = f"ramadan_info_{current_date.strftime('%Y-%m-%d')}"
+        cache_key = f"ramadan_info_v2_{current_date.strftime('%Y-%m-%d')}"
         cached_info = cache.get(cache_key)
         if cached_info:
             return cached_info
@@ -104,53 +124,22 @@ class RamadanService:
         # Otomatik Hesaplama
         h_year, h_month, h_day = cls.gregorian_to_hijri(current_date)
 
-        # TEST MODU: Ramazan ayında gibi göster (geçici olarak)
-        # h_year, h_month, h_day = 1447, 9, 15  # 15. Ramazan günü olarak test ediy
-        
-        res = {"is_ramadan": False, "status": "none"}
-
-        # Ramazan Ayı (9. Ay)
         if h_month == 9:
-            # Ramazan'ın başlangıcı (Hicri Yıl, 9, 1)
-            start_date = cls.hijri_to_gregorian(h_year, 9, 1)
-            # Ramazan'ın bitişi (Hicri Yıl, 9, 30)
-            end_date = cls.hijri_to_gregorian(h_year, 9, 30)
-            current_day = h_day
-            days_remaining = 30 - current_day
-            is_laylat_al_qadr_day = (h_day == 26)
-            is_laylat_al_qadr_next_day = (h_day == 27)
+            start_date, end_date = cls.ramadan_range(h_year)
             res = {
                 "is_ramadan": True,
                 "status": "active",
-                "current_day": current_day,
-                "is_laylat_al_qadr_day": is_laylat_al_qadr_day,
-                "is_laylat_al_qadr_next_day": is_laylat_al_qadr_next_day,
-                "days_remaining": days_remaining,
+                "current_day": h_day,
+                "total_days": (end_date - start_date).days + 1,
+                "is_laylat_al_qadr_day": h_day == 26,
+                "is_laylat_al_qadr_next_day": h_day == 27,
+                "days_remaining": (end_date - current_date).days,
                 "end_date": end_date,
-                "ramadan_content": cls.get_ramadan_content(current_day)
+                "ramadan_content": cls.get_ramadan_content(h_day, current_date),
             }
-        
-        # Ramazan Öncesi veya Sonrası (Sıradaki Ramazan'ı bul)
         else:
-            # Eğer ay 9'dan küçükse bu yılın Ramazan'ı gelecek
-            if h_month < 9:
-                target_h_year = h_year
-            # Eğer ay 9'dan büyükse gelecek yılın Ramazan'ı gelecek
-            else:
-                target_h_year = h_year + 1
-            
-            start_date = cls.hijri_to_gregorian(target_h_year, 9, 1)
+            start_date, _ = cls.ramadan_range(h_year + int(h_month > 9))
             days_left = (start_date - current_date).days
-            
-            # Eğer çok uzaksa (örn. 300+ gün) ve kullanıcı sadece "bu yılki bitti mi"yi merak ediyorsa
-            # Ancak "upcoming" her zaman mantıklıdır.
-            
-            # Geriye dönük uyumluluk: Eğer bu yılın Ramazan'ı bittiyse "finished" dönebiliriz
-            # Ama kullanıcı "sürekli döngü" istiyorsa upcoming daha iyidir.
-            # Mevcut yapıya sadık kalmak için:
-            # Eğer h_month > 9 ise (Ramazan bitti) -> finished
-            # Eğer h_month < 9 ise (Ramazan geliyor) -> upcoming
-            
             if h_month > 9:
                 res = {
                     "is_ramadan": False,
@@ -166,35 +155,18 @@ class RamadanService:
                     "start_date": start_date
                 }
 
-        # Sonucu cache'e kaydet (24 saat)
         cache.set(cache_key, res, timeout=3600)
         return res
 
     @classmethod
-    def get_ramadan_content(cls, day_number):
+    def get_ramadan_content(cls, day_number, current_date=None):
         """Ramazan gününe özel içerik döndürür (Rastgele ve Tekrarsız)."""
         from app.extensions import db
         try:
-            # 1. Hiç gösterilmemiş ramazan içeriklerini getir
-            content = DailyContent.query.filter_by(
-                category='ramadan', 
-                is_active=True,
-                last_shown=None
-            ).order_by(db.func.random()).first()
-            
-            # 2. Hepsi gösterildiyse en eski gösterileni getir (sıfırla)
-            if not content:
-                content = DailyContent.query.filter_by(
-                    category='ramadan', 
-                    is_active=True
-                ).order_by(DailyContent.last_shown.asc(), db.func.random()).first()
-            
+            today = current_date or datetime.now(pytz.timezone("Europe/Istanbul")).date()
+            content = select_content("ramadan", today)
             if content:
-                # Gösterilme tarihini güncelle
-                content.last_shown = datetime.now().date()
-                db.session.commit()
                 return content.text
-                
         except Exception as e:
             db.session.rollback()
             print(f"Ramadan content error: {e}")

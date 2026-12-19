@@ -1,6 +1,6 @@
 from flask import Blueprint, render_template, request, redirect, url_for, session, make_response, send_from_directory, current_app, abort, flash, jsonify
 from functools import wraps
-from app.services import UserService, PrayerService, RamadanService, get_timezone_for_city, get_daily_content, get_guides, get_guide_by_slug, get_country_for_city, CITY_DISPLAY_NAME_MAPPING, normalize_city_name
+from app.services import UserService, PrayerService, get_timezone_for_city, get_daily_content, get_guide_summaries, get_guide_by_slug, get_country_for_city, CITY_DISPLAY_NAME_MAPPING, normalize_city_name
 from app.services.dini_gunler_service import DiniGunlerService
 from app.services.milli_gunler_service import MilliGunlerService
 from app.models import ContactMessage, DailyContent, Guide
@@ -10,7 +10,8 @@ import os
 import sys
 import json
 import bleach
-import requests
+from app.services.systemd import get_systemd_service_status, run_systemctl_command
+from app.services.notifications import send_async_notification
 from threading import Thread
 import re
 import hashlib
@@ -57,8 +58,7 @@ def index():
                            country_code=country_code,
                            vakitler=vakitler,
                            daily_content=get_daily_content(),
-                           ramadan_info=RamadanService.get_ramadan_info(),
-                           guides=get_guides()[:3],
+                           guides=get_guide_summaries(limit=3),
                            seo_title=title,
                            seo_description=description,
                            SHOW_LIVE_SECTION=current_app.config.get('SHOW_LIVE_SECTION', False),
@@ -120,7 +120,6 @@ def sehir_sayfasi(sehir):
                                              country_code=country_code,
                                              vakitler=vakitler,
                                              daily_content=get_daily_content(),
-                                             ramadan_info=RamadanService.get_ramadan_info(),
                                              seo_title=title,
                                              seo_description=description,
                                              og_image_url=og_image_url))
@@ -265,7 +264,6 @@ def imsakiye_detay(sehir):
     return render_template('imsakiye/imsakiye_detail.html',
                            sehir=canonical_sehir,
                            country_code=country_code,
-                           ramadan_info=RamadanService.get_ramadan_info(),
                            sehir_verisi=sehir_verisi,
                            og_image_url=og_image_url,
                            seo_title=title,
@@ -275,7 +273,6 @@ def imsakiye_detay(sehir):
 
 
 @views_bp.route('/dini-gunler')
-@cache.cached(timeout=3600)
 def dini_gunler():
     og_image_url = url_for(
         'og.og_image',
@@ -291,7 +288,6 @@ def dini_gunler():
     title       = f"Dini Günler ve Kandiller {datetime.now().year} — Çağrı Vakti"
     description = f"Ramazan ayı, bayramlar, kandiller ve diğer önemli İslami günler hakkında güncel bilgiler ve kalan gün hesaplaması."
     return render_template('utils/religious_days.html',
-                           ramadan_info=RamadanService.get_ramadan_info(),
                            dini_gunler=DiniGunlerService.get_dini_gunler(),
                            og_image_url=og_image_url,
                            seo_title=title,
@@ -327,7 +323,7 @@ def milli_gunler():
 @views_bp.route('/bilgi-kosesi')
 @cache.cached(timeout=3600)
 def bilgi_kosesi_liste():
-    guides      = get_guides()
+    guides      = get_guide_summaries()
     title       = "Bilgi Köşesi — Çağrı Vakti"
     description = "Ezan vakitleri, kıble yönü, namaz bilgileri ve daha fazlası hakkında rehber yazılar."
 
@@ -361,7 +357,7 @@ def bilgi_kosesi_detay(slug):
     if not guide:
         abort(404)
 
-    guides      = get_guides()
+    guides      = get_guide_summaries()
     title       = f"{guide['title']} — Çağrı Vakti"
     description = guide['description']
 
@@ -816,47 +812,6 @@ def admin_logs():
                            stats=stats)
 
 
-import subprocess
-
-def get_systemd_service_status(service_name):
-    """Systemd servis durumunu döner (active/inactive)."""
-    try:
-        current_app.logger.info(f'[DEBUG] /bin/systemctl is-active {service_name} çalıştırılıyor...')
-        result = subprocess.run(
-            ['/bin/systemctl', 'is-active', service_name],
-            capture_output=True,
-            text=True,
-            timeout=5
-        )
-        status = result.stdout.strip()
-        current_app.logger.info(f'[DEBUG] systemctl is-active çıktısı: stdout={repr(status)}, stderr={repr(result.stderr)}, returncode={result.returncode}')
-        return status
-    except Exception as e:
-        current_app.logger.error(f'[DEBUG] get_systemd_service_status hatası: {str(e)}')
-        return 'inactive'
-
-def run_systemctl_command(command):
-    """Systemctl komutu çalıştırır ve (success, message) döner."""
-    try:
-        cmd = ['/usr/bin/sudo', '/bin/systemctl'] + command
-        current_app.logger.info(f'[DEBUG] Komut çalıştırılıyor: {" ".join(cmd)}')
-        result = subprocess.run(
-            cmd,
-            check=True,
-            capture_output=True,
-            text=True,
-            timeout=10
-        )
-        current_app.logger.info(f'[DEBUG] Komut başarıyla tamamlandı: stdout={repr(result.stdout)}, stderr={repr(result.stderr)}')
-        return True, 'İşlem başarıyla tamamlandı.'
-    except subprocess.CalledProcessError as e:
-        current_app.logger.error(f'[DEBUG] CalledProcessError: returncode={e.returncode}, stdout={repr(e.stdout)}, stderr={repr(e.stderr)}')
-        return False, f'Hata: {e.stderr or e.stdout}'
-    except Exception as e:
-        current_app.logger.error(f'[DEBUG] run_systemctl_command hatası: {str(e)}')
-        return False, f'Hata: {str(e)}'
-
-
 @views_bp.route('/admin/botlar')
 @admin_required
 def admin_bots():
@@ -1068,7 +1023,7 @@ def serve_sitemap():
             pages.append({'loc': url_for('views.imsakiye_detay', sehir=s, _external=True),
                           'lastmod': datetime.now().strftime('%Y-%m-%d'), 'priority': '0.7'})
 
-    for guide in get_guides():
+    for guide in get_guide_summaries():
         pages.append({'loc': url_for('views.bilgi_kosesi_detay', slug=guide['slug'], _external=True),
                       'lastmod': datetime.now().strftime('%Y-%m-%d'), 'priority': '0.6'})
 
@@ -1185,30 +1140,6 @@ def konum_bul():
 # ======================================================
 # ==== CONTACT ====
 # ======================================================
-
-def send_async_notification(app, name, email, subject, message):
-    with app.app_context():
-        send_admin_notification(name, email, subject, message)
-
-
-def send_admin_notification(name, email, subject, message):
-    telegram_token = current_app.config.get('TELEGRAM_TOKEN')
-    admin_id       = current_app.config.get('ADMIN_TELEGRAM_ID')
-    if telegram_token and admin_id:
-        try:
-            text = (f"📩 *Yeni Geri Bildirim (cagrivakti.com.tr)*\n\n"
-                    f"👤 *Gönderen:* {name}\n"
-                    f"📧 *E-posta:* {email}\n"
-                    f"📌 *Konu:* {subject.capitalize()}\n\n"
-                    f"📝 *Mesaj:*\n{message}")
-            requests.post(
-                f"https://api.telegram.org/bot{telegram_token}/sendMessage",
-                json={"chat_id": admin_id, "text": text, "parse_mode": "Markdown"},
-                timeout=10,
-            )
-        except Exception as e:
-            current_app.logger.error(f"Telegram notification error: {e}")
-
 
 @views_bp.route('/lisans')
 @cache.cached(timeout=86400)

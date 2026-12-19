@@ -171,19 +171,18 @@ def sehirleri_ara():
 
 @api_bp.route('/sehir/suanki_zaman')
 @restrict_to_main_domain
-@cache.cached(timeout=60, query_string=True)
 def sehir_suanki_zaman():
     sehir = request.args.get('sehir')
     if not sehir:
-        return jsonify({'error': 'Sehir bilgisi gerekli'}), 400
+        response = jsonify({'error': 'Sehir bilgisi gerekli'}), 400
     if not is_latin_only(sehir):
-        return jsonify({'error': 'Gecersiz karakter iceren sehir ismi'}), 400
+        response = jsonify({'error': 'Gecersiz karakter iceren sehir ismi'}), 400
     country_code = get_country_for_city(sehir)
     timezone = get_timezone_for_city(sehir, country_code)
     from pytz import timezone as pytz_timezone
     tz = pytz_timezone(timezone)
     suanki = datetime.now(tz)
-    return jsonify({
+    response = jsonify({
         'sehir': sehir,
         'ulke_kodu': country_code,
         'timezone': timezone,
@@ -191,6 +190,8 @@ def sehir_suanki_zaman():
         'tarih': suanki.strftime('%Y-%m-%d'),
         'saat': suanki.strftime('%H:%M:%S')
     })
+    response.cache_control.no_store = True
+    return response
 
 @api_bp.route('/ulkeler')
 @restrict_to_main_domain
@@ -277,7 +278,6 @@ def sonraki_vakti_getir():
 
 @api_bp.route('/daily_content')
 @restrict_to_main_domain
-@cache.cached(timeout=86400)
 def daily_content():
     return jsonify(get_daily_content())
 
@@ -306,74 +306,21 @@ def public_api_vakitler():
 
         if is_ramadan_request:
             from app.services.ramadan_service import RamadanService
-            # İstenen yıl için örnek bir tarih oluştur (Ramazan genellikle yılın ortalarında olur ama garanti olsun diye yılın ortası)
-            # Ancak get_ramadan_info o anki tarihi baz alıyor.
-            # Bizim belirli bir yılın Ramazan'ını bulmamız lazım.
-            
-            target_year = int(yil)
-            
-            # Bu yılın Ramazan başlangıcını bulmak için basit bir döngü veya tahmin yapabiliriz.
-            # Hicri takvim her yıl 11 gün geriye gelir.
-            # 2025: 1 Mart
-            # 2026: 18 Şubat
-            # ...
-            
-            # RamadanService'e yeni bir metod eklemek en doğrusu olurdu ama şimdilik burada çözelim.
-            # RamadanService.gregorian_to_hijri statik metodunu kullanabiliriz.
-            
-            # Hedef yılın ortasından başlayıp Ramazan ayını (9. ay) arayalım.
-            # Veya daha basit: O yılın her ayının 1'ine bakıp Hicri 9. ayı bulana kadar tarayalım.
-            
-            start_date = None
-            end_date = None
-            
-            # O yılın her gününü taramak pahalı olabilir. Ay başlarına bakalım.
-            # Hicri aylar Gregoryen aylarla örtüşmez ama başlangıcı yakalamak için yeterli olabilir.
-            # Daha iyi yöntem: O yılın 1 Ocak'ından itibaren Hicri 9. aya denk gelen ilk günü bulmak.
-            
-            # Hızlı çözüm: O yılın 1. ayından 12. ayına kadar 1. ve 15. günleri kontrol et.
-            # Hicri 9. ayı bulduğumuzda, o ayın 1. gününü (start) ve son gününü (end) hesaplayalım.
-            
-            found = False
-            # 1 Ocak'tan başla
-            curr = date(target_year, 1, 1)
-            # Bir sonraki yıla kadar
-            while curr.year == target_year:
-                h_y, h_m, h_d = RamadanService.gregorian_to_hijri(curr)
-                if h_m == 9:
-                    # Ramazan ayı içindeyiz!
-                    # Başlangıç tarihini bulmak için:
-                    # Şu anki günden (h_d - 1) gün geriye git
-                    start_date = curr - timedelta(days=h_d - 1)
-                    
-                    # Bitiş tarihini bulmak için:
-                    # Hicri aylar 29 veya 30 çeker. Tabular takvimde 9. ay 30 çeker.
-                    # Start date'e 29 gün ekle (toplam 30 gün)
-                    end_date = start_date + timedelta(days=29)
-                    
-                    found = True
-                    break
-                
-                # 15 gün atla (Ramazan'ı kaçırmamak için 29 günden az atlamalıyız)
-                curr += timedelta(days=15)
-            
-            if found and start_date and end_date:
-                vakitler_list = PrayerService.get_vakitler_range(sehir, country_code, start_date, end_date)
-                return jsonify({
-                    'durum': 'basarili', 
-                    'tip': 'ramazan', 
-                    'data': {
-                        'sehir': sehir, 
-                        'ulke': country_code, 
-                        'yil': yil, 
-                        'vakitler': vakitler_list,
-                        'timezone': timezone_str,
-                        'start_date': start_date.strftime("%Y-%m-%d"),
-                        'end_date': end_date.strftime("%Y-%m-%d")
-                    }
-                })
-            else:
-                return jsonify({'durum': 'hata', 'mesaj': f'{yil} yılı için Ramazan tarihleri bulunamadı.'}), 404
+            start_date, end_date = RamadanService.ramadan_for_year(int(yil))
+            vakitler_list = PrayerService.get_vakitler_range(sehir, country_code, start_date, end_date)
+            return jsonify({
+                'durum': 'basarili',
+                'tip': 'ramazan',
+                'data': {
+                    'sehir': sehir,
+                    'ulke': country_code,
+                    'yil': yil,
+                    'vakitler': vakitler_list,
+                    'timezone': timezone_str,
+                    'start_date': start_date.strftime("%Y-%m-%d"),
+                    'end_date': end_date.strftime("%Y-%m-%d")
+                }
+            })
 
         if ay or tip_param == 'aylik':
             ay = int(ay) if ay else datetime.now().month
