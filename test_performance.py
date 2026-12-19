@@ -1,7 +1,8 @@
 import re
 import unittest
+from datetime import datetime, timezone
 from pathlib import Path
-from unittest.mock import Mock, patch
+from unittest.mock import Mock, call, patch
 from xml.etree import ElementTree
 
 from flask import Flask
@@ -50,6 +51,29 @@ class YearCacheTests(unittest.TestCase):
         self.cache.client.get.assert_called_once()
         self.cache.client.setex.assert_not_called()
         self.assertEqual(query.call_count, 2)
+
+
+class DailyScheduleTests(unittest.TestCase):
+    @patch.object(PrayerService, "get_vakitler")
+    def test_date_and_next_imsak_follow_the_city(self, query):
+        app = Flask(__name__)
+        app.register_blueprint(api_bp, url_prefix="/api")
+        query.side_effect = [
+            {"timezone": "America/New_York", "imsak": "05:36"},
+            {"imsak": "05:37"},
+        ]
+        # New York is still in December while the server is in January.
+        instant = datetime(2027, 1, 1, 2, 30, tzinfo=timezone.utc)
+        with patch("app.routes.api.datetime", wraps=datetime) as clock:
+            clock.now.side_effect = lambda tz=None: instant.astimezone(tz) if tz else instant
+            result = app.test_client().get("/api/cagri_vakitleri?sehir=New-York&ulke=US")
+        self.assertEqual(result.status_code, 200)
+        self.assertEqual(result.json["data"]["tarih"], "2026-12-31")
+        self.assertEqual(result.json["data"]["yarin"], {"imsak": "05:37"})
+        self.assertEqual(query.call_args_list, [
+            call("New-York", "US", None),
+            call("New-York", "US", "2027-01-01"),
+        ])
 
 
 class FrontendTests(unittest.TestCase):

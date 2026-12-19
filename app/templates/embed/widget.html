@@ -91,6 +91,15 @@
             }
         }
 
+        .header { gap: 5px; }
+        .city-link { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+        .city-name { display: block; overflow: hidden; text-overflow: ellipsis; }
+        @media (max-width: 380px) and (min-width: 260px) {
+            .next-prayer-countdown { gap: 2px; }
+            .next-prayer-countdown > span { display: none; }
+            .header .logo-link { display: none; }
+        }
+
         @keyframes navbar-pulse {
             0% { box-shadow: 0 0 0 0 rgba(255, 193, 7, 0.4); }
             70% { box-shadow: 0 0 0 6px rgba(255, 193, 7, 0); }
@@ -421,7 +430,8 @@
             });
 
             // Eğer tüm vakitler geçtiyse (Yatsı sonrası), sonraki vakit yarın İmsak'tır
-            if (minDiff === Infinity) {
+            const afterIsha = minDiff === Infinity;
+            if (afterIsha) {
                 let targetDate = null;
                 let nextImsakTime = null;
 
@@ -475,7 +485,7 @@
                     nextCard.classList.add('active');
                     
                     // Yatsı vaktinden sonra yarının imsak vaktini göster
-                    if (nextVakitName === 'imsak' && ezanVakitleri.yarin && ezanVakitleri.yarin.imsak) {
+                    if (afterIsha && nextVakitName === 'imsak' && ezanVakitleri.yarin?.imsak) {
                          const imsakValueEl = nextCard.querySelector('.time-value');
                          const imsakLabelEl = nextCard.querySelector('.time-label');
                          if (imsakValueEl && imsakLabelEl) {
@@ -495,7 +505,7 @@
             const map = {'imsak': 'İmsak', 'gunes': 'Güneş', 'ogle': isFriday ? 'Cuma' : 'Öğle', 'ikindi': 'İkindi', 'aksam': 'Akşam', 'yatsi': 'Yatsı'};
                 let displayName = map[nextVakitName] || nextVakitName;
 
-                if (nextVakitName === 'imsak' && ezanVakitleri.yarin && ezanVakitleri.yarin.imsak) {
+                if (afterIsha && nextVakitName === 'imsak' && ezanVakitleri.yarin?.imsak) {
                     displayName = 'Yarın İmsak';
                 }
 

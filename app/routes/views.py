@@ -7,6 +7,7 @@ from app.services.milli_gunler_service import MilliGunlerService
 from app.models import ContactMessage, DailyContent, Guide
 from app.extensions import cache, db, limiter, csrf
 from datetime import datetime, timedelta
+from zoneinfo import ZoneInfo
 import os
 import sys
 import json
@@ -38,7 +39,8 @@ def index():
     prefs        = UserService.get_current_user_preferences()
     sehir        = prefs['sehir']
     country_code = prefs['country_code']
-    vakitler     = PrayerService.get_vakitler(sehir, country_code)
+    city_now     = datetime.now(ZoneInfo(get_timezone_for_city(sehir, country_code)))
+    vakitler     = PrayerService.get_vakitler(sehir, country_code, city_now)
 
     og_image_url = url_for(
         'og.og_image',
@@ -58,6 +60,7 @@ def index():
                            sehir=sehir,
                            country_code=country_code,
                            vakitler=vakitler,
+                           vakit_tarihi=city_now.date().isoformat(),
                            daily_content=get_daily_content(),
                            guides=get_guide_summaries(limit=3),
                            seo_title=title,

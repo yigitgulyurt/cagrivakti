@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 720 420">
+ <defs>
+  <radialGradient id="dusk"><stop stop-color="#fbc576" stop-opacity=".86"/><stop offset=".4" stop-color="#e39671" stop-opacity=".38"/><stop offset=".75" stop-color="#87c0b2" stop-opacity=".13"/><stop offset="1" stop-color="#83bdbc" stop-opacity="0"/></radialGradient>
+  <linearGradient id="stone" x1="0" x2="1" y1="0" y2=".3"><stop stop-color="#182e38"/><stop offset="1" stop-color="#0a1d29"/></linearGradient>
+  <linearGradient id="sea" x2="0" y2="1"><stop stop-color="#477477"/><stop offset="1" stop-color="#102636"/></linearGradient>
+  <linearGradient id="fade"><stop stop-color="white" stop-opacity="0"/><stop offset=".28" stop-color="white"/></linearGradient>
+  <mask id="edge"><rect width="720" height="420" fill="url(#fade)"/></mask>
+  <path id="tower" d="M-6 0l2-107 -3-6h14l-3 6 2 107M-4-114v-48l-2-4H6l-2 4v48M-3-167v-21l3-38 3 38v21"/>
+  <path id="star" d="M0-4 1-1 4 0 1 1 0 4 -1 1 -4 0 -1-1Z" fill="#ffe5a7"/>
+  <path id="w" d="M0 0v-6q2-5 4 0V0" fill="#ffcc81"/>
+  <g id="row"><use xlink:href="#w"/><use xlink:href="#w" x="10"/><use xlink:href="#w" x="20"/><use xlink:href="#w" x="30"/><use xlink:href="#w" x="40"/></g>
+  <g id="dome"><path d="M-61 0V-56H-49C-50-92-18-103 0-113 18-103 50-92 49-56H61V0Z"/><path d="M-1-110v-17h2v17" fill="#bf9869"/><path d="M-4-132a5 5 0 1 0 8 0q-4 6-8 0" fill="#ffde9a"/><path d="M-47-58Q-45-94 0-111Q-35-95-39-58Z" fill="#edb175" opacity=".34"/><path d="M-57-55H57" stroke="#c89762" stroke-width="2"/><use xlink:href="#row" x="-22" y="-36"/><use xlink:href="#row" x="-46" y="-16"/><use xlink:href="#row" x="4" y="-16"/></g>
+  <g id="mosque" fill="url(#stone)">
+   <use xlink:href="#tower" x="-85"/><use xlink:href="#tower" x="85"/>
+   <use xlink:href="#dome" transform="translate(0 -23)"/>
+   <use xlink:href="#dome" transform="translate(-55 0) scale(.67)"/>
+   <use xlink:href="#dome" transform="translate(55 0) scale(.67)"/>
+   <use xlink:href="#dome" transform="scale(.61)"/>
+  </g>
+ </defs>
+ <ellipse cx="435" cy="296" rx="358" ry="295" fill="url(#dusk)"/>
+ <g mask="url(#edge)">
+  <g fill="#ffe4a4">
+   <path d="M311 55a35 35 0 1 0 31 51 32 32 0 0 1-31-51"/>
+   <use xlink:href="#star" x="333" y="72"/><use xlink:href="#star" x="224" y="130"/><use xlink:href="#star" x="545" y="39"/><use xlink:href="#star" x="297" y="44"/><use xlink:href="#star" x="647" y="97"/>
+   <circle cx="367" cy="155" r="1.6"/><circle cx="580" cy="99" r="1"/><circle cx="275" cy="70" r="1.5"/><circle cx="470" cy="120" r="1.1"/><circle cx="256" cy="212" r="1.5"/><circle cx="696" cy="54" r="1.6"/><circle cx="510" cy="66" r="1.5"/><circle cx="179" cy="64" r="1.3"/>
+  </g>
+  <path d="M0 295Q115 213 205 258T402 281Q595 210 720 243V355H0Z" fill="#375964" opacity=".65"/>
+  <use xlink:href="#mosque" transform="translate(232 304) scale(.44)" opacity=".47"/>
+  <path d="M0 336Q140 265 240 297T430 292L720 250V355H0Z" fill="#233f4c"/>
+  <g stroke="#162c36" fill="none" stroke-width="2" stroke-linecap="round"><path d="M298 179q8-2 13 4 4-9 13-9M339 189q5-2 9 2 2-5 8-6M272 197q5-1 9 3 3-6 8-6"/></g>
+  <g fill="#223a42"><use xlink:href="#tower" transform="translate(352 329) scale(.92)"/><use xlink:href="#tower" transform="translate(654 315) scale(.92)"/></g>
+  <use xlink:href="#mosque" transform="translate(502 324) scale(1.35 1.18)"/>
+  <path d="M0 343L96 324 171 331 263 316 307 318 366 307 451 319 515 306 613 311 720 278V420H0Z" fill="#0c202b"/>
+  <path d="M0 350Q450 324 720 335V420H0Z" fill="url(#sea)"/>
+  <path d="M221 356h77m88-8h149m-94 9h115m-152 8h83m-49 13h60m-82 10h47m97-19h70m-309 14h46" stroke="#f9c880" stroke-width="2" opacity=".46" stroke-linecap="round"/>
+  <path d="M0 390Q100 342 203 371T414 418Q604 396 720 351V420H0Z" fill="#0b202b"/>
+ </g>
+</svg>

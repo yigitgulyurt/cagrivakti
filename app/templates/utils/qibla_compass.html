@@ -9,7 +9,7 @@
     /* Masaüstü uyarı ekranı */
     #desktop-content {
         display: none;
-        min-height: 100vh;
+        min-height: calc(100svh - 76px);
         align-items: center;
         justify-content: center;
         padding: 40px 20px;
@@ -23,8 +23,8 @@
     }
 
     .qibla-page {
-        background: var(--dark); /* Project dark background */
-        min-height: 100vh;
+        background: transparent;
+        min-height: calc(100svh - 76px);
         padding: 20px;
         display: flex;
         flex-direction: column;
@@ -57,7 +57,7 @@
 
     .qibla-header {
         text-align: center;
-        margin-bottom: 30px;
+        margin-bottom: 6px;
         max-width: 700px;
         animation: fadeInDown 0.8s ease-out;
         padding: 0 10px;
@@ -344,20 +344,20 @@
 
     /* Action Buttons */
     .action-group {
-        margin-top: 25px;
         display: flex;
-        flex-direction: column;
-        align-items: center;
-        width: 100%;
-        gap: 15px;
-        animation: fadeInUp 0.8s ease-out 0.8s both;
+        justify-content: center;
+        align-items: stretch;
+        width: min(100%, 400px);
+        gap: 10px;
+        margin: 4px 0 12px;
     }
 
     .btn-qibla {
-        padding: 14px 30px;
-        border-radius: 15px;
+        padding: 12px 7px;
+        min-height: 48px;
+        border-radius: 14px;
         font-weight: 700;
-        font-size: 0.95rem;
+        font: 650 13px Montserrat, sans-serif;
         border: none;
         cursor: pointer;
         transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
@@ -540,14 +540,14 @@
             <div class="card-icon">
                 <svg class="icon"><use xlink:href="{{ sprite_url }}#fa-mobile-screen-button"></use></svg>
             </div>
-            <h3>Mobil Cihaz Gereklidir</h3>
-            <p>Kıble Pusulası, hassas yön ölçümü için cihazınızdaki manyetik sensörleri kullanır. Bu özellik sadece mobil cihazlarda çalışır.</p>
+            <h3>Kıble Pusulası</h3>
+            <p>Pusulayı telefonunuzda açmak için kameranızla QR kodu okutun.</p>
             <div class="qr-wrapper">
                 <div class="qr-background">
                     <img src="https://yigitgulyurt.net.tr/image/file/cagrivakti/qr/qibla-qr.webp" alt="Kıble Pusulası QR Kodu" style="width: 200px; height: 200px; object-fit: contain;">
                 </div>
             </div>
-            <p class="qr-link">Telefondan taratın ve açın</p>
+            <p class="qr-link">cagrivakti.com.tr/kible-pusulasi</p>
         </div>
     </div>
 </div>
@@ -557,8 +557,8 @@
 
     <div class="qibla-content-overlay">
         <div class="qibla-header">
-            <h1>Kıbleyi Keşfedin</h1>
-            <p>Hassas sensör teknolojisi ve artırılmış gerçeklik (AR) desteği ile kıble yönünüzü saniyeler içinde, en doğru şekilde bulun.</p>
+            <h1>Kıble Pusulası</h1>
+            <p>Pusulayı başlatın ve konumunuza erişim izni verin.</p>
         </div>
 
         <div class="compass-wrapper" id="compass-wrapper">
@@ -580,6 +580,17 @@
             </div>
         </div>
 
+        <div class="action-group">
+            <button id="permission-btn" class="btn-qibla">
+                <svg class="icon" style="width:20px;height:20px;"><use xlink:href="{{ sprite_url }}#fa-bolt"></use></svg>
+                Pusulayı Başlat
+            </button>
+            <button id="camera-toggle" class="btn-qibla btn-secondary">
+                <svg class="icon" style="width:20px;height:20px;"><use xlink:href="{{ sprite_url }}#fa-camera-solid"></use></svg>
+                Kamera Modu
+            </button>
+        </div>
+
         <div class="stats-container">
             <div class="stat-card">
                 <span class="label">Pusula</span>
@@ -590,7 +601,7 @@
                 <span class="value" id="qibla-val">--</span>
             </div>
             <div class="stat-card full">
-                <span class="label">Kabe'ye Mesafe</span>
+                <span class="label">Kâbe’ye mesafe</span>
                 <span class="value" id="distance-val">-- km</span>
             </div>
         </div>
@@ -604,17 +615,6 @@
                 <svg class="icon"><use xlink:href="{{ sprite_url }}#fa-circle-info"></use></svg>
                 <span><strong>Dikkat:</strong> Manyetik sapma ve cihaz hassasiyeti nedeniyle 1-3 derecelik farklar oluşabilir. En doğru sonuç için cihazınızı 8 çizerek kalibre ediniz.</span>
             </div>
-        </div>
-
-        <div class="action-group">
-            <button id="permission-btn" class="btn-qibla">
-                <svg class="icon" style="width:20px;height:20px;"><use xlink:href="{{ sprite_url }}#fa-bolt"></use></svg>
-                Pusulayı Başlat
-            </button>
-            <button id="camera-toggle" class="btn-qibla btn-secondary">
-                <svg class="icon" style="width:20px;height:20px;"><use xlink:href="{{ sprite_url }}#fa-camera-solid"></use></svg>
-                Kamera Modu
-            </button>
         </div>
 
         <div id="debug-panel" class="debug-panel"></div>

@@ -7,10 +7,10 @@
 
 {% block extra_css %}
 <style>
-    :root {
-        --guide-primary: #FFC107;
+    .guide-detail-container {
+        --guide-primary: var(--primary);
         --guide-bg: #0f0f0f;
-        --guide-card: #1a1a1a;
+        --guide-card: var(--panel);
         --guide-border: rgba(255, 255, 255, 0.08);
     }
 
@@ -51,7 +51,7 @@
         border-radius: 32px;
         border: 1px solid var(--guide-border);
         overflow: hidden;
-        box-shadow: 0 40px 80px rgba(0,0,0,0.5);
+        box-shadow: var(--card-shadow);
     }
 
     .article-header {
@@ -149,7 +149,7 @@
 
     .suggested-grid {
         display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        grid-template-columns: repeat(auto-fit, minmax(min(280px,100%), 1fr));
         gap: 20px;
     }
 

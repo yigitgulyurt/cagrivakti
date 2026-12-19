@@ -158,6 +158,11 @@ self.addEventListener('fetch', (event) => {
             event.respondWith(loadVersionedAsset(event.request));
             return;
         }
+        if (url.pathname === '/static/ui/horizon.svg' ||
+            (url.pathname === '/static/ui/site.css' && url.searchParams.get('v') === CACHE_VERSION)) {
+            event.respondWith(loadVersionedAsset(event.request));
+            return;
+        }
         const manifest = url.pathname === '/manifest.json' && url.searchParams.has('city');
         const font = url.pathname.startsWith('/static/fonts/') && url.pathname.endsWith('.woff2');
         if ((manifest || font || url.pathname === '/static/icons/sprite.svg') &&

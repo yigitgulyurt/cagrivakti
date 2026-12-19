@@ -13,6 +13,8 @@
     function select(category) {
         tabs.forEach(tab => tab.classList.toggle('active', tab.dataset.category === category));
         sections.forEach(section => section.classList.toggle('active', section.id === category));
+        document.querySelector('.cv-empty').hidden = !!document.querySelector('.category-content.active .city-card:not([hidden])');
+        tabs.forEach(tab => tab.setAttribute('aria-pressed', String(tab.dataset.category === category)));
     }
 
     function fromHash() {
@@ -37,6 +39,9 @@
         if (!document.querySelector('.category-content.active .city-card:not([hidden])')) {
             const first = document.querySelector('.city-card:not([hidden])');
             if (first) select(first.closest('section').id);
+            else document.querySelector('.cv-empty').hidden = false;
+        } else {
+            document.querySelector('.cv-empty').hidden = true;
         }
     });
 
@@ -47,6 +52,7 @@
         document.cookie = 'user_city=' + encodeURIComponent(card.dataset.city) + '; path=/; max-age=31536000; SameSite=Lax';
         try {
             localStorage.setItem('user_city', card.dataset.city);
+            localStorage.setItem('user_country', card.dataset.code);
             sessionStorage.setItem('reloadingForPWA', 'true');
         } catch { /* Depolama kapalıyken bağlantı çalışmaya devam eder. */ }
     });

@@ -1,0 +1,38 @@
+<section class="cv-today" aria-labelledby="today-title">
+    <div class="cv-sky">
+        <div class="cv-copy">
+            <div class="cv-date" id="local-date">{{ current_year }} · Namaz vakitleri</div>
+            <h1 id="today-title">
+                <a href="{{ url_for('views.sehir_sayfasi', sehir=sehir, country=country_code) }}" id="active-city-name">{{ get_display_name(sehir) }}</a>
+            </h1>
+            <div class="cv-next">
+                <span id="next-vakit-name">Bugünün vakitleri</span>
+                <strong id="home-countdown-timer"></strong>
+            </div>
+            <div class="cv-actions">
+                <a class="cv-action solid" href="{{ url_for('views.sehir_secimi') }}">
+                    <svg class="icon" aria-hidden="true"><use xlink:href="{{ sprite_url }}#fa-city"/></svg>Şehir seç
+                </a>
+                <a class="cv-action" href="{{ url_for('views.konum_bul') }}">
+                    <svg class="icon" aria-hidden="true"><use xlink:href="{{ sprite_url }}#fa-location-dot"/></svg>Konumumu bul
+                </a>
+            </div>
+        </div>
+    </div>
+    <div class="cv-schedule">
+        {% for key, title in [('imsak','İmsak'),('gunes','Güneş'),('ogle','Cuma' if is_friday_in_timezone(vakitler.timezone) else 'Öğle'),('ikindi','İkindi'),('aksam','İftar' if ramadan_info.is_ramadan else 'Akşam'),('yatsi','Yatsı')] %}
+        <div class="cv-slot" data-prayer="{{ key }}">
+            <span>{{ title }}</span>
+            <strong>{{ vakitler[key] }}</strong>
+        </div>
+        {% endfor %}
+    </div>
+    <div class="cv-tools">
+        <a id="city-schedule" href="{{ url_for('views.imsakiye_detay', sehir=sehir, country=country_code) }}"><svg class="icon" aria-hidden="true"><use xlink:href="{{ sprite_url }}#fa-calendar-days-solid"/></svg>Vakit çizelgesi</a>
+        {% if ramadan_info.status in ('upcoming', 'active') %}
+        <a href="{{ url_for('views.ramazan_nedir') }}"><svg class="icon" aria-hidden="true"><use xlink:href="{{ sprite_url }}#fa-moon"/></svg>
+        {% if ramadan_info.is_ramadan %}Ramazan’ın {{ ramadan_info.current_day }}. günü{% else %}Ramazan’a {{ ramadan_info.days_to_start }} gün{% endif %}</a>
+        {% endif %}
+        <button type="button" id="show-tour" onclick="openTutorialModal()"><svg class="icon" aria-hidden="true"><use xlink:href="{{ sprite_url }}#fa-circle-question"/></svg>Nasıl kullanılır?</button>
+    </div>
+</section>

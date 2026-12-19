@@ -1,0 +1,385 @@
+/* Çağrı Vakti — ortak sayfa düzeni */
+body[data-page] {
+    --dark:#09151e; --card-bg:#112430; --hover-color:#193340;
+    --primary-rgb:255,209,138; --primary:#ffd18a; --primary-hover:#ffe1ae; --text:#f3f6f7; --gray:#afc1cb;
+    --mint:#8adecb; --line:#ffffff1c; --panel:#10212d;
+    --card-shadow:0 12px 36px #030a101f;
+    --measure:1120px;
+    background:radial-gradient(ellipse 80% 580px at 55% 0,#11303b,transparent),var(--dark);
+    color:var(--text);
+}
+body[data-page] :focus-visible { outline:3px solid var(--mint); outline-offset:4px }
+body[data-page] .navbar {
+    height:76px; padding:0 max(5vw, (100vw - 1200px)/2); gap:22px; justify-content:flex-start;
+    background:#0a1822; border-bottom:1px solid var(--line); box-sizing:border-box;
+}
+body[data-page] .nav-brand {
+    display:flex; align-items:center; gap:10px; flex-shrink:0; font-size:21px;
+    font-weight:750; letter-spacing:-.8px; color:var(--text); white-space:nowrap;
+}
+.navbar .nav-brand .icon { color:var(--primary); width:30px; height:30px; fill:currentColor }
+.cv-primary { display:flex; gap:clamp(16px,2.1vw,32px); margin-left:auto; align-items:center }
+.cv-primary a { font-size:14px; font-weight:550; color:#d2dfe6; text-decoration:none }
+.cv-primary a:is(:hover,[aria-current]) { color:var(--primary) }
+body[data-page] .navbar .nav-toggle {
+    display:grid; place-items:center; border-radius:12px; border:1px solid var(--line);
+    width:42px; height:42px; background:#ffffff06; flex-shrink:0;
+}
+.navbar .nav-toggle .icon { width:18px; height:18px }
+body[data-page] .navbar .nav-toggle:is(:hover,[aria-expanded=true]) {background:#213945;color:var(--primary)}
+body[data-page] .navbar .nav-links {
+    display:none; position:absolute; top:calc(100% + 8px); right:max(5vw,(100vw - 1200px)/2);
+    grid-template-columns:1fr 1fr; gap:4px; padding:12px; width:min(460px,94vw); height:auto;
+    max-height:calc(100dvh - 94px); overflow:auto; background:#102531;
+    border:1px solid #ffffff26; border-radius:18px; box-shadow:0 22px 56px #0007;
+}
+body[data-page] .navbar .nav-links.active { display:grid }
+body[data-page] .navbar .nav-link {
+    font-size:14px; padding:12px; border:0; border-radius:10px;
+    width:100%; line-height:1.45; color:var(--text); font-weight:550;
+}
+.navbar .nav-link::after { display:none }
+.navbar .nav-link:hover { background:var(--hover-color) }
+#navbar-vakit-countdown > div {animation:none!important}
+@media(max-width:1100px){
+    .cv-primary { display:none }
+    body[data-page] .navbar { justify-content:space-between; height:66px; gap:8px }
+    .navbar .nav-toggle { margin-left:auto }
+    .navbar #navbar-vakit-countdown { margin-left:auto!important }
+}
+@media(max-width:600px){
+    body[data-page] .navbar { padding-inline:15px }
+    body[data-page] .nav-brand {font-size:17px; gap:7px}
+    .navbar .nav-brand .icon { width:23px; height:23px }
+    body[data-page] .navbar .nav-links { right:3vw }
+    body[data-page] .navbar .nav-link { padding:10px 7px; font-size:13px }
+    #navbar-vakit-countdown > span { display:none }
+    #navbar-vakit-countdown {font-size:11px!important;gap:3px!important}
+}
+@media(max-width:399px){body[data-page="sehir_sayfasi"] .navbar .nav-brand span {display:none}}
+
+/* Bugünün vakitleri */
+.cv-today { width:min(var(--measure),92%); margin:40px auto 0 }
+.cv-sky {
+    position:relative; isolation:isolate; overflow:hidden; border-radius:30px 30px 0 0;
+    background:linear-gradient(115deg,#102e38,#16384a 68%,#112937);
+    border:1px solid var(--line); border-bottom:0;
+}
+.cv-sky::before {
+    content:""; position:absolute; inset:0; z-index:-1;
+    background:url(horizon.svg) right bottom / auto 100% no-repeat;
+}
+.cv-copy { padding:clamp(32px,4vw,60px); position:relative }
+.cv-date { color:var(--mint); font-size:15px; font-weight:600; letter-spacing:.02em }
+.cv-copy h1 { font:700 clamp(52px,6.2vw,88px)/1.17 'Crimson Pro',Georgia,serif; letter-spacing:-.035em; margin:10px 0 18px; overflow-wrap:anywhere }
+.cv-copy h1 a { color:#fff9ef; text-decoration:none }
+.cv-next { display:grid; gap:4px; color:#d5e1e5; font-weight:500; font-size:16px }
+.cv-next strong { font:600 clamp(36px,3.8vw,54px)/1.24 'JetBrains Mono',monospace; letter-spacing:-.05em; color:var(--primary); min-height:1.24em }
+.cv-actions,.cv-tools,.cv-action,.cv-tools :is(a,button) { display:flex; align-items:center; gap:10px }
+.cv-actions {margin-top:28px;flex-wrap:wrap}
+.cv-action,.cv-tools :is(a,button) {font:600 14px 'Montserrat',sans-serif;text-decoration:none;cursor:pointer}
+.cv-action { padding:0 20px; min-height:49px; background:#0b202b88; color:#fff; border:1px solid #ffffff47; border-radius:14px }
+.cv-action.solid { color:#282116; background:var(--primary); border-color:transparent }
+.cv-action:hover { border-color:var(--primary); background:#214555 }
+.cv-action.solid:hover { background:var(--primary-hover) }
+.cv-today .icon { width:17px; height:17px; fill:currentColor }
+.cv-schedule {display:grid;grid-template-columns:repeat(6,1fr);background:var(--panel);padding:16px;gap:8px;border:1px solid var(--line);border-radius:0 0 28px 28px}
+.cv-slot {text-align:center;padding:16px 0;border-radius:16px;position:relative;border:1px solid transparent}
+.cv-slot span { display:block; color:var(--gray); font-weight:550; font-size:15px }
+.cv-slot strong {font-size:clamp(20px,2vw,29px);font-weight:650;font-variant-numeric:tabular-nums;letter-spacing:-.04em}
+.cv-slot.upcoming {background:#ffcf8712;border-color:#ffce8366;color:var(--primary)}
+.cv-slot.upcoming span {color:inherit}
+.cv-slot.upcoming span::before {content:'';display:inline-block;width:7px;height:7px;border-radius:50%;background:currentColor;margin:0 7px 2px 0}
+.cv-tools {justify-content:center;gap:28px;flex-wrap:wrap;padding:20px 0}
+.cv-tools :is(a,button) {color:var(--gray);background:none;border:0;font-size:13px;padding:6px 0}
+.cv-tools .icon {color:var(--mint)}
+.cv-tools :is(a,button):hover {color:var(--primary)}
+@media(max-width:1000px){
+    .cv-sky::before {background-size:72% auto}
+}
+@media(max-width:720px){
+    .cv-today {margin-top:18px}
+    .cv-sky {border-radius:22px 22px 0 0}
+    .cv-copy {padding:24px 20px 18px}
+    .cv-copy h1 {font-size:clamp(38px,10vw,54px); margin:6px 0 15px}
+    .cv-date,.cv-next {font-size:13px}
+    .cv-next strong {font-size:clamp(28px,7.4vw,38px)}
+    .cv-sky::before {background-size:80% auto; background-position:right -35px bottom 52px}
+    .cv-actions {margin-top:54px;display:grid;grid-template-columns:1fr 1.3fr;gap:8px}
+    .cv-action {padding:0 4px;justify-content:center;gap:6px;min-height:44px;font-size:clamp(11px,3vw,14px);border-radius:12px;background:#112634}
+    .cv-schedule {grid-template-columns:repeat(3,1fr);padding:10px;gap:5px;border-radius:0 0 22px 22px}
+    .cv-slot {padding:10px 0;border-radius:13px}
+    .cv-slot span {font-size:13px}
+    .cv-tools {gap:4px 20px;padding:14px 0}
+    .cv-tools :is(a,button) {font-size:12px;gap:6px}
+}
+body[data-page] .landing-footer {background:#08131b;border-top:1px solid var(--line)}
+.landing-wrapper :is(.features,.home-guides,.how-it-works) {padding:52px 0;width:min(var(--measure),92%);margin:auto}
+.landing-wrapper .section-header {margin-bottom:32px}
+.landing-wrapper .section-header h2 {font-size:clamp(24px,3vw,36px);letter-spacing:-.04em;line-height:1.22}
+.landing-wrapper .section-header p {font-size:15px;color:var(--gray);margin-top:12px}
+.landing-wrapper :is(.feature-card,.guide-preview-card,.step-card) {padding:clamp(18px,2vw,26px);border-radius:20px;background:var(--panel);border:1px solid var(--line);box-shadow:none}
+.landing-wrapper :is(.features-grid,.steps-grid,.guides-preview-grid) {gap:16px}
+
+/* Şehir ve tarih seçimi */
+.cv-kicker {color:var(--mint);font-size:12px;letter-spacing:.12em;font-weight:700;text-transform:uppercase}
+.cv-empty {padding:26px 12px;text-align:center;color:var(--gray)}
+body:is([data-page="sehir_sayfasi"],[data-page="sehir_secimi"],[data-page="imsakiye_secimi"]) #main-content > .container {
+    max-width:var(--measure);width:92%;padding:0;margin:30px auto 60px;
+}
+body[data-page] #main-content .cv-picker-title h1 {justify-content:flex-start;text-align:left}
+body[data-page] #main-content .cv-picker-title h1,
+body[data-page="sehir_sayfasi"] .header h1 {
+    font-size:clamp(30px,4vw,46px);letter-spacing:-.045em;color:var(--text);
+    line-height:1.15;margin:6px 0 0;overflow-wrap:anywhere;
+}
+body:is([data-page="sehir_secimi"],[data-page="imsakiye_secimi"]) .header {
+    display:flex;justify-content:space-between;align-items:center;background:none;box-shadow:none;
+    padding:12px 0 24px;text-align:left;gap:18px;margin:0;
+}
+body[data-page] .header .search-container {position:relative;margin:0;width:min(430px,100%);max-width:none}
+.header .search-container .search-box {
+    width:100%;height:54px;border:1px solid #ffffff30;background:#0b1a25;color:var(--text);
+    border-radius:14px;padding:0 16px 0 48px;font:500 16px Montserrat,sans-serif;
+}
+.header .search-container .search-box:focus {border-color:var(--mint);box-shadow:0 0 0 3px #8adecb15}
+.header .search-box::placeholder {color:var(--gray)}
+.header .search-container .search-icon {
+    position:absolute;top:50%;transform:translateY(-50%);pointer-events:none;
+    color:var(--mint);left:17px;width:18px
+}
+body[data-page] #main-content :is(.category-tabs,.imsakiye-tabs) {
+    display:flex;flex-wrap:nowrap;width:fit-content;max-width:100%;border:1px solid var(--line);
+    border-radius:16px;padding:5px;background:#0a1823;gap:4px;margin:6px 0 22px;
+}
+body[data-page] #main-content :is(.category-tab,.tab-btn) {
+    flex:1 0 auto;width:auto;cursor:pointer;padding:12px 22px;border:none;border-radius:11px;
+    font:600 14px Montserrat,sans-serif;background:none;color:var(--gray);box-shadow:none;
+}
+body[data-page] #main-content :is(.category-tab,.tab-btn):hover {background:var(--hover-color);color:var(--text)}
+body[data-page] #main-content :is(.category-tab,.tab-btn).active {background:var(--primary);color:#1a2024}
+#main-content .category-content:not(.active) {display:none}
+.category-content .city-card[hidden],.category-content .region-title[hidden] {display:none}
+.category-content .region-title {font-size:20px;margin:28px 0 16px;border:0;padding:0;color:var(--text)}
+.category-content .city-grid {display:grid;gap:14px;padding:0;grid-template-columns:repeat(auto-fill,minmax(195px,1fr))}
+.category-content .city-card {
+    display:flex;flex-direction:column;justify-content:center;color:var(--text);
+    text-decoration:none;transition:background .18s,transform .18s,border-color .18s;
+    border-radius:17px;padding:19px;min-height:84px;text-align:left;align-items:stretch;
+    background:var(--panel);border:1px solid var(--line);position:relative;overflow-wrap:anywhere;
+}
+.category-content .city-card:hover {background:var(--hover-color);border-color:#8adecb77;transform:translateY(-2px)}
+.category-content .city-card::after {content:'›';position:absolute;right:16px;top:14px;color:var(--mint);font-size:21px}
+.category-content .city-name {font-weight:650;font-size:17px;line-height:1.4;margin:0 12px 0 0}
+.cv-country {color:var(--gray);margin:4px 0;font-size:13px}
+.category-content .vakit-bilgisi {display:flex;color:var(--gray);line-height:1.4;justify-content:space-between;margin-top:14px;border-top:1px solid var(--line);padding-top:11px;gap:4px}
+.vakit-bilgisi div {display:grid;align-content:space-between;gap:3px}
+.vakit-bilgisi div+div {text-align:right}
+.vakit-bilgisi span {font-size:12px;font-weight:500}
+.vakit-bilgisi b {color:var(--text);font:600 16px 'JetBrains Mono',monospace}
+.vakit-bilgisi div+div b {color:var(--primary)}
+
+/* Şehir detayı */
+body[data-page="sehir_sayfasi"] .header {
+    flex-direction:column;align-items:flex-start;gap:20px;padding:30px;
+    border:1px solid var(--line);border-radius:24px;margin-bottom:20px;
+    background:url(horizon.svg) right bottom / auto 100% no-repeat,linear-gradient(110deg,#102d38,#173849);
+}
+#cv-city-date {margin-top:10px;color:#d4e0e7;font-size:15px}
+body[data-page="sehir_sayfasi"] .header-buttons .btn {
+    min-height:42px;background:#0b1d29b8;color:var(--text);border:1px solid #ffffff38;
+    font-size:13px;border-radius:12px;box-shadow:none;
+}
+body[data-page="sehir_sayfasi"] .header-buttons .btn:last-child {background:var(--primary);color:#15212a}
+body[data-page] .vakitler-grid {grid-template-columns:repeat(6,1fr);gap:12px}
+body[data-page] .vakit-card {
+    background:var(--panel);border-radius:18px;box-shadow:none;
+    border:1px solid var(--line);padding:24px 8px;
+}
+body[data-page] .vakit-card h2 {display:flex;gap:8px;justify-content:center;align-items:center;color:var(--gray);font-size:16px;margin:0 0 10px}
+.vakit-card h2 .icon {width:16px;height:16px;fill:currentColor}
+body[data-page] .vakit-time {font-size:clamp(25px,2.4vw,36px);font-weight:700;font-variant-numeric:tabular-nums;margin:0 0 12px}
+body[data-page] .vakit-countdown {background:none;color:var(--gray);font-size:13px;padding:4px;border:0;box-shadow:none;font-weight:500}
+body[data-page] .active-vakit-card {background:#263232;border:1px solid var(--primary)!important;box-shadow:inset 0 0 40px #ffd18a0a}
+body[data-page] .active-vakit-card :is(h2,.vakit-time,.vakit-countdown) {color:var(--primary)}
+body[data-page] .daily-content-card {
+    margin:24px 0 0;padding:24px 30px;background:linear-gradient(110deg,#13343c,#102632);
+    border:1px solid #8adecb38;border-radius:18px;box-shadow:none;
+}
+.daily-content-card .daily-type {color:var(--mint);font-size:12px}
+.daily-content-card .daily-text {font-size:clamp(20px,2vw,25px);margin-bottom:10px}
+.daily-content-card .daily-source {color:var(--gray);opacity:1}
+body[data-page] .prayer-warning-footer {font-size:13px;color:var(--gray);line-height:1.7}
+@media(max-width:900px){
+    body[data-page] .vakitler-grid {grid-template-columns:repeat(3,1fr)}
+    body[data-page="sehir_sayfasi"] .header {background-size:57% auto,cover}
+}
+@media(max-width:720px) {
+    body:is([data-page="sehir_secimi"],[data-page="imsakiye_secimi"]) .header {align-items:stretch;flex-direction:column;padding:0 0 14px}
+    .header .search-container {align-self:stretch}
+    body[data-page] .header .search-container {width:100%}
+    body[data-page] #main-content :is(.category-tabs,.imsakiye-tabs){width:100%;gap:2px}
+    body[data-page] #main-content :is(.category-tab,.tab-btn){padding:12px 4px;font-size:clamp(11px,3vw,13px)}
+    .category-content .city-grid {grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+    .category-content .city-card {padding:14px 12px}
+    .category-content .city-name {font-size:15px}
+    .category-content .city-card::after {top:10px;right:10px}
+    .vakit-bilgisi b {font-size:14px}
+    .vakit-bilgisi span {font-size:11px}
+    body[data-page="sehir_sayfasi"] .header {padding:20px;gap:16px;background-size:65% auto,cover;background-position:right -36px bottom,right}
+    #cv-city-date {font-size:12px}
+    body[data-page] .vakit-card {padding:15px 5px}
+    body[data-page] .vakit-card h2 {font-size:14px;margin-bottom:5px}
+    body[data-page] .vakit-time {margin-bottom:6px}
+    body[data-page] .daily-content-card {padding:20px}
+}
+@media(max-width:530px){
+    body[data-page] .vakitler-grid {grid-template-columns:repeat(2,1fr);gap:10px}
+}
+.landing-wrapper .close-intro-btn {background:#ffffff09;color:var(--gray);box-shadow:none;border:1px solid var(--line);top:0;right:0}
+.landing-wrapper .close-intro-btn:hover {color:var(--primary);background:var(--hover-color)}
+.imsakiye-wrapper .container {padding:0;width:100%;max-width:none}
+body[data-page] #main-content .imsakiye-tabs {margin-inline:auto}
+.imsakiye-wrapper .imsakiye-header h1 {letter-spacing:-.04em}
+.imsakiye-header .year-badge {background:#8adecb1c;color:var(--mint);letter-spacing:.02em}
+.imsakiye-wrapper .imsakiye-table th {color:var(--mint);text-transform:none}
+.imsakiye-table tbody tr:hover {background-color:#ffffff08}
+.imsakiye-wrapper .imsakiye-footer {margin-top:24px}
+.imsakiye-footer .info-box {border-color:var(--line);border-radius:16px}
+@media(max-width:480px) {
+    .landing-wrapper .section-header h2 {padding-inline:32px}
+    .landing-wrapper .feature-card {padding:18px}
+    .landing-wrapper .feature-card p {font-size:14px}
+}
+
+/* Takvimler ve bilgi köşesi */
+.cv-list-page {width:min(1000px,92%);margin:40px auto 64px}
+.cv-list-title {display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:28px}
+.cv-list-title h1 {font-size:clamp(30px,4vw,46px);letter-spacing:-.04em;line-height:1.18;margin:6px 0 0}
+.cv-list-title .cv-kicker,.cv-list-page .guide-category,.cv-list-page .read-more,.cv-list-page .ramadan-section h2 {
+    display:flex;gap:8px;align-items:center
+}
+.cv-list-page .icon {width:1.25em;height:1.25em;fill:currentColor}
+.cv-list-page .ramadan-section {
+    background:linear-gradient(110deg,#19414a,#112634);border:1px solid #8adecb38;
+    border-radius:20px;display:flex;align-items:center;gap:24px;padding:24px 28px;margin-bottom:22px
+}
+.cv-list-page .ramadan-section h2 {font-size:21px;color:var(--primary);margin:0}
+.cv-list-page .ramadan-info {margin-left:auto;display:flex;flex-wrap:wrap;gap:24px}
+.cv-list-page .info-card {display:grid;gap:4px;min-width:125px}
+.cv-list-page .label {font-size:13px;color:var(--gray)}
+.cv-list-page .value {font-size:19px;font-weight:650}
+.cv-calendar {list-style:none;margin:0;padding:0;border-radius:20px;background:var(--panel);border:1px solid var(--line)}
+.cv-calendar li+li {border-top:1px solid var(--line)}
+.cv-event {display:grid;grid-template-columns:84px 1fr auto;gap:24px;align-items:center;padding:22px 26px;text-decoration:none;color:var(--text)}
+.cv-event:hover {background:#ffffff05;border-radius:18px}
+.cv-event time {
+    display:grid;text-align:center;background:#091924;color:var(--primary);font-size:14px;
+    font-weight:600;padding:10px 4px;border-radius:14px;line-height:1.3
+}
+.cv-event time b {font-size:28px;letter-spacing:-.04em}
+.cv-event-details span,.cv-event-details p {color:var(--gray);font-size:14px}
+.cv-event-details h2 {margin:4px 0 0;font-size:clamp(17px,2vw,22px);line-height:1.35;letter-spacing:-.02em}
+.cv-event:hover h2 {color:var(--primary)}
+.cv-event-details p {margin:6px 0 0;line-height:1.65}
+.cv-remaining {color:var(--mint);font-size:13px;font-weight:600;border-radius:10px;padding:8px 12px;background:#8adecb0e;width:fit-content}
+.cv-remaining.today {background:var(--primary);color:var(--dark)}
+.cv-remaining.passed {color:var(--gray);background:none}
+.cv-list-page .guides-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.cv-list-page .guide-card {background:var(--panel);display:flex;flex-direction:column;padding:28px;border:1px solid var(--line);border-radius:20px;text-decoration:none;color:var(--text)}
+.cv-list-page .guide-category {color:var(--mint);font-size:13px;font-weight:600}
+.cv-list-page .guide-card h2 {margin:14px 0 10px;font-size:24px;line-height:1.4;letter-spacing:-.03em}
+.cv-list-page .guide-card p {font-size:16px;color:var(--gray);margin:0 0 24px;line-height:1.7}
+.cv-list-page .guide-card:hover {background:var(--hover-color);border-color:#8adecb66}
+.cv-list-page .guide-footer {display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;font-size:13px;margin-top:auto;padding-top:16px;border-top:1px solid var(--line);color:var(--gray)}
+.cv-list-page .read-more {color:var(--primary);font-weight:600}
+@media(max-width:720px) {
+    .cv-list-page {margin-top:28px}
+    .cv-list-title {margin-bottom:20px}
+    .cv-list-title .cv-action {min-height:40px;border-radius:12px;padding:0 12px;font-size:13px}
+    .cv-list-page .ramadan-section {display:block;padding:18px;margin-bottom:16px}
+    .cv-list-page .ramadan-info {margin-top:12px;gap:14px;justify-content:space-between}
+    .cv-list-page .info-card {min-width:0}
+    .cv-list-page .value {font-size:17px}
+    .cv-event {grid-template-columns:62px 1fr;gap:6px 12px;padding:18px 13px}
+    .cv-event time {font-size:12px;grid-row:span 2;align-self:start}
+    .cv-event time b {font-size:24px}
+    .cv-event-details span,.cv-remaining {font-size:12px}
+    .cv-remaining {grid-column:2;background:none;padding:2px 0}
+    .cv-remaining.today {padding:3px 9px}
+    .cv-list-page .guides-grid {grid-template-columns:1fr;gap:14px}
+    .cv-list-page .guide-card {padding:20px}
+    .cv-list-page .guide-card h2 {font-size:21px}
+    .cv-list-page .guide-card p {font-size:15px}
+}
+
+/* Yazılar ve bilgilendirme sayfaları */
+.cv-reading {width:min(var(--measure),92%);margin:38px auto 60px}
+.cv-reading .ramadan-hero {text-align:left;padding:0;margin:0 0 28px}
+.cv-reading .hero-icon {width:52px;height:52px;border-radius:16px;margin:0 0 14px;box-shadow:none;background:#ffd18a14}
+.cv-reading .hero-icon svg {width:25px;height:25px;fill:var(--primary)}
+.cv-reading .hero-icon.danger svg {fill:#f99}
+.cv-reading .ramadan-hero h1,.contact-wrapper .contact-header h1,.download-wrapper .download-header h1,
+.comparison-container .hero-section h1,.builder-container .page-title {
+    font-size:clamp(30px,4vw,46px);line-height:1.2;letter-spacing:-.04em;color:var(--text);margin:0 0 12px
+}
+.cv-reading .ramadan-hero p,.contact-wrapper .contact-header p,.comparison-container .hero-section p,.download-wrapper .download-header p {
+    font-size:clamp(15px,1.6vw,18px);color:var(--gray);line-height:1.6
+}
+.cv-reading .ramadan-hero p {margin:0}
+.cv-reading .info-content-grid {gap:18px}
+.cv-reading .info-card,.cv-reading .info-card:hover {
+    padding:clamp(20px,2.5vw,32px);background:var(--panel);border-radius:20px;
+    border:1px solid var(--line);transform:none;box-shadow:none
+}
+.cv-reading .info-card-header {gap:12px;margin-bottom:18px}
+.cv-reading .info-card-header h2 {font-size:clamp(19px,2vw,24px);line-height:1.3}
+.cv-reading .card-icon-wrapper {width:42px;height:42px;flex:none;border-radius:12px}
+.cv-reading .info-card-body :is(p,li) {font-size:16px;line-height:1.8;color:#c5d3db}
+.guide-detail-container .article-card {border-radius:22px}
+.guide-detail-container .article-header {background:linear-gradient(115deg,#163b44,#112532)}
+.guide-detail-container .article-header h1,.policy-card h1 {font-size:clamp(28px,4vw,42px);line-height:1.25;letter-spacing:-.03em}
+.guide-detail-container .article-desc {font-size:17px}
+.guide-detail-container .article-body {font-size:18px;line-height:1.85;overflow-wrap:anywhere;color:#d7e1e7}
+.guide-detail-container .article-body img {max-width:100%;height:auto}
+.guide-detail-container .category-badge {border:none;background:#8adecb12;color:var(--mint)}
+.policy-container .policy-nav {flex-wrap:wrap;gap:14px}
+.policy-container .section {scroll-margin-top:90px}
+body[data-page] :is(.contact-card,.install-card,.qr-card,.location-card,.policy-card,.why-item,.stat-card) {
+    background:var(--panel);border:1px solid var(--line);box-shadow:var(--card-shadow);border-radius:20px
+}
+body[data-page] .qr-background {border-radius:16px;overflow:hidden}
+.qr-background img {display:block;color:#192933}
+.download-header .app-icon-large img {border-radius:20px}
+.contact-card :is(input,textarea,select) {font-family:inherit;min-width:0;width:100%}
+.contact-card :is(input,textarea)::placeholder {color:#a0b3bd}
+.contact-wrapper .form-group,.contact-wrapper .form-grid {min-width:0}
+.contact-wrapper .contact-card .email-link {overflow-wrap:anywhere;max-width:100%;padding-inline:8px}
+body[data-page] #main-content .btn-primary {background-color:var(--primary);color:#13202a}
+body[data-page] #main-content .btn-primary:hover {background-color:var(--primary-hover)}
+body[data-page] .qibla-warning {color:var(--gray);border-color:var(--line)}
+.comparison-container .comp-card.our-site {background:linear-gradient(135deg,#183938,#10212d)}
+@media(max-width:720px){
+    .cv-reading {margin-top:24px}
+    .cv-reading .info-content-grid {grid-template-columns:minmax(0,1fr);gap:14px}
+    .cv-reading .info-card.full-width {grid-column:auto}
+    .cv-reading .info-card-body :is(p,li) {font-size:15px}
+    body[data-page] :is(.contact-wrapper,.guide-detail-container,.policy-container,.comparison-container,.download-wrapper) {padding:28px 4% 48px;width:100%}
+    .guide-detail-container :is(.article-header,.article-body,.article-footer) {padding:24px 18px}
+    .guide-detail-container .article-body {font-size:16px}
+    .guide-detail-container .article-body h3 {font-size:21px;margin:26px 0 12px}
+    .policy-container .policy-card h1 {font-size:28px}
+    .policy-container .policy-nav {margin:20px 0;padding-bottom:20px}
+    .policy-container .policy-nav a {font-size:14px}
+    .contact-wrapper .contact-card,.download-wrapper .install-card,.location-wrapper .location-card {padding:22px 16px}
+    .contact-wrapper .contact-header {margin-bottom:22px}
+    .download-wrapper .download-header {margin-bottom:28px}
+    .comparison-container .hero-section {margin-bottom:30px}
+    .comparison-container .comp-card {padding:24px 20px}
+}
+@media(prefers-reduced-motion:reduce) {
+    html:focus-within {scroll-behavior:auto}
+    body[data-page] :is(.fade-in,.cv-action,.city-card,.vakit-card,.feature-card,.info-card,.guide-card) {
+        animation:none!important;opacity:1;transition:none;transform:none
+    }
+}

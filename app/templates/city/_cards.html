@@ -2,13 +2,15 @@
 <div class="city-grid" id="{{ id }}">
 {% for city in names -%}
     {% set code = countries[city] -%}
-    <a class="city-card content-loaded" href="{{ url_for(endpoint, sehir=city, country=code) }}" data-city="{{ city }}" data-country="{{ country_names.get(code, code) }}">
+    <a class="city-card content-loaded" href="{{ url_for(endpoint, sehir=city, country=code) }}" data-city="{{ city }}" data-code="{{ code }}" data-country="{{ country_names.get(code, code) }}">
         <div class="city-name">{{ get_display_name(city) }}</div>
+        {% if code != "TR" %}<small class="cv-country">{{ country_names.get(code,code) }}</small>{% endif %}
         {% if show_times -%}
         <div class="vakit-bilgisi">
             {%- if city in times -%}
                 {% set imsak, aksam, tomorrow = times[city] -%}
-                {{ 'Yarın İmsak' if tomorrow else 'İmsak' }}: {{ imsak }}<br>{{ 'İftar' if ramadan_info.is_ramadan else 'Akşam' }}: {{ aksam }}
+                <div><span>{{ 'Yarın İmsak' if tomorrow else 'İmsak' }}</span><b>{{ imsak }}</b></div>
+                <div><span>{{ 'İftar' if ramadan_info.is_ramadan else 'Akşam' }}</span><b>{{ aksam }}</b></div>
             {%- else -%}
                 Vakit bulunamadı
             {%- endif -%}

@@ -11,15 +11,15 @@
             <div class="header-main">
                 <h1>{{ get_display_name(sehir) }} <span class="year-badge">{{ current_year }}</span></h1>
             </div>
-            <p class="subtitle">Haftalık, aylık ve yıllık ezan vakitleri çizelgesi.</p>
+            <p class="subtitle">Haftalık, aylık ve yıllık namaz vakitleri</p>
         </header>
 
         <div class="imsakiye-tabs">
-            <button class="tab-btn active" data-tab="haftalik">Haftalık</button>
-            <button class="tab-btn" data-tab="aylik">Aylık</button>
-            <button class="tab-btn" data-tab="yillik">Yıllık</button>
+            <button class="tab-btn active" aria-pressed="true" data-tab="haftalik">Haftalık</button>
+            <button class="tab-btn" aria-pressed="false" data-tab="aylik">Aylık</button>
+            <button class="tab-btn" aria-pressed="false" data-tab="yillik">Yıllık</button>
             {% if ramadan_info.status == 'active' or (ramadan_info.status == 'upcoming' and ramadan_info.days_to_start <= 30) %}
-            <button class="tab-btn" data-tab="ramazan">Ramazan</button>
+            <button class="tab-btn" aria-pressed="false" data-tab="ramazan">Ramazan</button>
             {% endif %}
         </div>
 
@@ -64,7 +64,7 @@
                 <button class="btn btn-secondary" onclick="window.print()">
                     <span>Yazdır</span>
                 </button>
-                <a href="{{ url_for('views.sehir_secimi') }}" class="btn btn-primary">
+                <a href="{{ url_for('views.imsakiye_secimi') }}" class="btn btn-primary">
                     <svg class="icon"><use xlink:href="{{ sprite_url }}#fa-map-marker-alt"></use></svg>
                     <span>İl Değiştir</span>
                 </a>
@@ -94,23 +94,24 @@
 
 {% block extra_css %}
 <style>
-:root {
-    --imsakiye-primary: #FFC107;
+.imsakiye-wrapper {
+    --imsakiye-primary: var(--primary);
     --imsakiye-bg: #0f0f0f;
-    --imsakiye-card: #1a1a1a;
+    --imsakiye-card: var(--panel);
     --imsakiye-border: rgba(255, 255, 255, 0.08);
-    --imsakiye-accent: rgba(255, 193, 7, 0.1);
+    --imsakiye-accent: #8adecb0b;
 }
 
 .imsakiye-wrapper {
-    padding: 60px 20px;
+    padding: 38px 0;
+    width: 92%;
     max-width: 1100px;
     margin: 0 auto;
 }
 
 .imsakiye-header {
     text-align: center;
-    margin-bottom: 50px;
+    margin-bottom: 26px;
     user-select: none;
 }
 
@@ -161,7 +162,7 @@
 }
 
 .subtitle {
-    color: #a0a0a0;
+    color: var(--gray);
     font-size: 1.1rem;
 }
 
@@ -182,7 +183,7 @@
     padding: 14px;
     border: none;
     background: transparent;
-    color: #a0a0a0;
+    color: var(--gray);
     font-weight: 700;
     cursor: pointer;
     border-radius: 16px;
@@ -202,15 +203,17 @@
 /* Table Card */
 .imsakiye-content {
     background: var(--imsakiye-card);
-    border-radius: 32px;
+    border-radius: 20px;
     border: 1px solid var(--imsakiye-border);
     overflow: hidden;
     position: relative;
-    box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+    box-shadow: var(--card-shadow);
 }
 
 .imsakiye-table {
     width: 100%;
+    min-width: 343px;
+    font-variant-numeric: tabular-nums;
     border-collapse: collapse;
 }
 
@@ -235,8 +238,7 @@
 }
 
 .tarih-cell {
-    text-align: left !important;
-    padding-left: 30px !important;
+    font-weight: 650;
 }
 
 .day-num {
@@ -252,29 +254,19 @@
 .tarih-sub {
     display: block;
     font-size: 0.8rem;
-    color: #666;
+    color: var(--gray);
     margin-top: 2px;
 }
 
 /* Bugün Vurgusu */
 .today-row {
-    background: rgba(255, 193, 7, 0.06) !important;
-    position: relative;
+    background: #ffd18a10;
+    box-shadow: inset 3px 0 var(--primary);
 }
 
 .today-row td {
     color: var(--imsakiye-primary) !important;
     font-weight: 700;
-}
-
-.today-row .tarih-cell::before {
-    content: '';
-    position: absolute;
-    left: 0;
-    top: 0;
-    bottom: 0;
-    width: 4px;
-    background: var(--imsakiye-primary);
 }
 
 .today-badge {
@@ -310,7 +302,7 @@
     background: var(--imsakiye-accent);
     border-radius: 24px;
     border: 1px solid rgba(255, 193, 7, 0.1);
-    color: #a0a0a0;
+    color: var(--gray);
 }
 
 .info-box svg {
@@ -349,14 +341,16 @@
 }
 
 @media (max-width: 768px) {
-    .imsakiye-wrapper { padding: 20px 5px; }
+    .imsakiye-wrapper { padding: 24px 0; width: 96%; }
+    .imsakiye-wrapper .subtitle { font-size: 14px; }
+    .imsakiye-footer .info-box { padding: 16px; font-size: 14px; }
     .imsakiye-header { margin-bottom: 20px; }
     .header-main { gap: 10px; }
     .imsakiye-tabs { flex-wrap: wrap; gap: 4px; }
     .tab-btn { flex: 1 1 45%; font-size: 0.8rem; padding: 10px; }
     
     .imsakiye-table th, .imsakiye-table td { 
-        padding: 8px 2px; 
+        padding: 11px 2px;
         font-size: 0.75rem; 
         text-align: center;
     }
@@ -367,8 +361,9 @@
         padding: 10px 2px;
     }
 
-    .tarih-cell { 
-        padding-left: 0 !important; 
+    .imsakiye-table :is(th,td):first-child { padding-inline: 6px; }
+    .tarih-cell {
+        text-align: center;
         font-weight: 700;
         font-size: 0.75rem;
         display: block;
@@ -424,7 +419,7 @@
 .arsiv-label {
     font-size: 0.75rem;
     font-weight: 600;
-    color: #555;
+    color: var(--gray);
     text-transform: uppercase;
     letter-spacing: 1.5px;
 }
@@ -438,7 +433,7 @@
 .arsiv-year-btn {
     background: transparent;
     border: 0.5px solid rgba(255, 255, 255, 0.06);
-    color: #555;
+    color: var(--gray);
     padding: 8px 16px;
     border-radius: 10px;
     font-size: 0.85rem;
@@ -450,7 +445,7 @@
 
 .arsiv-year-btn:hover {
     border-color: rgba(255, 193, 7, 0.3);
-    color: #888;
+    color: var(--text);
     background: rgba(255, 255, 255, 0.01);
 }
 
@@ -479,6 +474,10 @@
     const countryCode = "{{ country_code }}";
     let current_year = parseInt("{{ current_year }}", 10);
     let currentTab = 'haftalik';
+    const cityDate = new Intl.DateTimeFormat('sv-SE', {
+        timeZone: {{ (sehir_verisi.timezone or 'Europe/Istanbul') | tojson }}
+    });
+    let pendingRequest;
 
     function getUrlParam(name) {
         const params = new URLSearchParams(window.location.search);
@@ -519,7 +518,12 @@
 
     document.querySelectorAll('.tab-btn').forEach(btn => {
         btn.addEventListener('click', () => {
-            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            if (currentTab === btn.dataset.tab) return;
+            document.querySelectorAll('.tab-btn').forEach(b => {
+                b.classList.remove('active');
+                b.setAttribute('aria-pressed', 'false');
+            });
+            btn.setAttribute('aria-pressed', 'true');
             btn.classList.add('active');
             currentTab = btn.dataset.tab;
             fetchVakitler();
@@ -547,17 +551,20 @@
         const tableContainer = document.getElementById('imsakiye-table-container');
         const app_version = "{{ app_version }}";
 
+        pendingRequest?.abort();
+        const request = new AbortController();
+        pendingRequest = request;
         body.innerHTML = '';
         loading.style.display = 'flex';
         error.style.display = 'none';
         tableContainer.style.opacity = '0.3';
 
         try {
-            let url = `https://cagrivakti.com.tr/api/cagri_vakitleri?v=${app_version}&sehir=${sehir}&ulke=${countryCode}`;
+            let url = `/api/cagri_vakitleri?v=${app_version}&sehir=${sehir}&ulke=${countryCode}`;
             
-            const now = new Date();
-            const useTodayYear = current_year === now.getFullYear();
-            const refMonth = useTodayYear ? now.getMonth() + 1 : 1;
+            const today = cityDate.format();
+            const useTodayYear = current_year === Number(today.slice(0, 4));
+            const refMonth = useTodayYear ? Number(today.slice(5, 7)) : 1;
             const refYear = current_year;
 
             if (currentTab === 'aylik') {
@@ -570,7 +577,7 @@
                 url += `&ay=${refMonth}&yil=${refYear}`;
             }
 
-            const response = await fetch(url);
+            const response = await fetch(url, {signal: request.signal});
             const result = await response.json();
 
             if (result.durum === 'basarili') {
@@ -578,7 +585,6 @@
                 
                 if (currentTab === 'haftalik') {
                     if (useTodayYear) {
-                        const today = new Date().toISOString().split('T')[0];
                         const todayIndex = vakitler.findIndex(v => v.tarih >= today);
                         if (todayIndex !== -1) {
                             vakitler = vakitler.slice(todayIndex, todayIndex + 7);
@@ -600,11 +606,12 @@
                 throw new Error(result.mesaj || 'Sorun çıktı');
             }
         } catch (err) {
+            if (err.name === 'AbortError') return;
             console.error('Fetch error:', err);
             error.style.display = 'block';
             tableContainer.style.opacity = '0';
         } finally {
-            loading.style.display = 'none';
+            if (request === pendingRequest) loading.style.display = 'none';
         }
     }
 
@@ -613,15 +620,9 @@
         const days = ['Pazar', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi'];
         const months = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
 
-        const today = new Date().toISOString().split('T')[0];
-
+        const today = cityDate.format();
         const isRamadanTab = currentTab === 'ramazan';
-        const isTodayFriday = (() => {
-            const tz = '{{ sehir_verisi.timezone or "Europe/Istanbul" }}';
-            const now = new Date();
-            const cityNow = new Date(now.toLocaleString('en-US', { timeZone: tz }));
-            return cityNow.getDay() === 5;
-        })();
+        const isTodayFriday = new Date(today + 'T12:00:00Z').getUTCDay() === 5;
         const headers = document.querySelectorAll('.imsakiye-table th');
         if (headers.length >= 6) {
             headers[1].textContent = isRamadanTab ? 'Sahur' : 'İmsak';
@@ -630,7 +631,7 @@
         }
 
         vakitler.forEach((v, index) => {
-            const date = new Date(v.tarih);
+            const date = new Date(v.tarih + 'T12:00:00');
             const dateStr = `${date.getDate()} ${months[date.getMonth()]}`;
             const dayStr = days[date.getDay()];
             const isToday = v.tarih === today;

@@ -80,50 +80,34 @@
 
     {# ---- Page header ---- #}
     <header class="header">
-        <h1>{{ get_display_name(sehir) }}</h1>
+        <div>
+            <div class="cv-kicker">Namaz vakitleri</div>
+            <h1>{{ get_display_name(sehir) }}</h1>
+            <div id="cv-city-date"></div>
+        </div>
         <div class="header-buttons">
-            <button class="btn btn-primary btn-share" 
+            <button class="btn btn-secondary btn-share"
                     id="btn-share-vakit"
-                    title="Bugünkü Vakitleri Görsel Olarak Paylaş">
+                    aria-label="Vakitleri paylaş" title="Bugünkü vakitleri görsel olarak paylaş">
                 <svg class="icon" aria-hidden="true"><use xlink:href="{{ sprite_url }}#fa-share-solid-full"></use></svg>
                 <span>Paylaş</span>
             </button>
-            <a href="{{ url_for('views.index') }}"
-               class="btn btn-secondary"
-               title="Ana Sayfaya Dön">
-                <svg class="icon" aria-hidden="true"><use xlink:href="{{ sprite_url }}#fa-home"></use></svg>
-                <span>Ana Sayfa</span>
+            <a href="{{ url_for('views.imsakiye_detay', sehir=sehir, country=country_code) }}"
+               class="btn btn-secondary" aria-label="Vakit çizelgesi" title="Vakit çizelgesini aç">
+                <svg class="icon" aria-hidden="true"><use xlink:href="{{ sprite_url }}#fa-calendar-days-solid"/></svg>
+                <span>Çizelge</span>
             </a>
             <a href="{{ url_for('views.sehir_secimi') }}"
                class="btn btn-primary"
-               title="Başka Bir Şehir Seç">
+               aria-label="Şehir değiştir" title="Başka bir şehir seç">
                 <svg class="icon" aria-hidden="true"><use xlink:href="{{ sprite_url }}#fa-map-marker-alt"></use></svg>
                 <span>İl Değiştir</span>
             </a>
         </div>
     </header>
 
-    {# ---- Daily content card ---- #}
-    <section class="info-card daily-content-card fade-in" id="daily-content" title="Günün Dini İçeriği">
-        {% if ramadan_info.is_ramadan %}
-            <div class="daily-text">
-                <span class="daily-type">Günün Ramazan İletisi</span>
-                <p id="ramadan-message">{{ ramadan_info.ramadan_content }}</p>
-            </div>
-        {% elif daily_content %}
-            <div class="daily-type">{{ daily_content.type }}</div>
-            <div class="daily-text">{{ daily_content.text }}</div>
-            <div class="daily-source">{{ daily_content.source }}</div>
-        {% else %}
-            {# Skeleton placeholders shown while JS loads content #}
-            <div class="skeleton skeleton-text" style="width: 20%; margin-bottom: 15px;"></div>
-            <div class="skeleton skeleton-text" style="width: 100%; height: 2rem; margin-bottom: 15px;"></div>
-            <div class="skeleton skeleton-text" style="width: 40%;"></div>
-        {% endif %}
-    </section>
-
     {# ---- Prayer-time cards ---- #}
-    <main class="vakitler-container fade-in">
+    <section class="vakitler-container fade-in" aria-label="Günün namaz vakitleri">
         <div class="vakitler-grid">
 
             {# Build vakit list — Ramadan swaps Akşam→İftar and Yatsı→Teravih #}
@@ -140,7 +124,8 @@
             {% for id, label in vakit_list %}
             <div class="vakit-card {% if vakitler[id] == '--:--' %}skeleton-card{% endif %}"
                  id="card-{{ id }}">
-                <h2>{{ label }}</h2>
+                {% set icon = 'fa-moon' if id in ('imsak','yatsi') else 'fa-sun' %}
+                <h2><svg class="icon" aria-hidden="true"><use xlink:href="{{ sprite_url }}#{{ icon }}"/></svg>{{ label }}</h2>
 
                 <span class="vakit-time" id="{{ id }}">
                     {% if vakitler[id] == '--:--' %}
@@ -161,7 +146,26 @@
             {% endfor %}
 
         </div>
-    </main>{# /vakitler-container #}
+    </section>{# /vakitler-container #}
+
+    {# ---- Daily content card ---- #}
+    <section class="info-card daily-content-card fade-in" id="daily-content" title="Günün Dini İçeriği">
+        {% if ramadan_info.is_ramadan %}
+            <div class="daily-text">
+                <span class="daily-type">Günün Ramazan İletisi</span>
+                <p id="ramadan-message">{{ ramadan_info.ramadan_content }}</p>
+            </div>
+        {% elif daily_content %}
+            <div class="daily-type">{{ daily_content.type }}</div>
+            <div class="daily-text">{{ daily_content.text }}</div>
+            <div class="daily-source">{{ daily_content.source }}</div>
+        {% else %}
+            {# Skeleton placeholders shown while JS loads content #}
+            <div class="skeleton skeleton-text" style="width: 20%; margin-bottom: 15px;"></div>
+            <div class="skeleton skeleton-text" style="width: 100%; height: 2rem; margin-bottom: 15px;"></div>
+            <div class="skeleton skeleton-text" style="width: 40%;"></div>
+        {% endif %}
+    </section>
 
     {# ---- Disclaimer ---- #}
     <div class="prayer-warning-footer fade-in">
@@ -406,8 +410,8 @@
 /* ================================================================
    Constants & initial data
    ================================================================ */
-const mevcutSehir = "{{ sehir }}";
-const mevcutUlke  = "{{ country_code }}";
+const mevcutSehir = {{ sehir | tojson }};
+const mevcutUlke  = {{ country_code | tojson }};
 const app_version = "{{ app_version }}";
 
 // Initial vakitler injected by the server; may be overwritten by cache / API
@@ -421,6 +425,8 @@ const DATE_TRACK_KEY          = `date_track_${mevcutSehir}_${mevcutUlke}`;
 
 // Remove legacy (un-versioned) cache entries left from older app versions
 try {
+    localStorage.setItem('user_city', mevcutSehir);
+    localStorage.setItem('user_country', mevcutUlke);
     const legacyVakitKey   = `cagri_vakitleri_${mevcutSehir}_${mevcutUlke}`;
     const legacyContentKey = 'daily_content_cache';
     if (localStorage.getItem(legacyVakitKey))   localStorage.removeItem(legacyVakitKey);
@@ -431,14 +437,6 @@ try {
 
 // City-local "today" string (YYYY-MM-DD) used for cache validation
 const _tz      = ezanVakitleri.timezone || 'Europe/Istanbul';
-const _cityNow = new Date(new Date().toLocaleString('en-US', { timeZone: _tz }));
-const TODAY    = [
-    _cityNow.getFullYear(),
-    String(_cityNow.getMonth() + 1).padStart(2, '0'),
-    String(_cityNow.getDate()).padStart(2, '0'),
-].join('-');
-
-
 /* ================================================================
    Cache helpers
    ================================================================ */
@@ -447,7 +445,7 @@ function getCachedVakitler() {
         const raw = localStorage.getItem(CACHE_KEY);
         if (raw) {
             const parsed = JSON.parse(raw);
-            if (parsed.tarih === TODAY) return parsed.data;
+            if (parsed.tarih === getCityDateStr(_tz)) return parsed.data;
         }
     } catch (e) { console.error('Cache okuma hatası:', e); }
     return null;
@@ -455,7 +453,7 @@ function getCachedVakitler() {
 
 function setCachedVakitler(data) {
     try {
-        localStorage.setItem(CACHE_KEY, JSON.stringify({ tarih: TODAY, data }));
+        localStorage.setItem(CACHE_KEY, JSON.stringify({ tarih: getCityDateStr(_tz), data }));
     } catch (e) { console.error('Cache yazma hatası:', e); }
 }
 
@@ -464,7 +462,7 @@ function getCachedDailyContent() {
         const raw = localStorage.getItem(DAILY_CONTENT_CACHE_KEY);
         if (raw) {
             const parsed = JSON.parse(raw);
-            if (parsed.tarih === TODAY) return parsed.data;
+            if (parsed.tarih === getCityDateStr(_tz)) return parsed.data;
         }
     } catch (e) { console.error('Daily content cache okuma hatası:', e); }
     return null;
@@ -472,7 +470,7 @@ function getCachedDailyContent() {
 
 function setCachedDailyContent(data) {
     try {
-        localStorage.setItem(DAILY_CONTENT_CACHE_KEY, JSON.stringify({ tarih: TODAY, data }));
+        localStorage.setItem(DAILY_CONTENT_CACHE_KEY, JSON.stringify({ tarih: getCityDateStr(_tz), data }));
     } catch (e) { console.error('Daily content cache yazma hatası:', e); }
 }
 
@@ -555,7 +553,7 @@ async function ezanVakitleriniYukle() {
     }
 
     try {
-        const res  = await fetch(`https://cagrivakti.com.tr/api/cagri_vakitleri?v=${app_version}&sehir=${mevcutSehir}&ulke=${mevcutUlke}`);
+        const res  = await fetch(`/api/cagri_vakitleri?v=${app_version}&sehir=${mevcutSehir}&ulke=${mevcutUlke}`);
         const data = await res.json();
 
         if (data.durum === 'basarili' && data.data?.vakitler) {
@@ -579,7 +577,7 @@ async function dailyContentYukle() {
     if (cached) { renderDailyContent(cached); return; }
 
     try {
-        const res  = await fetch('https://cagrivakti.com.tr/api/daily_content');
+        const res  = await fetch('/api/daily_content');
         const data = await res.json();
         if (data?.text) {
             setCachedDailyContent(data);
@@ -651,10 +649,12 @@ function updateCountdowns() {
             } else {
                 countdownEl.textContent          = 'Vakit geçti';
                 countdownEl.style.color           = '';
+                countdownEl.style.border = '';
                 countdownEl.style.backgroundColor = '';
             }
         } else {
             // Prayer is upcoming — show countdown
+            countdownEl.style.border = '';
             countdownEl.textContent          = msToHMS(diff);
             countdownEl.style.color           = '';
             countdownEl.style.backgroundColor = '';
@@ -667,9 +667,12 @@ function updateCountdowns() {
         const imsakCdEl   = document.getElementById('imsak-countdown');
         const imsakCardEl = document.getElementById('card-imsak');
 
+        const tomorrowImsak = ezanVakitleri.yarin?.imsak;
+        if (!tomorrowImsak || tomorrowImsak === '--:--') return;
         imsakCardEl?.classList.add('active-vakit-card');
+        const label = imsakCardEl.querySelector('h2').lastChild;
+        if (label.textContent !== 'Yarın İmsak') label.textContent = 'Yarın İmsak';
 
-        const tomorrowImsak = ezanVakitleri.yarin?.imsak || ezanVakitleri['imsak'];
         const [tH, tM]      = tomorrowImsak.split(':').map(Number);
 
         let targetDate = new Date(cityNow);
@@ -680,7 +683,7 @@ function updateCountdowns() {
         const yatsiDate = new Date(cityNow);
         yatsiDate.setHours(yH, yM, 0, 0);
 
-        if (cityNow > yatsiDate) {
+        if (cityNow >= yatsiDate) {
             if (targetDate < cityNow) targetDate.setDate(targetDate.getDate() + 1);
 
             minDiff       = targetDate - cityNow;
@@ -694,13 +697,6 @@ function updateCountdowns() {
                 imsakCdEl.style.backgroundColor = '';
             }
         }
-    }
-
-    // --- Midnight date-change detection ---
-    // If stored data date no longer matches city-local today, trigger a reload
-    if (ezanVakitleri.tarih && ezanVakitleri.tarih !== getCityDateStr(tz)) {
-        console.log('Gün değişti, veriler yenileniyor…');
-        ezanVakitleriniYukle(); // async — updated data arrives on the next interval tick
     }
 
     // --- Navbar countdown badge ---
@@ -740,6 +736,12 @@ function updateCountdowns() {
    Initialisation
    ================================================================ */
 document.addEventListener('DOMContentLoaded', async function () {
+    function showCityDate() {
+        document.getElementById('cv-city-date').textContent = new Intl.DateTimeFormat('tr-TR', {
+            weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: _tz
+        }).format(new Date());
+    }
+    showCityDate();
     await ezanVakitleriniYukle();
     await dailyContentYukle();
     updateCountdowns();
@@ -768,6 +770,8 @@ document.addEventListener('DOMContentLoaded', async function () {
                 sessionStorage.setItem(DATE_TRACK_KEY, current);
                 try { localStorage.removeItem(CACHE_KEY);               } catch (e) { /* ignore */ }
                 try { localStorage.removeItem(DAILY_CONTENT_CACHE_KEY); } catch (e) { /* ignore */ }
+                showCityDate();
+                document.querySelector('#card-imsak h2').lastChild.textContent = 'İmsak';
                 ezanVakitleriniYukle();
                 dailyContentYukle();
             }

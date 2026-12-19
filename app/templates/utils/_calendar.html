@@ -1,0 +1,25 @@
+{% set months = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'] %}
+{% set weekdays = ['Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi', 'Pazar'] %}
+{% set types = {'kandil': 'Kandil', 'bayram': 'Bayram', 'ozel': 'Özel gün', 'milli': 'Milli gün'} %}
+<ul class="cv-calendar">
+    {% for gun in events %}
+    <li>
+        <a class="cv-event" href="https://www.google.com/search?q={{ gun.ad | urlencode }}" target="_blank" rel="noopener noreferrer">
+            <time datetime="{{ gun.tarih.strftime('%Y-%m-%d') }}">
+                <b>{{ gun.tarih.day }}</b>{{ months[gun.tarih.month - 1] }}
+            </time>
+            <div class="cv-event-details">
+                <span>{{ types.get(gun.tur, gun.tur) }} · {{ weekdays[gun.tarih.weekday()] }}, {{ gun.tarih.year }}</span>
+                <h2>{{ gun.ad }}</h2>
+                {% if gun.aciklama %}<p>{{ gun.aciklama }}</p>{% endif %}
+            </div>
+            <span class="cv-remaining{% if gun.kalan_gun == 0 %} today{% elif gun.kalan_gun < 0 %} passed{% endif %}">
+                {% if gun.kalan_gun == 0 %}Bugün
+                {% elif gun.kalan_gun == 1 %}Yarın
+                {% elif gun.kalan_gun > 0 %}{{ gun.kalan_gun }} gün kaldı
+                {% else %}Geçti{% endif %}
+            </span>
+        </a>
+    </li>
+    {% endfor %}
+</ul>

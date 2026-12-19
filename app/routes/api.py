@@ -4,6 +4,7 @@ import logging
 from app.services import UserService, PrayerService, get_daily_content, get_country_for_city, get_timezone_for_city, CITY_DISPLAY_NAME_MAPPING, COUNTRY_NAME_MAPPING
 from app.extensions import cache, limiter, db, csrf
 from datetime import datetime, date, timedelta
+from zoneinfo import ZoneInfo
 from functools import wraps
 import re
 
@@ -368,8 +369,9 @@ def public_api_vakitler():
 
         vakitler = PrayerService.get_vakitler(sehir, country_code, tarih)
         if vakitler and vakitler.get('imsak') != "--:--":
-            # Timezone'u vakitlerden ayır
-            tz_info = vakitler.pop('timezone', 'Europe/Istanbul')
+            # Bugünün tarihi ve ertesi günün imsak vakti aynı yerel takvimi kullanır.
+            tz_info = vakitler.get('timezone') or timezone_str
+            tarih = tarih or datetime.now(ZoneInfo(tz_info)).date().isoformat()
             
             # Vakitleri kronolojik sıraya göre düzenle
             sirali_vakitler = {}
@@ -379,16 +381,7 @@ def public_api_vakitler():
                     sirali_vakitler[v] = vakitler[v]
             
             # Yarının imsak vaktini de al
-            yarin_tarih = None
-            if tarih:
-                try:
-                    tarih_obj = datetime.strptime(tarih, '%Y-%m-%d')
-                    yarin_tarih = (tarih_obj + timedelta(days=1)).strftime('%Y-%m-%d')
-                except:
-                    pass
-            else:
-                yarin_tarih = (datetime.now() + timedelta(days=1)).strftime('%Y-%m-%d')
-            
+            yarin_tarih = (datetime.strptime(tarih, '%Y-%m-%d') + timedelta(days=1)).date().isoformat()
             yarin_vakitler = PrayerService.get_vakitler(sehir, country_code, yarin_tarih)
             yarin_imsak = yarin_vakitler.get('imsak') if yarin_vakitler else None
 
@@ -398,7 +391,7 @@ def public_api_vakitler():
                 'data': {
                     'sehir': sehir, 
                     'ulke': country_code, 
-                    'tarih': tarih or datetime.now().strftime('%Y-%m-%d'), 
+                    'tarih': tarih,
                     'vakitler': sirali_vakitler,
                     'timezone': tz_info,
                     'yarin': {'imsak': yarin_imsak} if yarin_imsak else None

@@ -123,7 +123,8 @@ function getLatinName(turkishName) {
 
     // Önce LocalStorage kontrolü yap
     const cityUrlPattern = document.querySelector('.location-wrapper').dataset.cityUrl;
-    const savedCity = localStorage.getItem('user_city');
+    let savedCity;
+    try { savedCity = localStorage.getItem('user_city'); } catch { /* Depolama kapalı. */ }
     if (savedCity) {
         statusIcon.innerHTML = '<svg class="icon"><use xlink:href="{{ sprite_url }}#fa-check-circle"></use></svg>';
         statusTitle.textContent = "Kayıtlı Şehir Yükleniyor";
@@ -167,7 +168,7 @@ function getLatinName(turkishName) {
                         const latinCityName = getLatinName(originalCityName);
                         
                         // LocalStorage'a Latin halini kaydet
-                        localStorage.setItem('user_city', latinCityName);
+                        try { localStorage.setItem('user_city', latinCityName); } catch { /* Depolama kapalı. */ }
                         
                         // Cookie'ye de kaydet (PWA shortcut için)
                         document.cookie = `user_city=${latinCityName}; path=/; max-age=31536000; SameSite=Lax`;
