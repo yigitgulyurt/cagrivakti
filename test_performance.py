@@ -114,6 +114,18 @@ class PwaAssetTests(unittest.TestCase):
 
     def test_font_assets(self):
         folder = Path(__file__).parent / "app/static/fonts"
-        for family in ("Montserrat", "Cinzel", "JetBrainsMono", "CrimsonPro"):
-            self.assertEqual((folder / f"{family}.woff2").read_bytes()[:4], b"wOF2")
+        names = {
+            "Montserrat", "Cinzel", "JetBrainsMono", "CrimsonPro", "Orbitron",
+            "Amiri-Regular", "Amiri-Bold", "Rajdhani-Regular", "Rajdhani-SemiBold",
+            "Playfair", "Playfair-Italic",
+        }
+        for name in names:
+            self.assertEqual((folder / f"{name}.woff2").read_bytes()[:4], b"wOF2")
+            family = name.split("-")[0]
             self.assertTrue((folder / f"{family}-OFL.txt").is_file())
+
+    def test_no_external_fonts(self):
+        templates = Path(__file__).parent / "app/templates"
+        for path in templates.rglob("*"):
+            if path.suffix in {".html", ".css"}:
+                self.assertNotRegex(path.read_text(), r"font/cssy|fonts\.(googleapis|gstatic)\.com|https?://[^\s<>]+\.(woff2?|ttf|otf)", str(path))

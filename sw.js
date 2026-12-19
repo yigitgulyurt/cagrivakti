@@ -13,6 +13,7 @@ const CSS_CACHE    = `cv-css-v${CACHE_VERSION}`;
 const SPRITE_URL = `/static/icons/sprite.svg?v=${CACHE_VERSION}`;
 const STATIC_ASSETS = [
     SPRITE_URL,
+    `/static/fonts/Amiri-Regular.woff2?v=${CACHE_VERSION}`,
     '/static/icons/android/android-launchericon-96-96.png',
     '/static/icons/ios/180.png',
     '/static/icons/android/android-launchericon-192-192.png',
@@ -168,12 +169,10 @@ self.addEventListener('fetch', (event) => {
         if (font || url.pathname === '/static/icons/sprite.svg') return;
     }
 
-    // Font ve stream bypass
+    // Harici görseller ve canlı yayın
     if (
-        url.hostname === 'fonts.googleapis.com' ||
-        url.hostname === 'fonts.gstatic.com' ||
         (url.hostname === 'yigitgulyurt.net.tr' &&
-        (url.pathname.startsWith('/font') || url.pathname.startsWith('/image'))) ||
+        url.pathname.startsWith('/image')) ||
         url.pathname.startsWith('/canli-kaynak/') ||
         url.pathname === '/stream/status' ||
         url.pathname.startsWith('/paylas/')

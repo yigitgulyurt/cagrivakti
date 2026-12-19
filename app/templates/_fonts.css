@@ -1,0 +1,21 @@
+{% set faces = {
+    'Montserrat': [('Montserrat', '100 900', 'normal')],
+    'Cinzel': [('Cinzel', '400 900', 'normal')],
+    'JetBrains Mono': [('JetBrainsMono', '100 800', 'normal')],
+    'Crimson Pro': [('CrimsonPro', '400', 'normal')],
+    'Amiri': [('Amiri-Regular', '400', 'normal'), ('Amiri-Bold', '700', 'normal')],
+    'Orbitron': [('Orbitron', '400 900', 'normal')],
+    'Rajdhani': [('Rajdhani-Regular', '400', 'normal'), ('Rajdhani-SemiBold', '600', 'normal')],
+    'Playfair': [('Playfair', '700 900', 'normal'), ('Playfair-Italic', '900', 'italic')]
+} %}
+{% for family in ['Montserrat', 'Cinzel', 'JetBrains Mono'] + (page_fonts | default([])) %}
+{% for filename, weight, style in faces[family] %}
+@font-face {
+    font-family: '{{ family }}';
+    font-style: {{ style }};
+    font-weight: {{ weight }};
+    font-display: swap;
+    src: url("{{ url_for('static', filename='fonts/' ~ filename ~ '.woff2') }}") format('woff2');
+}
+{% endfor %}
+{% endfor %}

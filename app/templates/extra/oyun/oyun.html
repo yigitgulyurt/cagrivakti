@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% set extra_fonts = 'Orbitron:wght@400..900&family=Rajdhani:wght@300..700' %}
+{% set page_fonts = ['Orbitron', 'Rajdhani'] %}
 
 {% block title %}Under the Red Sky — Oyun{% endblock %}
 
@@ -75,7 +75,7 @@
   }
 
   .game-title {
-    font-family: 'Orbitron', monospace;
+    font-family: 'Orbitron', 'Montserrat', monospace;
     font-size: clamp(1.6rem, 5vw, 2.8rem);
     font-weight: 900;
     letter-spacing: 0.05em;
@@ -375,7 +375,7 @@
   }
 
   .kbd {
-    font-family: 'Orbitron', monospace;
+    font-family: 'Orbitron', 'Montserrat', monospace;
     font-size: 0.62rem;
     font-weight: 700;
     padding: 0.22rem 0.5rem;

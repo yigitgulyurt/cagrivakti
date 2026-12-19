@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% set extra_fonts = 'Orbitron:wght@400..900' %}
+{% set page_fonts = ['Orbitron'] %}
 
 {% block title %}{{ seo_title }}{% endblock %}
 {% block description %}{{ seo_description }}{% endblock %}
@@ -430,7 +430,7 @@
         background: #0d1117; /* Code block bg */
         border: 1px solid var(--border-color);
         color: #58a6ff; /* Code syntax color */
-        font-family: 'Orbitron', sans-serif;
+        font-family: 'Orbitron', 'Montserrat', sans-serif;
         resize: none;
         font-weight: 400;
         font-size: 0.9rem;

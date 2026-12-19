@@ -145,21 +145,9 @@
     {# ---- Main CSS bundle ---- #}
     <link rel="preconnect" href="https://css.yigitgulyurt.net.tr">
     <style>
-    {% for family, weights in [('Montserrat', '100 900'), ('Cinzel', '400 900'), ('JetBrains Mono', '100 800')] %}
-    @font-face {
-        font-family: '{{ family }}';
-        font-style: normal;
-        font-weight: {{ weights }};
-        font-display: swap;
-        src: url("{{ url_for('static', filename='fonts/' ~ family.replace(' ', '') ~ '.woff2') }}") format('woff2');
-    }
-    {% endfor %}
+    {% include '_fonts.css' %}
     </style>
     <link rel="stylesheet" href="https://css.yigitgulyurt.net.tr/cagrivakti/main.cagrivakti.css?v={{ app_version }}">
-
-    {% if extra_fonts is defined %}
-    <link rel="stylesheet" href="https://yigitgulyurt.net.tr/font/cssy?family={{ extra_fonts }}&amp;display=swap">
-    {% endif %}
 
 {% block extra_css %}{% endblock %}
 
