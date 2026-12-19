@@ -29,6 +29,12 @@ def create_app(config_class=Config):
     favicon = Path(app.static_folder, "icons/ios/32.png").read_bytes()
     app.jinja_env.globals["favicon_uri"] = "data:image/png;base64," + b64encode(favicon).decode("ascii")
     
+    @app.get('/speculation-rules.json')
+    def speculation_rules():
+        # Şehir bağlantıları oturum tercihini değiştirir, önceden açılmamalı.
+        return app.response_class('{"prefetch":[]}', mimetype='application/speculationrules+json',
+                                  headers={'Cache-Control': 'public, max-age=86400'})
+
     # JSON sorting ayarı (Yeni Flask versiyonları için)
     app.json.sort_keys = False
 
@@ -155,7 +161,9 @@ def create_app(config_class=Config):
             response.headers['Vary'] = 'Accept-Encoding'
             response.headers['Access-Control-Allow-Origin'] = '*'
         elif 'Cache-Control' not in response.headers:
-             response.headers['Cache-Control'] = 'no-cache'
+            response.headers['Cache-Control'] = 'no-cache'
+        if response.mimetype == 'text/html' and response.status_code == 200:
+            response.headers['Speculation-Rules'] = '"/speculation-rules.json"'
         return response
 
     @app.url_defaults

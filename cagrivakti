@@ -5,15 +5,18 @@ server {
     listen 80;
     server_name cagrivakti.com.tr www.cagrivakti.com.tr status.cagrivakti.com.tr durum.cagrivakti.com.tr kuma.cagrivakti.com.tr;
 
-    location /.well-known/acme-challenge/ {
+    location ^~ /.well-known/acme-challenge/ {
         root /var/www/html;
+        default_type text/plain;
+        try_files $uri =404;
     }
 
-    if ($host = www.cagrivakti.com.tr) {
-        return 301 https://cagrivakti.com.tr$request_uri;
+    location / {
+        if ($host = www.cagrivakti.com.tr) {
+            return 301 https://cagrivakti.com.tr$request_uri;
+        }
+        return 301 https://$host$request_uri;
     }
-
-    return 301 https://$host$request_uri;
 }
 
 # --------------------------------------------------
@@ -27,7 +30,15 @@ server {
     include /etc/letsencrypt/options-ssl-nginx.conf;
     ssl_dhparam /etc/letsencrypt/ssl-dhparams.pem;
 
-    return 301 https://cagrivakti.com.tr$request_uri;
+    location ^~ /.well-known/acme-challenge/ {
+        root /var/www/html;
+        default_type text/plain;
+        try_files $uri =404;
+    }
+
+    location / {
+        return 301 https://cagrivakti.com.tr$request_uri;
+    }
 }
 
 # --------------------------------------------------
@@ -40,6 +51,12 @@ server {
     ssl_certificate_key /etc/letsencrypt/live/cagrivakti.com.tr/privkey.pem;
     include /etc/letsencrypt/options-ssl-nginx.conf;
     ssl_dhparam /etc/letsencrypt/ssl-dhparams.pem;
+
+    location ^~ /.well-known/acme-challenge/ {
+        root /var/www/html;
+        default_type text/plain;
+        try_files $uri =404;
+    }
 
     include /etc/nginx/snippets/security-headers.conf;
 
@@ -74,6 +91,12 @@ server {
     include /etc/letsencrypt/options-ssl-nginx.conf;
     ssl_dhparam /etc/letsencrypt/ssl-dhparams.pem;
 
+    location ^~ /.well-known/acme-challenge/ {
+        root /var/www/html;
+        default_type text/plain;
+        try_files $uri =404;
+    }
+
     include /etc/nginx/snippets/security-headers.conf;
 
     location = / {
@@ -96,6 +119,12 @@ server {
     ssl_certificate_key /etc/letsencrypt/live/cagrivakti.com.tr/privkey.pem;
     include /etc/letsencrypt/options-ssl-nginx.conf;
     ssl_dhparam /etc/letsencrypt/ssl-dhparams.pem;
+
+    location ^~ /.well-known/acme-challenge/ {
+        root /var/www/html;
+        default_type text/plain;
+        try_files $uri =404;
+    }
     
     include /etc/nginx/snippets/security-headers.conf;
 
@@ -118,6 +147,12 @@ server {
     ssl_certificate_key /etc/letsencrypt/live/cagrivakti.com.tr/privkey.pem;
     include /etc/letsencrypt/options-ssl-nginx.conf;
     ssl_dhparam /etc/letsencrypt/ssl-dhparams.pem;
+
+    location ^~ /.well-known/acme-challenge/ {
+        root /var/www/html;
+        default_type text/plain;
+        try_files $uri =404;
+    }
 
     include /etc/nginx/snippets/security-headers.conf;
 
