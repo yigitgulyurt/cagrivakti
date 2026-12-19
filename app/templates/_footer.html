@@ -1,0 +1,71 @@
+<footer class="cv-footer">
+    <div class="cv-foot-inner">
+        <nav class="cv-directory" aria-label="Site haritası">
+            <div class="cv-about">
+                <a href="{{ url_for('views.index') }}" class="cv-sign">
+                    <svg class="icon" aria-hidden="true"><use xlink:href="{{ sprite_url }}#fa-mosque"/></svg>
+                    Çağrı Vakti
+                </a>
+                <p>Namaz vakitleri ve imsakiye verileri T.C. Diyanet İşleri Başkanlığından alınır.</p>
+                <a href="https://durum.cagrivakti.com.tr" target="_blank" rel="noopener noreferrer" id="status-link">
+                    <svg class="icon" aria-hidden="true"><use xlink:href="{{ sprite_url }}#fa-circle-check-solid"/></svg>
+                    Sistem durumu
+                </a>
+            </div>
+            <details open>
+                <summary>Vakitler</summary>
+                <a href="{{ url_for('views.sehir_secimi') }}">Namaz vakitleri</a>
+                <a href="{{ url_for('views.imsakiye_secimi') }}">İmsakiye {{ current_year }}</a>
+                <a href="{{ url_for('views.kible_pusulasi') }}">Kıble pusulası</a>
+                <a href="{{ url_for('views.dini_gunler') }}">Dini günler</a>
+                <a href="{{ url_for('views.milli_gunler') }}">Milli günler</a>
+            </details>
+            <details open>
+                <summary>Araçlar</summary>
+                <a href="{{ url_for('views.indir') }}">Uygulamayı indir</a>
+                <a href="{{ url_for('views.rainmeter_guide') }}">Masaüstü widget</a>
+                <a href="{{ url_for('views.sitene_ekle') }}">Sitene ekle</a>
+                <a href="{{ url_for('views.prime_number') }}">Asal sayı</a>
+                <a href="{{ url_for('views.under_the_red_sky') }}">Oyun</a>
+            </details>
+            <details open>
+                <summary>Hakkımızda</summary>
+                <a href="{{ url_for('views.neden_biz') }}">Neden Çağrı Vakti?</a>
+                <a href="{{ url_for('views.ilkelerimiz') }}">İlkelerimiz</a>
+                <a href="{{ url_for('views.bilgi_kosesi_liste') }}">Bilgi Köşesi</a>
+                <a href="{{ url_for('views.ataturk') }}">Atatürk</a>
+                <a href="{{ url_for('views.iletisim') }}">İletişim</a>
+            </details>
+            <details open>
+                <summary>Şehirler</summary>
+                {% for city in ['Istanbul','Ankara','Izmir','Antalya','Trabzon','Erzurum','Diyarbakir'] %}
+                <a href="{{ url_for('views.sehir_sayfasi', sehir=city, country='TR') }}">{{ get_display_name(city) }}</a>
+                {% endfor %}
+            </details>
+        </nav>
+        <div class="cv-colophon">
+            <span>© {{ current_year }} Çağrı Vakti</span>
+            <a href="https://yigitgulyurt.net.tr/Mustafa-Kemal-Ataturk" target="_blank" rel="noopener noreferrer" class="cv-motto">
+                <svg class="icon" aria-hidden="true"><use xlink:href="{{ sprite_url }}#icon-turk-bayragi"/></svg>
+                Ne mutlu Türküm diyene
+            </a>
+            <a href="https://github.com/yigitgulyurt/cagrivakti" target="_blank" rel="noopener noreferrer">GitHub · v{{ app_version }}</a>
+        </div>
+        <div class="cv-credit">
+            <a href="https://yigitgulyurt.net.tr" target="_blank" rel="noopener noreferrer">Yiğit Gülyurt</a>
+            <a href="https://www.instagram.com/yigitgulyurt/" target="_blank" rel="noopener noreferrer">Instagram ↗</a>
+        </div>
+    </div>
+</footer>
+
+<script>
+(() => {
+    const narrow = matchMedia('(max-width: 760px)');
+    const groups = document.querySelectorAll('.cv-directory details');
+    function arrangeFooter() {
+        groups.forEach(group => { group.open = !narrow.matches; });
+    }
+    arrangeFooter();
+    narrow.addEventListener('change', arrangeFooter);
+})();
+</script>

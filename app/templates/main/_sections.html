@@ -1,0 +1,95 @@
+{% macro dismiss(id, label) %}
+<button type="button" id="{{ id }}" class="cv-dismiss" title="{{ label }}" aria-label="{{ label }}">
+    <svg class="icon" aria-hidden="true"><use xlink:href="{{ sprite_url }}#fa-xmark-custom"/></svg>
+</button>
+{% endmacro %}
+
+<div class="cv-sections">
+    <button class="cv-restore" type="button" hidden>Gizlenen bölümleri göster</button>
+    <section id="features-section" aria-labelledby="tools-heading">
+        <div class="cv-heading">
+            <h2 id="tools-heading">Hızlı erişim</h2>
+            {{ dismiss('close-intro-sections', 'Araç ve tanıtım bölümlerini gizle') }}
+        </div>
+        <div class="cv-shortcuts">
+            <a href="{{ url_for('views.kible_pusulasi') }}">
+                <svg class="icon" aria-hidden="true"><use xlink:href="{{ sprite_url }}#fa-compass-solid"/></svg>
+                Kıble pusulası<span aria-hidden="true">↗</span>
+            </a>
+            <a href="{{ url_for('views.dini_gunler') }}">
+                <svg class="icon" aria-hidden="true"><use xlink:href="{{ sprite_url }}#fa-calendar-days-solid"/></svg>
+                Dini günler<span aria-hidden="true">↗</span>
+            </a>
+            <a href="{{ url_for('views.imsakiye_secimi') }}">
+                <svg class="icon" aria-hidden="true"><use xlink:href="{{ sprite_url }}#fa-clock"/></svg>
+                İmsakiye<span aria-hidden="true">↗</span>
+            </a>
+            <a href="{{ url_for('views.sitene_ekle') }}">
+                <svg class="icon" aria-hidden="true"><use xlink:href="{{ sprite_url }}#fa-file-code"/></svg>
+                Sitene ekle<span aria-hidden="true">↗</span>
+            </a>
+        </div>
+        <details class="cv-instructions">
+            <summary>Şehrimi nasıl seçerim?</summary>
+            <ol>
+                <li><a href="{{ url_for('views.sehir_secimi') }}">Şehir seçimini açın</a> ve şehir ya da ülke adını yazın.</li>
+                <li>Listeden şehrinize dokunun. Seçiminiz bu tarayıcıda hatırlanır.</li>
+                <li>Ana sayfada altı vakti ve sıradaki vakte kalan süreyi takip edin.</li>
+            </ol>
+        </details>
+    </section>
+
+    {% if guides %}
+    <section id="guides-section" aria-labelledby="guides-heading">
+        <div class="cv-heading">
+            <h2 id="guides-heading">Bilgi Köşesi</h2>
+            <a href="{{ url_for('views.bilgi_kosesi_liste') }}">Tüm yazılar <span aria-hidden="true">→</span></a>
+            {{ dismiss('close-guides-section', 'Bilgi Köşesini gizle') }}
+        </div>
+        <div class="cv-stories">
+            {% for guide in guides %}
+            <a class="cv-story" href="{{ url_for('views.bilgi_kosesi_detay', slug=guide.slug) }}">
+                <span class="cv-kicker">{{ get_display_name(guide.category) }}</span>
+                <h3>{{ get_display_name(guide.title) }}</h3>
+                {% if loop.first %}
+                    {% if guide.description %}<p>{{ get_display_name(guide.description) | truncate(145) }}</p>{% endif %}
+                    <span class="cv-read">Yazıyı oku →</span>
+                    <svg class="cv-book" viewBox="0 0 180 150" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                        <circle cx="90" cy="87" r="70" stroke-dasharray="1 6"/>
+                        <path d="M90 117Q55 94 20 100V42Q60 38 90 60Q120 38 160 42V100Q125 94 90 117ZM90 60V117M20 51H11V111Q53 105 90 126Q127 105 169 111V51H160"/>
+                        <path d="M34 58Q53 58 76 70M34 70Q53 70 76 82M34 82Q53 82 76 94M146 58Q127 58 104 70M146 70Q127 70 104 82M146 82Q127 82 104 94"/>
+                        <path d="M90 5L94 23L110 27L94 31L90 48L86 31L70 27L86 23Z" fill="currentColor"/>
+                    </svg>
+                {% else %}
+                    <svg class="icon" aria-hidden="true"><use xlink:href="{{ sprite_url }}#fa-chevron-right"/></svg>
+                {% endif %}
+            </a>
+            {% endfor %}
+        </div>
+    </section>
+    {% endif %}
+
+    <section id="access-section" aria-labelledby="access-heading">
+        <div class="cv-heading"><h2 id="access-heading">Vakitleri takip et</h2></div>
+        <div class="cv-platforms">
+            <a href="{{ url_for('views.indir') }}">
+                <svg class="icon" aria-hidden="true"><use xlink:href="{{ sprite_url }}#fa-mobile-screen-button"/></svg>
+                <h3>Telefon</h3><p>Vakitleri tek dokunuşla açmak için ana ekranınıza ekleyin.</p>
+                <span>Ana ekrana ekle →</span>
+            </a>
+            <a href="{{ url_for('views.rainmeter_guide') }}">
+                <svg class="icon" aria-hidden="true"><use xlink:href="{{ sprite_url }}#fa-tools"/></svg>
+                <h3>Windows</h3><p>Rainmeter ile günlük vakitleri masaüstünüzde görün.</p>
+                <span>Kurulum rehberi →</span>
+            </a>
+            <a href="https://t.me/cagrivaktibot" target="_blank" rel="noopener noreferrer">
+                <svg class="icon" aria-hidden="true"><use xlink:href="{{ sprite_url }}#fa-telegram"/></svg>
+                <h3>Telegram</h3><p>Vakit yaklaşırken Telegram üzerinden hatırlatma alın.</p>
+                <span>Botu başlat ↗</span>
+            </a>
+        </div>
+    </section>
+    <div id="stats-section" class="cv-facts">
+        <span><b>81</b> il</span><span><b>200+</b> ülke</span><span><b>%100</b> ücretsiz</span>
+    </div>
+</div>
