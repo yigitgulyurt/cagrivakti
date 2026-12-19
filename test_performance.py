@@ -114,6 +114,6 @@ class PwaAssetTests(unittest.TestCase):
 
     def test_font_assets(self):
         folder = Path(__file__).parent / "app/static/fonts"
-        for family in ("Montserrat", "Cinzel", "JetBrainsMono"):
+        for family in ("Montserrat", "Cinzel", "JetBrainsMono", "CrimsonPro"):
             self.assertEqual((folder / f"{family}.woff2").read_bytes()[:4], b"wOF2")
             self.assertTrue((folder / f"{family}-OFL.txt").is_file())

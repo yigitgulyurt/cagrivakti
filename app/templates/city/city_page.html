@@ -1,5 +1,4 @@
 {% extends "base.html" %}
-{% set extra_fonts = 'Crimson+Pro:ital,wght@0,200..900;1,200..900' %}
 
 {# ============================================================
    SEO & META
@@ -182,6 +181,14 @@
    ============================================================ #}
 {% block extra_css %}
 <style>
+@font-face {
+    font-family: 'Crimson Pro';
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url("{{ url_for('static', filename='fonts/CrimsonPro.woff2') }}") format('woff2');
+}
+
 /* ============================================================
    Page layout
    ============================================================ */
