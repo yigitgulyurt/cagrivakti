@@ -2,7 +2,7 @@ from . import Config
 
 
 class ReleaseConfig(Config):
-    APP_VERSION = "8.30"
+    APP_VERSION = "8.32"
     ANDROID_RELEASE = {
         "version": "1.8", "code": 9, "kb": 86,
         "notes": "Yeni sürüm bilgisi alt çubukta görünür. Daha sonra ile hatırlatmayı 24 saat erteleyebilirsiniz."

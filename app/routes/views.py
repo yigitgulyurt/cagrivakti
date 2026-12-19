@@ -385,7 +385,7 @@ def bilgi_kosesi_detay(slug):
 def sitene_ekle():
     all_cities  = sorted(UserService.get_sehirler('ALL'))
     title       = "Sitenize Ekleyin — Çağrı Vakti"
-    description = "Web siteniz için ücretsiz ezan vakitleri widget'ı. Renkleri özelleştirin, şehrinizi seçin ve kodu sitenize ekleyin."
+    description = "Namaz vakitleri, günün içeriği, dinî ve millî günler ya da kıble kartını seçin. Canlı önizlemeyi inceleyip sitenize ekleyin."
 
     og_image_url = url_for(
         'og.og_image',
@@ -889,15 +889,16 @@ def prime_number():
                            )
 
 
+@views_bp.route('/embed/kart/<kind>', defaults={'embedded': True})
 @views_bp.route('/masaustu/<kind>')
-def desktop_card(kind):
+def desktop_card(kind, embedded=False):
     if kind not in ('vakitler', 'icerik', 'dini', 'milli', 'kible'):
         abort(404)
     zone = ZoneInfo('Europe/Istanbul')
-    context = {}
+    context = dict(embedded=embedded, light=embedded and request.args.get('theme') == 'light')
     if kind == 'vakitler':
         city = normalize_city_name(request.args.get('sehir', 'Ankara')[:80])
-        country = request.args.get('ulke', 'TR').upper()
+        country = (request.args.get('ulke') or get_country_for_city(city) or 'TR').upper()
         if not city or not is_latin_only(city) or not re.fullmatch('[A-Z]{2}', country):
             abort(400)
         zone = ZoneInfo(get_timezone_for_city(city, country) or 'Europe/Istanbul')

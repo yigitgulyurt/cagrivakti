@@ -6,6 +6,10 @@
 
 {% block content %}
 <style>
+    #widget-form [hidden], .showroom-container[hidden]{display:none!important}
+    #widget-hint{font-size:14px;line-height:1.5;margin-top:8px}
+    #widget-form select option{background:#152237;color:white}
+
     :root {
         --card-bg-glass: rgba(30, 30, 30, 0.6);
         --border-color: rgba(255, 255, 255, 0.1);
@@ -511,10 +515,10 @@
 <div class="builder-container">
     <div class="page-header">
         <h1 class="page-title">
-            Sitene namaz vakitlerini ekle
+            Sitene widget ekle
         </h1>
         <p class="page-subtitle">
-            Şehri, temayı ve boyutu seçin. Önizlemeyi kontrol edip kodu sitenize kopyalayın.
+            Kartınızı seçin, görünümünü ayarlayın ve önizlemedeki kartın kodunu sitenize kopyalayın.
         </p>
     </div>
 
@@ -527,9 +531,20 @@
             </div>
             
             <form id="widget-form">
-                <!-- City Selection -->
                 <div class="form-group">
-                    <label class="form-label">Şehir</label>
+                    <label class="form-label" for="widget-kind">Widget türü</label>
+                    <select id="widget-kind" class="form-control" aria-describedby="widget-hint">
+                        <option value="classic">Namaz vakitleri · Klasik tablo</option>
+                        <option value="vakitler">Namaz vakitleri · Geri sayım</option>
+                        <option value="icerik">Günün içeriği</option>
+                        <option value="dini">Dinî günler</option>
+                        <option value="milli">Millî günler</option>
+                        <option value="kible">Kıble pusulası</option>
+                    </select>
+                    <p id="widget-hint" aria-live="polite"></p>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="city-select">Şehir</label>
                     <select id="city-select" class="form-control">
                         {% for city in cities %}
                         <option value="{{ city }}" {% if city == 'Istanbul' %}selected{% endif %}>{{ city }}</option>
@@ -597,6 +612,13 @@
                         </button>
                     </div>
 
+                    <div class="preset-grid" id="card-sizes" hidden>
+                        {% for w,h,label in [(300,200,'Küçük'),(420,228,'Standart'),(520,280,'Geniş')] %}
+                        <button type="button" class="preset-btn" data-w="{{ w }}" data-h="{{ h }}">
+                            {{ label }} <span class="preset-dim">{{ w }} × {{ h }}</span>
+                        </button>
+                        {% endfor %}
+                    </div>
                     <!-- Scale Controls -->
                     <div class="scale-control">
                         <label class="form-label">Ölçek</label>
@@ -734,6 +756,18 @@
     document.addEventListener('DOMContentLoaded', function() {
         const baseUrl = window.location.origin;
         const citySelect = document.getElementById('city-select');
+        const kind = document.getElementById('widget-kind');
+        const cardSizes = document.getElementById('card-sizes');
+        const classicSizes = document.querySelector('.preset-grid');
+        const showroom = document.querySelector('.showroom-container');
+        const hints = {
+            classic: 'Şehrinize ait günlük vakitleri farklı boyutlarda gösterin.',
+            vakitler: 'Seçtiğiniz şehrin saatine göre sıradaki vakte kalan süreyi gösterir.',
+            icerik: 'Her gün yeni bir ayet, hadis veya sözü kaynağıyla birlikte gösterir.',
+            dini: 'Yaklaşan iki dinî günü ve ilkine kaç gün kaldığını gösterir.',
+            milli: 'Türkiye takvimindeki sıradaki iki özel günü gösterir.',
+            kible: 'Pusulayı yeni sekmede açar. Konum izni yalnızca pusula sayfasında istenir.'
+        };
         const themeInputs = document.getElementsByName('theme');
         const widthInput = document.getElementById('width-input');
         const heightInput = document.getElementById('height-input');
@@ -790,21 +824,25 @@
             for (const input of themeInputs) {
                 if (input.checked) theme = input.value;
             }
-            const width = widthInput.value;
-            const height = heightInput.value;
-
-            const widgetUrl = `${baseUrl}/embed/${city}?theme=${theme}`;
-
-            if (previewFrame.src !== widgetUrl) previewFrame.src = widgetUrl;
+            const classic = kind.value === 'classic';
+            const clamp = el => Math.max(+el.min, Math.min(+el.max, Math.round(+el.value)));
+            const width = clamp(widthInput);
+            const height = clamp(heightInput);
+            const url = new URL(classic ? '/embed/' + encodeURIComponent(city) : '/embed/kart/' + kind.value, baseUrl);
+            url.searchParams.set('theme',theme);
+            if (kind.value === 'vakitler') url.searchParams.set('sehir',city);
+            if (previewFrame.src !== url.href) previewFrame.src = url.href;
             previewFrame.width = width;
             previewFrame.height = height;
-
-            // Update Code
-            const code = `<iframe src="${widgetUrl}" width="${width}" height="${height}" frameborder="0" scrolling="no"></iframe>`;
-            embedCode.value = code;
-            
-            // Update Showroom
-            updateShowroom(city, theme);
+            previewFrame.title = kind.selectedOptions[0].textContent;
+            const frame = previewFrame.cloneNode(false);
+            frame.removeAttribute('id');
+            frame.removeAttribute('style');
+            frame.loading = 'lazy';
+            frame.style.border = '0';
+            frame.style.maxWidth = '100%';
+            embedCode.value = frame.outerHTML;
+            if (classic) updateShowroom(city, theme);
             fitPreviews();
         }
 
@@ -926,8 +964,24 @@
         }
 
         window.addEventListener('resize', fitPreviews);
-        // Initial render
-        updateWidget();
+        function selectKind() {
+            const classic = kind.value === 'classic';
+            citySelect.closest('.form-group').hidden = !classic && kind.value !== 'vakitler';
+            classicSizes.hidden = !classic;
+            cardSizes.hidden = classic;
+            showroom.hidden = !classic;
+            widthInput.min = classic ? 150 : 280;
+            heightInput.min = classic ? 90 : 180;
+            document.getElementById('widget-hint').textContent = hints[kind.value];
+            const sizes = classic ? classicSizes : cardSizes;
+            sizes.querySelectorAll('button')[1].click();
+        }
+        kind.addEventListener('change', selectKind);
+        for (const el of [widthInput,heightInput]) el.addEventListener('change', () => {
+            el.value = Math.max(+el.min, Math.min(+el.max, Math.round(+el.value)));
+            updateWidget();
+        });
+        selectKind();
     });
 </script>
 {% endblock %}

@@ -400,9 +400,12 @@ body[data-page] .qibla-warning {color:var(--gray);border-color:var(--line)}
 .cv-story .icon {position:absolute;top:calc(50% - 8px);right:22px;color:var(--mint)}
 .cv-book {position:absolute;right:-24px;bottom:0;width:28%;color:#ffd18a;opacity:.55;transform:rotate(-12deg);z-index:-1}
 .cv-read {margin-top:12px}
-.cv-platforms {display:grid;grid-template-columns:repeat(3,1fr);background:var(--panel);border-radius:20px;border:1px solid var(--line);padding-block:26px}
-.cv-platforms a {display:grid;grid-template-columns:auto 1fr;gap:10px 12px;padding-inline:28px;align-items:center}
-.cv-platforms a+a {border-left:1px solid var(--line)}
+.cv-platform-intro {max-width:78ch;color:#c3d2da;line-height:1.65;font-size:15px;margin:0 0 20px}
+.cv-platforms {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.cv-platforms a {display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto 1fr auto;gap:10px 12px;padding:22px 24px;align-items:baseline;background:var(--panel);border-radius:18px;border:1px solid var(--line)}
+.cv-platforms a:hover,.cv-platforms a:focus-visible {border-color:var(--mint)}
+.cv-sections .cv-bot-link {display:inline-flex;align-items:center;gap:8px;color:var(--mint);font-size:14px;margin-top:16px}
+.cv-bot-link:hover {text-decoration:underline}
 .cv-platforms .icon {font-size:22px;color:var(--mint)}
 .cv-platforms :is(p,span) {grid-column:1/-1}
 .cv-platforms span {margin-top:5px;align-self:end}
@@ -450,9 +453,8 @@ body[data-page] .qibla-warning {color:var(--gray);border-color:var(--line)}
     .cv-story h3,.cv-platforms h3 {font-size:17px}
     .cv-story .icon {right:14px;width:12px}
     .cv-book {opacity:.35}
-    .cv-platforms {padding:0 18px;gap:0}
-    .cv-platforms a {padding:18px 0;gap:6px 12px}
-    .cv-platforms a+a {border:0;border-top:1px solid var(--line)}
+    .cv-platform-intro {font-size:14px;margin-bottom:14px}
+    .cv-platforms a {padding:16px;gap:6px 12px}
     .cv-platforms :is(p,span) {grid-column:2;font-size:14px}
     .cv-platforms .icon {width:22px}
     .cv-facts {font-size:13px;justify-content:space-around;text-align:center}

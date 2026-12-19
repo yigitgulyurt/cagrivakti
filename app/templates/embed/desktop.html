@@ -32,7 +32,18 @@ blockquote{font:clamp(14px,5.6vw,30px)/1.32 Georgia,serif;text-align:center;marg
 .icerik footer img{display:block;margin:0 auto 2vh;width:38%;height:5vh}
 .icerik h2{display:flex;align-items:center;gap:2vw}
 @media(max-height:155px){main{padding:3vh 3vw}.icerik footer img{display:none}header b{font-size:1em}.slots div{padding:1vh 0}h1{margin:2vh 0}}
+footer a{display:block;color:inherit;font-weight:600;text-decoration:none}
+footer a:hover{text-decoration:underline}
+body.light{background:#fff;color:#192b46}
+.light main{background:linear-gradient(145deg,#fff9e9,#e5f4f6);--accent:#855000}
+.light small{color:#415677}
+.light footer{background:#ffffff85}
+.light .dial{background-color:#172b49;color:white;border-radius:50%}
+.light .center{background-color:#192e54;color:white;border-radius:12px}
+.light #label{color:#ffda88}
+@media(max-width:340px){.middle h1{font-size:5.6vw}footer{font-size:.88em}}
 </style>
+<body class="{{ 'light' if light else 'dark' }}">
 {% set months = ['','Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'] %}
 {% set weekdays = ['Pazartesi','Salı','Çarşamba','Perşembe','Cuma','Cumartesi','Pazar'] %}
 {% macro stamp(d) %}{{ d.day }} {{ months[d.month] }} {{ weekdays[d.weekday()] }}{% endmacro %}
@@ -56,7 +67,7 @@ blockquote{font:clamp(14px,5.6vw,30px)/1.32 Georgia,serif;text-align:center;marg
 <section><h2>Kıble pusulası</h2><h1>Kıbleni bul</h1><small>Konumuna göre Kâbe yönünü haritada gör.</small></section>
 <div class="dial" style="background-image:url('/static/data/desktop/compass_dial.svg')"></div>
 </div>
-<footer>Üst çubuktan Pusulayı aç ↗</footer>
+<footer>{% if embedded %}<a href="/kible-pusulasi" target="_blank" rel="noopener noreferrer">Kıble pusulasını aç ↗</a>{% else %}Üst çubuktan Pusulayı aç ↗{% endif %}</footer>
 {% elif events %}
 {% set event=events[0] %}
 <div class="middle">
@@ -106,4 +117,5 @@ fit();
 window.addEventListener('resize',fit);
 {% endif %}
 </script>
+</body>
 </html>

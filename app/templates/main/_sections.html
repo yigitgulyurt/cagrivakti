@@ -39,6 +39,43 @@
         </details>
     </section>
 
+    <section id="access-section" aria-labelledby="access-heading">
+        <div class="cv-heading"><h2 id="access-heading">Uygulamalar ve widget’lar</h2></div>
+        <p class="cv-platform-intro">Sıradaki vakte ne kadar kaldığını uygulamayı açmadan görebilirsiniz. Android ve Windows’ta günün içeriği, dinî ve millî günler için kartlar ve kıble pusulası kısayolu da var.</p>
+        <div class="cv-platforms">
+            <a href="{{ url_for('views.indir', _anchor='apk') }}">
+                <svg class="icon" aria-hidden="true"><use xlink:href="{{ sprite_url }}#fa-mobile-screen-button"/></svg>
+                <h3>Android</h3>
+                <p>Uygulamada şehrinizi seçin. Ana ekranınıza geri sayım veya altı vakti gösteren bir widget ekleyin.</p>
+                <span>APK ve kurulum rehberi →</span>
+            </a>
+            <a href="{{ url_for('views.indir', _anchor='pwa') }}">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" style="fill:none;stroke:currentColor;stroke-width:1.7">
+                    <circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4" ry="10"/><path d="M2 12h20"/>
+                </svg>
+                <h3>Web uygulaması</h3>
+                <p>iPhone, iPad, Android veya bilgisayarınızda Çağrı Vakti’ni tarayıcıdan yükleyin. Vakitlere uygulama simgesinden ulaşın.</p>
+                <span>Tarayıcıdan yükle →</span>
+            </a>
+            <a href="{{ url_for('views.indir', _anchor='rainmeter') }}">
+                <svg class="icon" aria-hidden="true"><use xlink:href="{{ sprite_url }}#fa-tools"/></svg>
+                <h3>Windows masaüstü</h3>
+                <p>Rainmeter menüsünden istediğiniz kartları açın. Boyutlarını ayarlayıp masaüstünüzde dilediğiniz yere taşıyın.</p>
+                <span>Rainmeter kurulumunu göster →</span>
+            </a>
+            <a href="{{ url_for('views.sitene_ekle') }}">
+                <svg class="icon" aria-hidden="true"><use xlink:href="{{ sprite_url }}#fa-file-code"/></svg>
+                <h3>Web siteniz</h3>
+                <p>Ziyaretçileriniz için altı görünümden birini seçin. Temayı ve boyutu ayarlayıp hazır kodu sitenize yapıştırın.</p>
+                <span>Widget’ı önizle ve kodu al →</span>
+            </a>
+        </div>
+        <a class="cv-bot-link" href="https://t.me/cagrivaktibot" target="_blank" rel="noopener noreferrer">
+            <svg class="icon" aria-hidden="true"><use xlink:href="{{ sprite_url }}#fa-telegram"/></svg>
+            Telegram’da vakit hatırlatması al ↗
+        </a>
+    </section>
+
     {% if guides %}
     <section id="guides-section" aria-labelledby="guides-heading">
         <div class="cv-heading">
@@ -69,26 +106,6 @@
     </section>
     {% endif %}
 
-    <section id="access-section" aria-labelledby="access-heading">
-        <div class="cv-heading"><h2 id="access-heading">Vakitleri takip et</h2></div>
-        <div class="cv-platforms">
-            <a href="{{ url_for('views.indir') }}">
-                <svg class="icon" aria-hidden="true"><use xlink:href="{{ sprite_url }}#fa-mobile-screen-button"/></svg>
-                <h3>Telefon</h3><p>Vakitleri tek dokunuşla açmak için ana ekranınıza ekleyin.</p>
-                <span>Ana ekrana ekle →</span>
-            </a>
-            <a href="{{ url_for('views.indir', _anchor='rainmeter') }}">
-                <svg class="icon" aria-hidden="true"><use xlink:href="{{ sprite_url }}#fa-tools"/></svg>
-                <h3>Windows</h3><p>Rainmeter ile günlük vakitleri masaüstünüzde görün.</p>
-                <span>Kurulum rehberi →</span>
-            </a>
-            <a href="https://t.me/cagrivaktibot" target="_blank" rel="noopener noreferrer">
-                <svg class="icon" aria-hidden="true"><use xlink:href="{{ sprite_url }}#fa-telegram"/></svg>
-                <h3>Telegram</h3><p>Vakit yaklaşırken Telegram üzerinden hatırlatma alın.</p>
-                <span>Botu başlat ↗</span>
-            </a>
-        </div>
-    </section>
     <div id="stats-section" class="cv-facts">
         <span><b>81</b> il</span><span><b>200+</b> ülke</span><span><b>%100</b> ücretsiz</span>
     </div>
