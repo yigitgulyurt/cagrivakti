@@ -58,11 +58,29 @@ class FrontendTests(unittest.TestCase):
         svg = ElementTree.parse(app / "static/icons/sprite.svg")
         symbols = [node.attrib["id"] for node in svg.getroot()]
         self.assertEqual(len(set(symbols)), len(symbols))
+        referenced = set()
         for path in (app / "templates").rglob("*.html"):
             html = path.read_text()
             for name in re.findall(r"sprite_url }}#([\w-]+)", html):
+                referenced.add(name)
                 self.assertIn(name, symbols, str(path))
             self.assertNotIn('xlink:href="#', html)
+        self.assertEqual(referenced, set(symbols))
+
+    def test_icon_files_match_manifest_and_favicon(self):
+        import json
+        static = Path(__file__).parent / "app/static"
+        manifest = json.loads((static / "manifest_base.json").read_text())
+        images = list(manifest["icons"])
+        for shortcut in manifest["shortcuts"]:
+            images.extend(shortcut.get("icons", []))
+        paths = {item["src"] for item in images}
+        worker = (static.parents[1] / "sw.js").read_text()
+        for path in paths:
+            self.assertIn(path, worker)
+        actual = {"/static/" + p.relative_to(static).as_posix()
+                  for p in (static / "icons").rglob("*.png")}
+        self.assertEqual(actual, paths | {"/static/icons/ios/32.png"})
 
 
 class PwaAssetTests(unittest.TestCase):
@@ -96,6 +114,6 @@ class PwaAssetTests(unittest.TestCase):
 
     def test_font_assets(self):
         folder = Path(__file__).parent / "app/static/fonts"
-        for family in ("Montserrat", "Cinzel"):
+        for family in ("Montserrat", "Cinzel", "JetBrainsMono"):
             self.assertEqual((folder / f"{family}.woff2").read_bytes()[:4], b"wOF2")
             self.assertTrue((folder / f"{family}-OFL.txt").is_file())

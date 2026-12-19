@@ -13,6 +13,7 @@ const CSS_CACHE    = `cv-css-v${CACHE_VERSION}`;
 const SPRITE_URL = `/static/icons/sprite.svg?v=${CACHE_VERSION}`;
 const STATIC_ASSETS = [
     SPRITE_URL,
+    '/static/icons/android/android-launchericon-96-96.png',
     '/static/icons/ios/180.png',
     '/static/icons/android/android-launchericon-192-192.png',
     '/static/icons/android/android-launchericon-512-512.png',
@@ -151,6 +152,11 @@ self.addEventListener('fetch', (event) => {
     const url = new URL(event.request.url);
 
     if (url.origin === self.location.origin) {
+        // Aynı simgenin her manifest okumasında yeniden doğrulanmasını önle.
+        if (url.pathname.startsWith('/static/icons/') && url.pathname.endsWith('.png')) {
+            event.respondWith(loadVersionedAsset(event.request));
+            return;
+        }
         const manifest = url.pathname === '/manifest.json' && url.searchParams.has('city');
         const font = url.pathname.startsWith('/static/fonts/') && url.pathname.endsWith('.woff2');
         if ((manifest || font || url.pathname === '/static/icons/sprite.svg') &&

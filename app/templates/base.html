@@ -145,20 +145,20 @@
     {# ---- Main CSS bundle ---- #}
     <link rel="preconnect" href="https://css.yigitgulyurt.net.tr">
     <style>
-    {% for family, weights in [('Montserrat', '100 900'), ('Cinzel', '400 900')] %}
+    {% for family, weights in [('Montserrat', '100 900'), ('Cinzel', '400 900'), ('JetBrains Mono', '100 800')] %}
     @font-face {
         font-family: '{{ family }}';
         font-style: normal;
         font-weight: {{ weights }};
         font-display: swap;
-        src: url("{{ url_for('static', filename='fonts/' ~ family ~ '.woff2') }}") format('woff2');
+        src: url("{{ url_for('static', filename='fonts/' ~ family.replace(' ', '') ~ '.woff2') }}") format('woff2');
     }
     {% endfor %}
     </style>
     <link rel="stylesheet" href="https://css.yigitgulyurt.net.tr/cagrivakti/main.cagrivakti.css?v={{ app_version }}">
 
-    {% if request.endpoint not in ('views.sehir_secimi', 'views.imsakiye_secimi') %}
-    <link rel="stylesheet" href="https://yigitgulyurt.net.tr/font/cssy?family=Amiri:ital,wght@0,400;0,700;1,400;1,700&family=Crimson+Pro:ital,wght@0,200..900;1,200..900&family=JetBrainsMonoNerdFont:ital,wght@0,100..800;1,100..800&family=Orbitron:wght@400..900&family=Playfair:ital,wght@0,300..900;1,300..900&family=Rajdhani:wght@300..700&display=swap">
+    {% if extra_fonts is defined %}
+    <link rel="stylesheet" href="https://yigitgulyurt.net.tr/font/cssy?family={{ extra_fonts }}&amp;display=swap">
     {% endif %}
 
 {% block extra_css %}{% endblock %}

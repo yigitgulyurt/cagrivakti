@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% set extra_fonts = 'Playfair:ital,wght@0,300..900;1,300..900' %}
 
 {% block title %}20.000 Basamaklı Asal Sayı | Çağrı Vakti{% endblock %}
 {% block description %}Tam 20.000 basamaklı devasa bir asal sayının tam gösterimi. Sayı teorisi ve kriptografi hakkında bilgiler.{% endblock %}
@@ -21,7 +22,7 @@
   .prime-page {
     background: var(--pg-paper);
     color: var(--pg-ink);
-    font-family: 'JetBrainsMonoNerdFont', monospace;
+    font-family: 'JetBrains Mono', monospace;
     font-size: 112%;
     position: relative;
   }
@@ -237,7 +238,7 @@
     background: transparent;
     border: 1px solid rgba(245,240,232,0.3);
     color: var(--pg-paper);
-    font-family: 'JetBrainsMonoNerdFont', monospace;
+    font-family: 'JetBrains Mono', monospace;
     font-size: 0.62rem; letter-spacing: 0.1em;
     text-transform: uppercase;
     padding: 0.38rem 0.9rem;
@@ -261,7 +262,7 @@
     border: 1px solid rgba(245,240,232,0.28);
     border-right: none;
     color: var(--pg-paper);
-    font-family: 'JetBrainsMonoNerdFont', monospace;
+    font-family: 'JetBrains Mono', monospace;
     font-size: 0.62rem;
     padding: 0.38rem 0.75rem;
     width: 155px; outline: none;
@@ -271,7 +272,7 @@
   .pg-search-btn {
     background: var(--pg-gold); border: 1px solid var(--pg-gold);
     color: var(--pg-ink);
-    font-family: 'JetBrainsMonoNerdFont', monospace;
+    font-family: 'JetBrains Mono', monospace;
     font-size: 0.62rem; font-weight: 700;
     padding: 0.38rem 0.75rem; cursor: pointer;
     letter-spacing: 0.08em; text-transform: uppercase;
@@ -380,7 +381,7 @@
   .navbar {
     background: var(--pg-ink) !important;
     border-bottom: 3px solid var(--pg-gold) !important;
-    font-family: 'JetBrainsMonoNerdFont', monospace !important;
+    font-family: 'JetBrains Mono', monospace !important;
     padding: 0 3rem !important;
     height: auto !important;
     min-height: 52px;
@@ -420,7 +421,7 @@
   /* Vakıt sayaç */
   #navbar-vakit-countdown {
     color: var(--pg-gold) !important;
-    font-family: 'JetBrainsMonoNerdFont', monospace !important;
+    font-family: 'JetBrains Mono', monospace !important;
     font-size: 0.72rem !important;
     letter-spacing: 0.08em;
     border-left: 1px solid rgba(201,168,76,0.2);
@@ -433,7 +434,7 @@
   }
 
   .nav-link {
-    font-family: 'JetBrainsMonoNerdFont', monospace !important;
+    font-family: 'JetBrains Mono', monospace !important;
     font-size: 0.72rem !important;
     letter-spacing: 0.15em !important;
     text-transform: uppercase !important;
@@ -484,7 +485,7 @@
     background: var(--pg-ink) !important;
     border-top: 3px solid var(--pg-gold) !important;
     color: rgba(245,240,232,0.55) !important;
-    font-family: 'JetBrainsMonoNerdFont', monospace !important;
+    font-family: 'JetBrains Mono', monospace !important;
     padding: 3rem 3rem 2rem !important;
     position: relative;
   }
@@ -529,7 +530,7 @@
     padding: 0.6rem 0 !important;
   }
   .footer-popular-cities a {
-    font-family: 'JetBrainsMonoNerdFont', monospace !important;
+    font-family: 'JetBrains Mono', monospace !important;
     font-size: 0.72rem !important;
     letter-spacing: 0.15em !important;
     text-transform: uppercase !important;
@@ -551,7 +552,7 @@
     margin-bottom: 1.5rem !important;
   }
   .footer-links a {
-    font-family: 'JetBrainsMonoNerdFont', monospace !important;
+    font-family: 'JetBrains Mono', monospace !important;
     font-size: 0.68rem !important;
     letter-spacing: 0.12em !important;
     color: rgba(245,240,232,0.45) !important;
@@ -571,7 +572,7 @@
     margin-bottom: 1.2rem !important;
   }
   .footer-creator a {
-    font-family: 'JetBrainsMonoNerdFont', monospace !important;
+    font-family: 'JetBrains Mono', monospace !important;
     font-size: 0.62rem !important;
     letter-spacing: 0.25em !important;
     color: rgba(245,240,232,0.35) !important;
@@ -593,7 +594,7 @@
     border-bottom: 1px solid rgba(201,168,76,0.12) !important;
   }
   .national-identity .text {
-    font-family: 'JetBrainsMonoNerdFont', monospace !important;
+    font-family: 'JetBrains Mono', monospace !important;
     font-size: 0.62rem !important;
     letter-spacing: 0.35em !important;
     color: rgba(245,240,232,0.4) !important;
@@ -602,7 +603,7 @@
 
   /* Copyright */
   .footer-copy {
-    font-family: 'JetBrainsMonoNerdFont', monospace !important;
+    font-family: 'JetBrains Mono', monospace !important;
     font-size: 0.68rem !important;
     letter-spacing: 0.1em !important;
     color: rgba(245,240,232,0.28) !important;
