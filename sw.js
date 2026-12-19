@@ -120,15 +120,46 @@ self.addEventListener('activate', (event) => {
     );
 });
 
+// Aynı şehir ve sürüm için eşzamanlı istekler tek ağ yanıtını paylaşır.
+const assetRequests = new Map();
+async function loadVersionedAsset(request) {
+    const cache = await caches.open(STATIC_CACHE);
+    const cached = await cache.match(request);
+    if (cached) return cached;
+
+    const key = request.url;
+    if (!assetRequests.has(key)) {
+        const pending = fetch(request).then(async response => {
+            if (response.ok) {
+                try {
+                    await cache.put(request, response.clone());
+                } catch (error) {
+                    console.warn('[SW] Cache write failed', error);
+                }
+            }
+            return response;
+        }).finally(() => assetRequests.delete(key));
+        assetRequests.set(key, pending);
+    }
+    return (await assetRequests.get(key)).clone();
+}
+
 // İstekleri Yakalama (Fetch)
 self.addEventListener('fetch', (event) => {
     if (event.request.method !== 'GET') return;
 
     const url = new URL(event.request.url);
 
-    if (url.origin === self.location.origin && url.pathname === '/static/icons/sprite.svg') {
-        event.respondWith(caches.match(event.request).then(hit => hit || fetch(event.request)));
-        return;
+    if (url.origin === self.location.origin) {
+        const manifest = url.pathname === '/manifest.json' && url.searchParams.has('city');
+        const font = url.pathname.startsWith('/static/fonts/') && url.pathname.endsWith('.woff2');
+        if ((manifest || font || url.pathname === '/static/icons/sprite.svg') &&
+            url.searchParams.get('v') === CACHE_VERSION) {
+            event.respondWith(loadVersionedAsset(event.request));
+            return;
+        }
+        // Eski sürümün varlıklarını yeni sürümle karıştırma.
+        if (font || url.pathname === '/static/icons/sprite.svg') return;
     }
 
     // Font ve stream bypass

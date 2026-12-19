@@ -1,3 +1,5 @@
+from base64 import b64encode
+from pathlib import Path
 from flask import Flask, request, g, current_app, url_for
 from flask_cors import CORS
 # from flask_compress import Compress
@@ -24,6 +26,8 @@ def create_app(config_class=Config):
     
     app = Flask(__name__, instance_path=instance_path)
     app.config.from_object(config_class)
+    favicon = Path(app.static_folder, "icons/ios/32.png").read_bytes()
+    app.jinja_env.globals["favicon_uri"] = "data:image/png;base64," + b64encode(favicon).decode("ascii")
     
     # JSON sorting ayarı (Yeni Flask versiyonları için)
     app.json.sort_keys = False

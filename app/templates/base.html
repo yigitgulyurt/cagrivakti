@@ -117,33 +117,49 @@
     {% block breadcrumb_json_ld %}{% endblock %}
     </script>
 
-    {# ---- Favicons & App Icons ---- #}
-    <link rel="icon"             type="image/x-icon" href="https://yigitgulyurt.net.tr/image/file/cagrivakti/favicon.ico">
-    <link rel="apple-touch-icon" sizes="180x180"     href="https://yigitgulyurt.net.tr/image/file/cagrivakti/favicon.ico">
-    <link rel="mask-icon"
-          href="https://yigitgulyurt.net.tr/image/file/cagrivakti/favicon.ico"
-          color="#FFC107">
+    <link rel="icon" type="image/png" sizes="32x32" href="{{ favicon_uri }}">
+    <link rel="apple-touch-icon" sizes="180x180" href="/static/icons/ios/180.png">
 
-    {# ---- PWA ---- #}
-    <link rel="manifest" href="/manifest.json" crossorigin="use-credentials">
+    {# Önbellekteki HTML farklı şehirlerde kullanılabilir. Bağlantıyı bir kez oluştur. #}
+    <script>
+    (() => {
+        const match = document.cookie.match(/(?:^|;\s*)user_city=([^;]+)/);
+        const manifest = document.createElement('link');
+        const url = new URL('/manifest.json', location.origin);
+        url.searchParams.set('v', {{ app_version | tojson }});
+        url.searchParams.set('city', match ? match[1] : '');
+        manifest.rel = 'manifest';
+        manifest.href = url.href;
+        document.head.appendChild(manifest);
+    })();
+    </script>
+    <noscript><link rel="manifest" href="/manifest.json" crossorigin="use-credentials"></noscript>
     <meta name="theme-color"                          content="#121212">
     <meta name="msapplication-TileColor"              content="#121212">
-    <meta name="msapplication-TileImage"              content="https://yigitgulyurt.net.tr/image/file/cagrivakti/favicon.ico">
+    <meta name="msapplication-TileImage"              content="/static/icons/windows11/Square150x150Logo.scale-100.png">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="mobile-web-app-capable"               content="yes">
     <meta name="apple-mobile-web-app-capable"         content="yes">
     <meta name="apple-mobile-web-app-title"           content="Çağrı">
-    <link rel="apple-touch-startup-image"             href="https://yigitgulyurt.net.tr/image/file/cagrivakti/favicon.ico">
 
     {# ---- Main CSS bundle ---- #}
     <link rel="preconnect" href="https://css.yigitgulyurt.net.tr">
-    <link rel="preconnect" href="https://yigitgulyurt.net.tr">
-    <link rel="preconnect" href="https://yigitgulyurt.net.tr" crossorigin>
+    <style>
+    {% for family, weights in [('Montserrat', '100 900'), ('Cinzel', '400 900')] %}
+    @font-face {
+        font-family: '{{ family }}';
+        font-style: normal;
+        font-weight: {{ weights }};
+        font-display: swap;
+        src: url("{{ url_for('static', filename='fonts/' ~ family ~ '.woff2') }}") format('woff2');
+    }
+    {% endfor %}
+    </style>
     <link rel="stylesheet" href="https://css.yigitgulyurt.net.tr/cagrivakti/main.cagrivakti.css?v={{ app_version }}">
 
-    {# ---- Preconnect to API & Fonts ---- #}
-    <link rel="preconnect" href="https://api.cagrivakti.com.tr">
-    <link rel="stylesheet" href="https://yigitgulyurt.net.tr/font/cssy?family=Amiri:ital,wght@0,400;0,700;1,400;1,700&family=Cinzel:wght@400..900&family=Crimson+Pro:ital,wght@0,200..900;1,200..900&family=JetBrainsMonoNerdFont:ital,wght@0,100..800;1,100..800&family=Montserrat:ital,wght@0,100..900;1,100..900&family=Orbitron:wght@400..900&family=Playfair:ital,wght@0,300..900;1,300..900&family=Rajdhani:wght@300..700&display=swap">
+    {% if request.endpoint not in ('views.sehir_secimi', 'views.imsakiye_secimi') %}
+    <link rel="stylesheet" href="https://yigitgulyurt.net.tr/font/cssy?family=Amiri:ital,wght@0,400;0,700;1,400;1,700&family=Crimson+Pro:ital,wght@0,200..900;1,200..900&family=JetBrainsMonoNerdFont:ital,wght@0,100..800;1,100..800&family=Orbitron:wght@400..900&family=Playfair:ital,wght@0,300..900;1,300..900&family=Rajdhani:wght@300..700&display=swap">
+    {% endif %}
 
 {% block extra_css %}{% endblock %}
 
@@ -490,7 +506,7 @@
     <div id="pwaInstallBanner" class="pwa-install-banner" title="Çağrı Vakti'ni Yükle">
         <div class="pwa-content">
             <div class="pwa-icon">
-                <img src="https://yigitgulyurt.net.tr/image/file/cagrivakti/favicon.ico"
+                <img src="/static/icons/android/android-launchericon-192-192.png"
                      alt="Çağrı Vakti Uygulama İkonu"
                      loading="lazy">
             </div>

@@ -1043,7 +1043,7 @@ def serve_robots():
 
 @views_bp.route('/favicon.ico')
 def favicon():
-    return redirect('https://yigitgulyurt.net.tr/image/file/cagrivakti/favicon.ico', code=301)
+    return send_from_directory(current_app.static_folder, 'icons/ios/32.png', max_age=86400)
 
 
 @views_bp.route('/sw.js')
@@ -1072,7 +1072,10 @@ def serve_manifest():
         with open(manifest_path, 'r', encoding='utf-8') as f:
             manifest_data = json.load(f)
 
-        user_city = request.cookies.get('user_city') or request.args.get('city')
+        explicit_city = 'city' in request.args
+        user_city = request.args.get('city') if explicit_city else request.cookies.get('user_city')
+        if user_city and not is_latin_only(user_city):
+            user_city = None
 
         if 'shortcuts' in manifest_data:
             found = False
@@ -1100,9 +1103,14 @@ def serve_manifest():
                 manifest_data['shortcuts'].insert(0, new_shortcut)
 
         response = jsonify(manifest_data)
-        response.headers["Cache-Control"] = "private, max-age=300"
-        response.vary.add("Cookie")
-        return response
+        response.mimetype = "application/manifest+json"
+        if explicit_city and request.args.get("v") == current_app.config["APP_VERSION"]:
+            response.headers["Cache-Control"] = "private, max-age=86400"
+        else:
+            response.headers["Cache-Control"] = "private, max-age=300"
+            response.vary.add("Cookie")
+        response.add_etag()
+        return response.make_conditional(request)
     except Exception as e:
         current_app.logger.error(f"Manifest generation error: {e}")
         return send_from_directory(os.path.join(current_app.root_path, 'static'), 'manifest_base.json')

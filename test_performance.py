@@ -63,3 +63,39 @@ class FrontendTests(unittest.TestCase):
             for name in re.findall(r"sprite_url }}#([\w-]+)", html):
                 self.assertIn(name, symbols, str(path))
             self.assertNotIn('xlink:href="#', html)
+
+
+class PwaAssetTests(unittest.TestCase):
+    def setUp(self):
+        from app.routes.views import serve_manifest, favicon
+        app = Flask("app")
+        app.config.update(TESTING=True, APP_VERSION="test")
+        app.add_url_rule("/manifest.json", view_func=serve_manifest)
+        app.add_url_rule("/favicon.ico", view_func=favicon)
+        self.http = app.test_client()
+
+    def test_manifest_city_and_revalidation(self):
+        self.http.set_cookie("user_city", "Ankara")
+        fallback = self.http.get("/manifest.json")
+        self.assertIn("Cookie", fallback.vary)
+        self.assertEqual(fallback.json["shortcuts"][0]["url"], "/sehir/Ankara")
+        url = "/manifest.json?v=test&city=Izmir"
+        response = self.http.get(url)
+        self.assertTrue(response.cache_control.private)
+        self.assertEqual(response.json["shortcuts"][0]["url"], "/sehir/Izmir")
+        headers = {"If-None-Match": response.headers["ETag"]}
+        self.assertEqual(self.http.get(url, headers=headers).status_code, 304)
+        default = self.http.get("/manifest.json?v=test&city=", headers=headers)
+        self.assertEqual(default.json["shortcuts"][0]["url"], "/konum-bul")
+
+    def test_local_favicon(self):
+        with self.http.get("/favicon.ico") as response:
+            self.assertEqual(response.status_code, 200)
+            self.assertEqual(response.mimetype, "image/png")
+            self.assertTrue(response.data.startswith(b"\x89PNG"))
+
+    def test_font_assets(self):
+        folder = Path(__file__).parent / "app/static/fonts"
+        for family in ("Montserrat", "Cinzel"):
+            self.assertEqual((folder / f"{family}.woff2").read_bytes()[:4], b"wOF2")
+            self.assertTrue((folder / f"{family}-OFL.txt").is_file())
