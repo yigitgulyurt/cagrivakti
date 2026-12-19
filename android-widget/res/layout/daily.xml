@@ -1,0 +1,22 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/panel" android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="vertical" android:paddingHorizontal="14dp" android:paddingVertical="10dp"
+    android:gravity="center_horizontal" android:background="@drawable/page">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical">
+        <ImageView android:id="@+id/book" android:layout_width="29dp" android:layout_height="29dp"
+            android:layout_marginEnd="9dp" android:src="@drawable/book" android:importantForAccessibility="no"/>
+        <TextView android:id="@+id/heading" android:layout_width="0dp" android:layout_weight="1"
+            android:layout_height="wrap_content" android:textColor="#FFDA91" android:textStyle="bold"
+            android:textSize="15sp" android:singleLine="true" android:ellipsize="end"/>
+        <TextView android:id="@+id/date" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:textColor="#E4DAF2" android:textSize="12sp"/>
+    </LinearLayout>
+    <TextView android:id="@+id/body" android:layout_width="match_parent" android:layout_height="0dp"
+        android:layout_weight="1" android:gravity="center" android:fontFamily="serif" android:textColor="#FFFAF1"
+        android:lineSpacingExtra="2dp" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="12sp"
+        android:autoSizeMaxTextSize="27sp" android:autoSizeStepGranularity="1sp" android:ellipsize="end" android:maxLines="9"/>
+    <ImageView android:id="@+id/ornament" android:layout_width="160dp" android:layout_height="12dp"
+        android:layout_marginBottom="5dp" android:src="@drawable/flourish" android:importantForAccessibility="no"/>
+    <TextView android:id="@+id/footer" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:textColor="#F3D9AF" android:gravity="center" android:textSize="13sp" android:singleLine="true" android:ellipsize="end"/>
+</LinearLayout>

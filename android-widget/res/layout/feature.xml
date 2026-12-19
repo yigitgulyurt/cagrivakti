@@ -1,0 +1,26 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/panel" android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="vertical" android:paddingHorizontal="16dp" android:paddingVertical="10dp">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:gravity="center_vertical">
+        <LinearLayout android:layout_width="0dp" android:layout_weight="1.7" android:layout_height="match_parent"
+            android:gravity="center_vertical" android:orientation="vertical">
+            <TextView android:id="@+id/heading" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:textSize="14sp" android:textStyle="bold" android:singleLine="true"/>
+            <TextView android:id="@+id/body" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginVertical="4dp" android:textColor="#FFFFFF" android:textStyle="bold" android:maxLines="2"
+                android:ellipsize="end" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="13sp"
+                android:autoSizeMaxTextSize="26sp" android:autoSizeStepGranularity="1sp"/>
+            <TextView android:id="@+id/detail" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:textColor="#DBE5FA" android:textSize="13sp" android:maxLines="2" android:ellipsize="end"/>
+        </LinearLayout>
+        <FrameLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent">
+            <ImageView android:id="@+id/art" android:layout_width="match_parent" android:layout_height="match_parent"
+                android:scaleType="fitCenter" android:importantForAccessibility="no"/>
+            <TextView android:id="@+id/days" android:layout_width="match_parent" android:layout_height="match_parent"
+                android:gravity="center" android:textColor="#FFFFFF" android:textStyle="bold" android:textSize="14sp"/>
+        </FrameLayout>
+    </LinearLayout>
+    <TextView android:id="@+id/footer" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:paddingVertical="8dp" android:paddingHorizontal="10dp" android:layout_marginTop="5dp"
+        android:background="@drawable/strip" android:textColor="#F2F6FF" android:textSize="13sp" android:singleLine="true" android:ellipsize="end"/>
+</LinearLayout>

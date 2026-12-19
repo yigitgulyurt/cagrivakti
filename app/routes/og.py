@@ -131,14 +131,6 @@ THEMES: dict[str, dict[str, str]] = {
         'text':    '#f8fafc',
         'text2':   '#94a3b8',
     },
-    'rainmeter-guide': {
-        'bg':      '#020617',
-        'accent':  '#4f46e5',
-        'accent2': '#06b6d4',
-        'text':    '#f8fafc',
-        'text2':   '#94a3b8',
-    },
-
     # ── KURUMSAL VE İLETİŞİM (Güven ve Profesyonellik) ─────────────────────
     'why-us-page': {
         'bg':      '#050505',

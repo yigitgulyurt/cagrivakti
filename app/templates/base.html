@@ -454,7 +454,7 @@
 
     /* Show banner helper — centralises the repeated "activate" pattern */
     function showPwaBanner(ready) {
-        if (!pwaBanner) return;
+        if (!pwaBanner || navigator.userAgent.includes('CagriVaktiAndroid/')) return;
         pwaBanner.classList.add('active');
         if (ready) pwaBanner.classList.add('ready');
     }
@@ -463,16 +463,8 @@
         const isMobile       = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
         const isDownloadPage = window.location.pathname.includes('/indir') || window.location.pathname.includes('/uygulamayi-indir');
 
-        // Never show the install prompt on desktop
-        if (!isMobile) {
-            e.preventDefault();
-            return;
-        }
-
-        // On the download page let the browser's native prompt surface naturally
-        if (!isDownloadPage) {
-            e.preventDefault();
-        }
+        e.preventDefault();
+        if (!isMobile && !isDownloadPage) return;
 
         window.deferredPrompt = e;
 

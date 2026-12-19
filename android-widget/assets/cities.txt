@@ -1,0 +1,292 @@
+Abidjan|CI|Abidjan|Africa/Abidjan
+Abuja|NG|Abuja|Africa/Lagos
+Accra|GH|Accra|Africa/Accra
+Adana|TR|Adana|Europe/Istanbul
+Addis-Ababa|ET|Addis Ababa|Africa/Addis_Ababa
+Adiyaman|TR|Adıyaman|Europe/Istanbul
+Afyonkarahisar|TR|Afyonkarahisar|Europe/Istanbul
+Agri|TR|Ağrı|Europe/Istanbul
+Aksaray|TR|Aksaray|Europe/Istanbul
+Algiers|DZ|Algiers|Africa/Algiers
+Almaty|KZ|Almaty|Asia/Almaty
+Amasya|TR|Amasya|Europe/Istanbul
+Amman|JO|Amman|Asia/Amman
+Amsterdam|NL|Amsterdam|Europe/Amsterdam
+Andorra-la-Vella|AD|Andorra la Vella|Europe/Andorra
+Ankara|TR|Ankara|Europe/Istanbul
+Antalya|TR|Antalya|Europe/Istanbul
+Antananarivo|MG|Antananarivo|Indian/Antananarivo
+Apia|WS|Apia|Pacific/Apia
+Ardahan|TR|Ardahan|Europe/Istanbul
+Artvin|TR|Artvin|Europe/Istanbul
+Ashgabat|TM|Ashgabat|Asia/Ashgabat
+Asmara|ER|Asmara|Africa/Asmara
+Asuncion|PY|Asunción|America/Asuncion
+Athens|GR|Athens|Europe/Athens
+Auckland|NZ|Auckland|Pacific/Auckland
+Aydin|TR|Aydın|Europe/Istanbul
+Baghdad|IQ|Baghdad|Asia/Baghdad
+Baku|AZ|Baku|Asia/Baku
+Balikesir|TR|Balıkesir|Europe/Istanbul
+Bamako|ML|Bamako|Africa/Bamako
+Bandar-Seri-Begawan|BN|Bandar Seri Begawan|Asia/Brunei
+Bangkok|TH|Bangkok|Asia/Bangkok
+Bangui|CF|Bangui|Africa/Bangui
+Banjul|GM|Banjul|Africa/Banjul
+Bartin|TR|Bartın|Europe/Istanbul
+Basseterre|KN|Basseterre|America/St_Kitts
+Batman|TR|Batman|Europe/Istanbul
+Bayburt|TR|Bayburt|Europe/Istanbul
+Beijing|CN|Beijing|Asia/Shanghai
+Beirut|LB|Beirut|Asia/Beirut
+Belgrade|RS|Belgrade|Europe/Belgrade
+Belmopan|BZ|Belmopan|America/Belize
+Berlin|DE|Berlin|Europe/Berlin
+Bern|CH|Bern|Europe/Zurich
+Bilecik|TR|Bilecik|Europe/Istanbul
+Bingol|TR|Bingöl|Europe/Istanbul
+Bishkek|KG|Bishkek|Asia/Bishkek
+Bissau|GW|Bissau|Africa/Bissau
+Bitlis|TR|Bitlis|Europe/Istanbul
+Bogota|CO|Bogotá|America/Bogota
+Bolu|TR|Bolu|Europe/Istanbul
+Brasilia|BR|Brasília|America/Sao_Paulo
+Bratislava|SK|Bratislava|Europe/Bratislava
+Brazzaville|CG|Brazzaville|Africa/Brazzaville
+Bridgetown|BB|Bridgetown|America/Barbados
+Brussels|BE|Brussels|Europe/Brussels
+Bucharest|RO|Bucharest|Europe/Bucharest
+Budapest|HU|Budapest|Europe/Budapest
+Buenos-Aires|AR|Buenos Aires|America/Argentina/Buenos_Aires
+Bujumbura|BI|Bujumbura|Africa/Bujumbura
+Burdur|TR|Burdur|Europe/Istanbul
+Bursa|TR|Bursa|Europe/Istanbul
+Cairo|EG|Cairo|Africa/Cairo
+Canakkale|TR|Çanakkale|Europe/Istanbul
+Cankiri|TR|Çankırı|Europe/Istanbul
+Cape-Town|ZA|Cape Town|Africa/Johannesburg
+Caracas|VE|Caracas|America/Caracas
+Casablanca|MA|Casablanca|Africa/Casablanca
+Castries|LC|Castries|America/St_Lucia
+Cayenne|GF|Cayenne|America/Cayenne
+Chisinau|MD|Chisinau|Europe/Chisinau
+Colombo|LK|Colombo|Asia/Colombo
+Conakry|GN|Conakry|Africa/Conakry
+Copenhagen|DK|Copenhagen|Europe/Copenhagen
+Corum|TR|Çorum|Europe/Istanbul
+Dakar|SN|Dakar|Africa/Dakar
+Damascus|SY|Damascus|Asia/Damascus
+Denizli|TR|Denizli|Europe/Istanbul
+Dhaka|BD|Dhaka|Asia/Dhaka
+Dili|TL|Dili|Asia/Dili
+Diyarbakir|TR|Diyarbakır|Europe/Istanbul
+Djibouti|DJ|Djibouti|Africa/Djibouti
+Dodoma|TZ|Dodoma|Africa/Dar_es_Salaam
+Doha|QA|Doha|Asia/Qatar
+Dubai|AE|Dubai|Asia/Dubai
+Dublin|IE|Dublin|Europe/Dublin
+Dushanbe|TJ|Dushanbe|Asia/Dushanbe
+Duzce|TR|Düzce|Europe/Istanbul
+Edirne|TR|Edirne|Europe/Istanbul
+Elazig|TR|Elazığ|Europe/Istanbul
+Erzincan|TR|Erzincan|Europe/Istanbul
+Erzurum|TR|Erzurum|Europe/Istanbul
+Eskisehir|TR|Eskisehir|Europe/Istanbul
+Freetown|SL|Freetown|Africa/Freetown
+Gaborone|BW|Gaborone|Africa/Gaborone
+Gaziantep|TR|Gaziantep|Europe/Istanbul
+Georgetown|GY|Georgetown|America/Guyana
+Giresun|TR|Giresun|Europe/Istanbul
+Guatemala-City|GT|Guatemala City|America/Guatemala
+Gumushane|TR|Gümüşhane|Europe/Istanbul
+Hakkari|TR|Hakkari|Europe/Istanbul
+Hanoi|VN|Hanoi|Asia/Ho_Chi_Minh
+Harare|ZW|Harare|Africa/Harare
+Hatay|TR|Hatay|Europe/Istanbul
+Havana|CU|Havana|America/Havana
+Helsinki|FI|Helsinki|Europe/Helsinki
+Hong-Kong|HK|Hong Kong|Asia/Hong_Kong
+Honiara|SB|Honiara|Pacific/Guadalcanal
+Igdir|TR|Iğdır|Europe/Istanbul
+Islamabad|PK|Islamabad|Asia/Karachi
+Isparta|TR|Isparta|Europe/Istanbul
+Istanbul|TR|İstanbul|Europe/Istanbul
+Izmir|TR|İzmir|Europe/Istanbul
+Jakarta|ID|Jakarta|Asia/Jakarta
+Jerusalem|IL|Kudüs|Asia/Jerusalem
+Juba|SS|Juba|Africa/Juba
+Kabul|AF|Kabul|Asia/Kabul
+Kahramanmaras|TR|Kahramanmaraş|Europe/Istanbul
+Kampala|UG|Kampala|Africa/Kampala
+Karabuk|TR|Karabük|Europe/Istanbul
+Karaman|TR|Karaman|Europe/Istanbul
+Kars|TR|Kars|Europe/Istanbul
+Kastamonu|TR|Kastamonu|Europe/Istanbul
+Kathmandu|NP|Kathmandu|Asia/Kathmandu
+Kayseri|TR|Kayseri|Europe/Istanbul
+Kazan|RU|Kazan|Europe/Moscow
+Khartoum|SD|Khartoum|Africa/Khartoum
+Kiev|UA|Kyiv|Europe/Kiev
+Kigali|RW|Kigali|Africa/Kigali
+Kilis|TR|Kilis|Europe/Istanbul
+Kingston|JM|Kingston|America/Jamaica
+Kingstown|VC|Kingstown|America/St_Vincent
+Kinshasa|CD|Kinshasa|Africa/Kinshasa
+Kirikkale|TR|Kırıkkale|Europe/Istanbul
+Kirklareli|TR|Kırklareli|Europe/Istanbul
+Kirsehir|TR|Kırşehir|Europe/Istanbul
+Kocaeli|TR|Kocaeli|Europe/Istanbul
+Konya|TR|Konya|Europe/Istanbul
+Kuala-Lumpur|MY|Kuala Lumpur|Asia/Kuala_Lumpur
+Kutahya|TR|Kütahya|Europe/Istanbul
+Kuwait|KW|Kuwait|Asia/Kuwait
+La-Paz|BO|La Paz|America/La_Paz
+Lagos|NG|Lagos|Africa/Lagos
+Libreville|GA|Libreville|Africa/Libreville
+Lilongwe|MW|Lilongwe|Africa/Blantyre
+Lima|PE|Lima|America/Lima
+Lisbon|PT|Lisbon|Europe/Lisbon
+Ljubljana|SI|Ljubljana|Europe/Ljubljana
+Lome|TG|Lomé|Africa/Lome
+London|GB|London|Europe/London
+Los-Angeles|US|Los Angeles|America/Los_Angeles
+Luanda|AO|Luanda|Africa/Luanda
+Lusaka|ZM|Lusaka|Africa/Lusaka
+Luxembourg|LU|Luxembourg|Europe/Luxembourg
+Madrid|ES|Madrid|Europe/Madrid
+Malabo|GQ|Malabo|Africa/Malabo
+Malatya|TR|Malatya|Europe/Istanbul
+Male|MV|Malé|Indian/Maldives
+Managua|NI|Managua|America/Managua
+Manama|BH|Manama|Asia/Bahrain
+Manila|PH|Manila|Asia/Manila
+Manisa|TR|Manisa|Europe/Istanbul
+Maputo|MZ|Maputo|Africa/Maputo
+Mardin|TR|Mardin|Europe/Istanbul
+Maseru|LS|Maseru|Africa/Maseru
+Mbabane|SZ|Mbabane|Africa/Mbabane
+Mecca|SA|Mekke|Asia/Riyadh
+Medina|SA|Medine|Asia/Riyadh
+Melbourne|AU|Melbourne|Australia/Melbourne
+Mersin|TR|Mersin|Europe/Istanbul
+Mexico-City|MX|Mexico City|America/Mexico_City
+Minsk|BY|Minsk|Europe/Minsk
+Mogadishu|SO|Mogadishu|Africa/Mogadishu
+Monaco|MC|Monaco|Europe/Monaco
+Monrovia|LR|Monrovia|Africa/Monrovia
+Montevideo|UY|Montevideo|America/Montevideo
+Moroni|KM|Moroni|Indian/Comoro
+Moscow|RU|Moscow|Europe/Moscow
+Mugla|TR|Mugla|Europe/Istanbul
+Mus|TR|Muş|Europe/Istanbul
+Muscat|OM|Muscat|Asia/Muscat
+N-Djamena|TD|N'Djamena|Africa/Ndjamena
+Nairobi|KE|Nairobi|Africa/Nairobi
+Nakhchivan|AZ|Nakhchivan|Asia/Baku
+Nassau|BS|Nassau|America/Nassau
+Naypyidaw|MM|Naypyidaw|Asia/Yangon
+Nevsehir|TR|Nevşehir|Europe/Istanbul
+New-Delhi|IN|New Delhi|Asia/Kolkata
+New-York|US|New York|America/New_York
+Ngerulmud|PW|Ngerulmud|Pacific/Palau
+Niamey|NE|Niamey|Africa/Niamey
+Nicosia|CY|Nicosia|Asia/Nicosia
+Nigde|TR|Niğde|Europe/Istanbul
+Nouakchott|MR|Nouakchott|Africa/Nouakchott
+Nukualofa|TO|Nukuʻalofa|Pacific/Tongatapu
+Nur-Sultan|KZ|Nur-Sultan|Asia/Almaty
+Oranjestad|AW|Oranjestad|America/Aruba
+Ordu|TR|Ordu|Europe/Istanbul
+Oslo|NO|Oslo|Europe/Oslo
+Osmaniye|TR|Osmaniye|Europe/Istanbul
+Ottawa|CA|Ottawa|America/Toronto
+Ouagadougou|BF|Ouagadougou|Africa/Ouagadougou
+Palikir|FM|Palikir|Pacific/Pohnpei
+Panama-City|PA|Panama City|America/Panama
+Paramaribo|SR|Paramaribo|America/Paramaribo
+Paris|FR|Paris|Europe/Paris
+Perth|AU|Perth|Australia/Perth
+Phnom-Penh|KH|Phnom Penh|Asia/Phnom_Penh
+Podgorica|ME|Podgorica|Europe/Belgrade
+Port-Louis|MU|Port Louis|Indian/Mauritius
+Port-Moresby|PG|Port Moresby|Pacific/Port_Moresby
+Port-Vila|VU|Port Vila|Pacific/Efate
+Port-au-Prince|HT|Port-au-Prince|America/Port-au-Prince
+Port-of-Spain|TT|Port of Spain|America/Port_of_Spain
+Porto-Novo|BJ|Porto-Novo|Africa/Porto-Novo
+Prague|CZ|Prague|Europe/Prague
+Praia|CV|Praia|Atlantic/Cape_Verde
+Pretoria|ZA|Pretoria|Africa/Johannesburg
+Pristina|XK|Pristina|Europe/Belgrade
+Pyongyang|KP|Pyongyang|Asia/Pyongyang
+Quito|EC|Quito|America/Guayaquil
+Rabat|MA|Rabat|Africa/Casablanca
+Reykjavik|IS|Reykjavik|Atlantic/Reykjavik
+Riga|LV|Riga|Europe/Riga
+Rio-de-Janeiro|BR|Rio de Janeiro|America/Sao_Paulo
+Riyadh|SA|Riyadh|Asia/Riyadh
+Rize|TR|Rize|Europe/Istanbul
+Rome|IT|Rome|Europe/Rome
+Roseau|DM|Roseau|America/Dominica
+Saint-Denis|RE|Saint-Denis|Indian/Reunion
+Saint-Georges|GD|Saint George's|America/Grenada
+Saint-Johns|AG|Saint John's|America/Antigua
+Sakarya|TR|Sakarya|Europe/Istanbul
+Samsun|TR|Samsun|Europe/Istanbul
+San-Jose|CR|San José|America/Costa_Rica
+San-Marino|SM|San Marino|Europe/San_Marino
+Sanaa|YE|Sana'a|Asia/Aden
+Sanliurfa|TR|Şanlıurfa|Europe/Istanbul
+Santiago|CL|Santiago|America/Santiago
+Santo-Domingo|DO|Santo Domingo|America/Santo_Domingo
+Sao-Paulo|BR|São Paulo|America/Sao_Paulo
+Sao-Tome|ST|São Tomé|Africa/Sao_Tome
+Sarajevo|BA|Sarajevo|Europe/Sarajevo
+Seoul|KR|Seoul|Asia/Seoul
+Siirt|TR|Siirt|Europe/Istanbul
+Singapore|SG|Singapore|Asia/Singapore
+Sinop|TR|Sinop|Europe/Istanbul
+Sirnak|TR|Şırnak|Europe/Istanbul
+Sivas|TR|Sivas|Europe/Istanbul
+Skopje|MK|Skopje|Europe/Skopje
+Sofia|BG|Sofia|Europe/Sofia
+St.-Petersburg|RU|St. Petersburg|Europe/Moscow
+Stockholm|SE|Stockholm|Europe/Stockholm
+Suva|FJ|Suva|Pacific/Fiji
+Sydney|AU|Sydney|Australia/Sydney
+Taipei|TW|Taipei|Asia/Taipei
+Tallinn|EE|Tallinn|Europe/Tallinn
+Tashkent|UZ|Tashkent|Asia/Tashkent
+Tbilisi|GE|Tbilisi|Asia/Tbilisi
+Tegucigalpa|HN|Tegucigalpa|America/Tegucigalpa
+Tehran|IR|Tehran|Asia/Tehran
+Tekirdag|TR|Tekirdağ|Europe/Istanbul
+Thimphu|BT|Thimphu|Asia/Thimphu
+Tirana|AL|Tirana|Europe/Tirane
+Tokat|TR|Tokat|Europe/Istanbul
+Tokyo|JP|Tokyo|Asia/Tokyo
+Toronto|CA|Toronto|America/Toronto
+Trabzon|TR|Trabzon|Europe/Istanbul
+Tripoli|LY|Tripoli|Africa/Tripoli
+Tunceli|TR|Tunceli|Europe/Istanbul
+Tunis|TN|Tunis|Africa/Tunis
+Ulaanbaatar|MN|Ulaanbaatar|Asia/Ulaanbaatar
+Usak|TR|Uşak|Europe/Istanbul
+Vaduz|LI|Vaduz|Europe/Vaduz
+Valletta|MT|Valletta|Europe/Malta
+Van|TR|Van|Europe/Istanbul
+Vatican|VA|Vatican City|Europe/Vatican
+Victoria|SC|Victoria|Indian/Mahe
+Vienna|AT|Vienna|Europe/Vienna
+Vientiane|LA|Vientiane|Asia/Vientiane
+Vilnius|LT|Vilnius|Europe/Vilnius
+Warsaw|PL|Warsaw|Europe/Warsaw
+Washington|US|Washington|America/New_York
+Willemstad|CW|Willemstad|America/Curacao
+Windhoek|NA|Windhoek|Africa/Windhoek
+Yalova|TR|Yalova|Europe/Istanbul
+Yaounde|CM|Yaoundé|Africa/Douala
+Yerevan|AM|Yerevan|Asia/Yerevan
+Yozgat|TR|Yozgat|Europe/Istanbul
+Zagreb|HR|Zagreb|Europe/Zagreb
+Zonguldak|TR|Zonguldak|Europe/Istanbul

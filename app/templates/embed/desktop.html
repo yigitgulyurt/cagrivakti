@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="tr">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Çağrı Vakti · Masaüstü</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0c162e;color:#fff;font:clamp(11px,3.5vw,17px)/1.3 "Segoe UI",sans-serif;--accent:#ffda88}
+main{height:100vh;padding:5vh 3.5vw;display:flex;flex-direction:column;justify-content:space-between;gap:2vh;border-radius:18px;background:linear-gradient(145deg,var(--top,#192e54),#0c162e);overflow:hidden}
+header,.middle{display:flex;align-items:center;justify-content:space-between;gap:2vw}
+header b{font-size:1.25em}small{color:#cedaf4;font-size:.9em}
+.center{text-align:center;display:grid;align-content:center;flex:1;background:url('/static/data/widget-sky.svg') center/100% 100% no-repeat}
+#label,h2,footer,.active{color:var(--accent)}
+#timer{font-weight:600;font-size:min(10vw,19vh);font-variant-numeric:tabular-nums}
+.slots{display:grid;grid-template-columns:repeat(6,1fr);text-align:center}
+.slots div{padding:2vh 0;font-size:.88em}
+.slots b{display:block;font-size:1.25em}
+.active{border-radius:10px;background:#ffc34d30;box-shadow:inset 0 0 0 1px #ffc34d90}
+.icerik{--top:#443454}
+.dini{--top:#114a50}
+.milli{--top:#50243b;--accent:#ffa7aa}
+.kible{--top:#223969;--accent:#8ef0e4}
+h2{font-size:1.05em;margin:0}
+h1{font-size:min(6vw,13vh);line-height:1.08;margin:4vh 0;overflow-wrap:anywhere}
+.middle{flex:1;min-height:0}
+.middle section{flex:1}
+.dial{width:min(36vw,64vh);aspect-ratio:1;background:center/contain no-repeat;display:grid;place-content:center;text-align:center;font-size:min(3.4vw,6vh)}
+.dial strong{font-size:2.35em;line-height:1.08}
+footer{background:#ffffff16;padding:3vh 3vw;border-radius:10px;font-size:.93em}
+blockquote{font:clamp(14px,5.6vw,30px)/1.32 Georgia,serif;text-align:center;margin:auto 0;overflow:auto;overflow-wrap:anywhere}
+.icerik footer{text-align:center;background:none;padding:0}
+.icerik footer img{display:block;margin:0 auto 2vh;width:38%;height:5vh}
+.icerik h2{display:flex;align-items:center;gap:2vw}
+@media(max-height:155px){main{padding:3vh 3vw}.icerik footer img{display:none}header b{font-size:1em}.slots div{padding:1vh 0}h1{margin:2vh 0}}
+</style>
+{% set months = ['','Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'] %}
+{% set weekdays = ['Pazartesi','Salı','Çarşamba','Perşembe','Cuma','Cumartesi','Pazar'] %}
+{% macro stamp(d) %}{{ d.day }} {{ months[d.month] }} {{ weekdays[d.weekday()] }}{% endmacro %}
+<main class="{{ kind }}">
+{% if kind == 'vakitler' %}
+<header><b>{{ city }}</b><small>{{ stamp(today) }}</small></header>
+{% if times %}
+<div class="center"><div id="label"></div><div id="timer"></div></div>
+<div class="slots">
+{% for name in ['İmsak','Güneş','Öğle','İkindi','Akşam','Yatsı'] %}
+<div>{{ name }}<b>{{ times[loop.index0][0] }}</b></div>
+{% endfor %}
+</div>
+{% else %}<p>Vakitler alınamadı. Şehir ve ülke ayarlarını kontrol edin.</p>{% endif %}
+{% elif kind == 'icerik' %}
+<header><h2><img src="/static/data/desktop/book.svg" width="27" alt="">{{ {'ayet':'Günün ayeti','hadis':'Günün hadisi'}.get(daily.type,'Günün sözü') }}</h2><small>{{ stamp(today) }}</small></header>
+<blockquote>“{{ daily.text }}”</blockquote>
+<footer><img src="/static/data/desktop/flourish.svg" alt="">{{ daily.source }}</footer>
+{% elif kind == 'kible' %}
+<div class="middle">
+<section><h2>Kıble pusulası</h2><h1>Kıbleni bul</h1><small>Konumuna göre Kâbe yönünü haritada gör.</small></section>
+<div class="dial" style="background-image:url('/static/data/desktop/compass_dial.svg')"></div>
+</div>
+<footer>Üst çubuktan Pusulayı aç ↗</footer>
+{% elif events %}
+{% set event=events[0] %}
+<div class="middle">
+<section><h2>{{ 'Dinî günler' if kind=='dini' else 'Millî günler' }}</h2>
+<h1>{{ event.ad }}</h1><small>{{ stamp(event.tarih) }} · {{ event.tarih.year }}</small></section>
+<div class="dial" style="background-image:url('/static/data/desktop/{{ 'religious' if kind=='dini' else 'national' }}_dial.svg')">
+{% if event.kalan_gun>1 %}<strong>{{ event.kalan_gun }}</strong> gün kaldı{% else %}{{ 'Bugün' if not event.kalan_gun else 'Yarın' }}{% endif %}
+</div></div>
+{% if events|length>1 %}<footer>Sırada · {{ events[1].tarih.day }} {{ months[events[1].tarih.month] }} · {{ events[1].ad }}</footer>{% endif %}
+{% else %}<p>Takvim bilgisi alınamadı.</p>{% endif %}
+</main>
+<script>
+const rollover={{ rollover }}*1000;
+function refreshDay(){
+    if(Date.now()>=rollover) location.reload();
+    else setTimeout(refreshDay,Math.min(60000,rollover-Date.now()+1000));
+}
+refreshDay();
+{% if kind=='vakitler' and times %}
+const times={{ times|tojson }};
+const labels=['İmsaka','Güneşin doğuşuna','Öğleye','İkindiye','Akşama','Yatsıya'];
+const slots=document.querySelectorAll('.slots div');
+let previous;
+function tick(){
+    const now=Date.now();
+    const i=times.findIndex(t=>t[1]*1000>now);
+    if(previous!==i){
+        slots.forEach((s,j)=>s.classList.toggle('active',j===i));
+        document.getElementById('label').textContent=i<0?'Yarının vakitleri bekleniyor':i===6?'Yarın imsak · '+times[i][0]:labels[i]+' kalan süre';
+        previous=i;
+    }
+    const seconds=i<0?0:Math.ceil(times[i][1]-now/1000);
+    document.getElementById('timer').textContent=i<0?'': [Math.floor(seconds/3600),Math.floor(seconds/60)%60,seconds%60].map(v=>String(v).padStart(2,'0')).join(':');
+}
+tick();
+setInterval(tick,1000);
+{% elif kind=='vakitler' %}
+setTimeout(()=>location.reload(),300000);
+{% elif kind=='icerik' %}
+function fit(){
+    const quote=document.querySelector('blockquote');
+    quote.style.fontSize='';
+    let size=parseFloat(getComputedStyle(quote).fontSize);
+    while(quote.scrollHeight>quote.clientHeight && size>13) quote.style.fontSize=--size+'px';
+}
+fit();
+window.addEventListener('resize',fit);
+{% endif %}
+</script>
+</html>

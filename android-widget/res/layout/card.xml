@@ -1,0 +1,12 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/panel" android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="vertical" android:padding="12dp" android:background="@drawable/panel">
+    <TextView android:id="@+id/heading" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:text="Çağrı Vakti" android:textColor="#FFD276" android:textSize="14sp" android:textStyle="bold"/>
+    <TextView android:id="@+id/body" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"
+        android:textColor="#FFFFFF" android:gravity="center_vertical" android:ellipsize="end"
+        android:maxLines="6" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="12sp"
+        android:autoSizeMaxTextSize="20sp" android:autoSizeStepGranularity="1sp"/>
+    <TextView android:id="@+id/footer" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:textColor="#BBD1ED" android:singleLine="true" android:ellipsize="end" android:textSize="12sp"/>
+</LinearLayout>

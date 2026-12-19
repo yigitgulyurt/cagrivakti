@@ -889,27 +889,52 @@ def prime_number():
                            )
 
 
+@views_bp.route('/masaustu/<kind>')
+def desktop_card(kind):
+    if kind not in ('vakitler', 'icerik', 'dini', 'milli', 'kible'):
+        abort(404)
+    zone = ZoneInfo('Europe/Istanbul')
+    context = {}
+    if kind == 'vakitler':
+        city = normalize_city_name(request.args.get('sehir', 'Ankara')[:80])
+        country = request.args.get('ulke', 'TR').upper()
+        if not city or not is_latin_only(city) or not re.fullmatch('[A-Z]{2}', country):
+            abort(400)
+        zone = ZoneInfo(get_timezone_for_city(city, country) or 'Europe/Istanbul')
+        context['city'] = CITY_DISPLAY_NAME_MAPPING.get(city, city)
+    today = datetime.now(zone).date()
+    tomorrow = today + timedelta(days=1)
+    midnight = datetime.combine(tomorrow, datetime.min.time(), zone)
+    if kind == 'vakitler':
+        rows = []
+        for day, names in [(today, ('imsak', 'gunes', 'ogle', 'ikindi', 'aksam', 'yatsi')),
+                           (tomorrow, ('imsak',))]:
+            times = PrayerService.get_vakitler(city, country, day.isoformat()) or {}
+            if day == tomorrow and len(rows) != 6:
+                break
+            for key in names:
+                try:
+                    clock = datetime.strptime(times.get(key) or '', '%H:%M').time()
+                except ValueError:
+                    break
+                rows.append([times[key], int(datetime.combine(day, clock, zone).timestamp())])
+        context['times'] = rows if len(rows) >= 6 else []
+    elif kind == 'icerik':
+        context['daily'] = get_daily_content()
+    elif kind in ('dini', 'milli'):
+        events = (DiniGunlerService.get_dini_gunler(today) if kind == 'dini'
+                  else MilliGunlerService.get_milli_gunler(today))
+        context['events'] = [event for event in events if event['kalan_gun'] >= 0][:2]
+    response = make_response(render_template('embed/desktop.html', kind=kind, today=today,
+                                            rollover=int(midnight.timestamp()), **context))
+    response.cache_control.no_store = True
+    response.headers['X-Robots-Tag'] = 'noindex'
+    return response
+
+
 @views_bp.route('/rainmeter-rehber')
 def rainmeter_guide():
-    title       = "Rainmeter Rehber — Çağrı Vakti"
-    description = "Rainmeter Rehberi, Rainmeter'ün kullanımda gerekli bilgileri ve ipucları sunar."
-
-    og_image_url = url_for(
-        'og.og_image',
-        title     = 'Rainmeter Rehber',
-        subtitle  = 'Rainmeter kullanımı için gerekli bilgiler ve ipuçları.',
-        theme     = 'rainmeter-guide',
-        icon      = r'\uf4f7',
-        prompt    = 'Rainmeter Rehber',
-        domain    = 'cagrivakti.com.tr',
-        _external = True,
-    )
-
-    return render_template('info/rainmeter_guide.html',
-                           seo_title=title,
-                           seo_description=description,
-                           og_image_url=og_image_url
-                           )
+    return redirect(url_for('views.indir', _anchor='rainmeter'), code=301)
 
 
 @views_bp.route('/download-widget')

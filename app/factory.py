@@ -10,7 +10,7 @@ from dotenv import load_dotenv
 from datetime import datetime
 
 from app.extensions import db, migrate, cache, csrf, limiter
-from app.config import Config
+from app.config.release import ReleaseConfig as Config
 from app.services.year_cache import YearCache
 from app.error_handlers import register_error_handlers
 from app.middleware import setup_middleware

@@ -1,362 +1,288 @@
 {% extends "base.html" %}
-
-{% block title %}Uygulamayı Yükle - Çağrı Vakti{% endblock %}
-
+{% block title %}Çağrı Vakti’ni indir · Android, Windows ve web{% endblock %}
 {% block brand_text %}UYGULAMAYI YÜKLE{% endblock %}
-
 {% block content %}
-<div class="container fade-in">
-    <div class="download-wrapper">
-        <header class="download-header">
-            <div class="app-icon-large">
-                <img src="/static/icons/android/android-launchericon-192-192.png" alt="Çağrı Vakti Simgesi">
-            </div>
-            <h1>Çağrı Vakti Cebinizde</h1>
-            <p>Hızlı, yalın ve reklamsız bir kullanım için uygulamayı aygıtınıza yükleyin.</p>
-            
-            <!-- PWA Yükleme Butonu (JS ile aktifleşir) -->
-            <div id="pwa-install-container" style="margin-top: 20px;">
-                <button id="pwa-install-btn-main" class="btn btn-primary" style="display: none; padding: 12px 24px; font-size: 1.1em; border-radius: 50px; box-shadow: 0 4px 15px rgba(255, 193, 7, 0.3);">
-                    <svg class="icon inline-icon" style="margin-right: 8px;"><use xlink:href="{{ sprite_url }}#fa-download-solid-full"></use></svg>
-                    Uygulamayı Yükle
-                </button>
-            </div>
-        </header>
-
-        <!-- Android İçeriği -->
-        <div id="android-content" class="platform-section" style="display: none;">
-            <div class="install-card android-install">
-                <div class="card-icon">
-                    <svg class="icon"><use xlink:href="{{ sprite_url }}#brand-android"></use></svg>
-                </div>
-                <h3>Android İçin Yükle</h3>
-                <p>Uygulamayı Android aygıtınıza yüklemek için aşağıdaki basamakları izleyin:</p>
-                
-                <div class="platform-steps">
-                    <div class="step">
-                        <span class="step-num">1</span>
-                        <p>Sağ üstteki <strong>üç noktaya</strong> <svg class="icon inline-icon"><use xlink:href="{{ sprite_url }}#fa-ellipsis-vertical"></use></svg> tıklayın.</p>
-                    </div>
-                    <div class="step">
-                        <span class="step-num">2</span>
-                        <p>Aşağıdaki <strong>Ana Ekrana Ekle</strong> ya da <strong>Uygulamayı Yükle</strong> seçeneğine tıklayın.</p>
-                    </div>
-                    <div class="step">
-                        <span class="step-num">3</span>
-                        <p>Açılan ekrandan <strong>Yükle</strong> düğmesine tıklayın.</p>
-                    </div>
-                    <div class="step">
-                        <span class="step-num">4</span>
-                        <p>Onay için yeniden <strong>Yükle</strong> düğmesine tıklayın.</p>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- iOS İçeriği -->
-        <div id="ios-content" class="platform-section" style="display: none;">
-            <div class="install-card ios-install">
-                <div class="card-icon">
-                    <svg class="icon"><use xlink:href="{{ sprite_url }}#brand-apple"></use></svg>
-                </div>
-                <h3>iOS (iPhone/iPad) İçin Yükle</h3>
-                <p>Apple aygıtınızda Safari kullanarak ana ekranınıza ekleyin.</p>
-                
-                <div class="platform-steps">
-                    <div class="step">
-                        <span class="step-num">1</span>
-                        <p>Safari alt menüsündeki <strong>Paylaş</strong> <svg class="icon inline-icon"><use xlink:href="{{ sprite_url }}#fa-share-square"></use></svg> simgesine dokunun.</p>
-                    </div>
-                    <div class="step">
-                        <span class="step-num">2</span>
-                        <p>Açılan menüde <strong>Ana Ekrana Ekle</strong> seçeneğini bulun ve dokunun.</p>
-                    </div>
-                    <div class="step">
-                        <span class="step-num">3</span>
-                        <p>Sağ üstteki <strong>Ekle</strong> düğmesine basarak süreci bitirin.</p>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- Masaüstü İçeriği -->
-        <div id="desktop-content" class="platform-section" style="display: none;">
-            <div class="desktop-single-card">
-                <div class="qr-card">
-                    <div class="card-icon">
-                        <svg class="icon"><use xlink:href="{{ sprite_url }}#fa-mobile-screen-button"></use></svg>
-                    </div>
-                    <h3>Telefona Yükle</h3>
-                    <p>Telefonunuzun kamerasını kullanarak QR kodu okutun ve hemen yükleyin.</p>
-                    <div class="qr-wrapper">
-                        <div class="qr-background">
-                    <img src="https://yigitgulyurt.net.tr/image/file/cagrivakti/qr/download-qr.webp" alt="İndirme QR Kodu" style="width: 200px; height: 200px; object-fit: contain;">
-                </div>
-                    </div>
-                    <p class="qr-link">cagrivakti.com.tr</p>
-                </div>
-            </div>
-        </div>
-
-        <!-- Desteklenmeyen / Genel -->
-        <div id="generic-content" class="platform-section" style="display: none;">
-             <div class="install-card">
-                <h3>Uygulamayı Yükleyin</h3>
-                <p>Tarayıcınız üzerinden "Ana Ekrana Ekle" ya da "Yükle" seçeneğini kullanarak uygulamayı kurabilirsiniz.</p>
-            </div>
-        </div>
-
-        <!-- Telegram Bot Alternatifi -->
-        <div class="telegram-alternative-section">
-            <div class="install-card telegram-card">
-                <div class="card-icon">
-                    <svg class="icon"><use xlink:href="{{ sprite_url }}#fa-telegram"></use></svg>
-                </div>
-                <h3>Telegram Botu Alternatifi</h3>
-                <p>Uygulama yüklemek istemezseniz, Telegram botumuz ile vakitleri takip edebilir ve bildirim alabilirsiniz.</p>
-                <div class="telegram-actions">
-                    <a href="https://t.me/cagrivaktibot" target="_blank" class="btn btn-primary">
-                        <svg class="icon"><use xlink:href="{{ sprite_url }}#fa-paper-plane"></use></svg>
-                        Botu Başlat
-                    </a>
-                </div>
-            </div>
-        </div>
-
+<div class="container">
+<article class="downloads">
+    <header>
+        <img src="/static/icons/android/android-launchericon-192-192.png" width="64" height="64" alt="">
+        <h1>Çağrı Vakti’ni yükleyin</h1>
+        <p>Cihazınıza uygun yükleme seçeneğini bulun.</p>
+        <label for="device">Cihaz</label>
+        <select id="device">
+            <option value="android">Android</option>
+            <option value="ios">iPhone ve iPad</option>
+            <option value="windows">Windows</option>
+            <option value="web">Diğer cihazlar · Web</option>
+        </select>
+    </header>
+    <div class="choices">
+        <section id="apk" data-devices="android">
+            <small>ANDROID 8+ · SÜRÜM {{ config.ANDROID_RELEASE.version }}</small>
+            <h2>Android uygulaması</h2>
+            <p>Namaz vakitleri, günün içeriği, dini ve milli günler için kartlar ve kıble pusulası kısayolu.</p>
+            <a class="btn btn-primary install-link" href="{{ url_for('static', filename='data/CagriVakti-' ~ config.ANDROID_RELEASE.version ~ '.apk') }}" download="CagriVakti-{{ config.ANDROID_RELEASE.version }}.apk">APK indir · {{ config.ANDROID_RELEASE.kb }} KB</a>
+            <details id="apk-guide">
+                <summary>APK nasıl indirilir ve kurulur?</summary>
+                <p>Görseller Chrome’da 1.7 sürümünü gösteriyor. Güncel sürüm {{ config.ANDROID_RELEASE.version }}. Ekranlar telefonunuza göre değişebilir. Görselleri büyütmek için üzerlerine dokunun.</p>
+                {% set steps = [
+                    ('APK’yı indirin', 'Android uygulaması bölümündeki sarı APK indir düğmesine dokunun.', '73%'),
+                    ('Kaynağı kontrol edin', 'Chrome uyarı gösterirse adresin cagrivakti.com.tr, dosyanın CagriVakti-' ~ config.ANDROID_RELEASE.version ~ '.apk olduğunu kontrol edin. Yalnızca kaynağa güveniyorsanız “Yine de indir”i seçin. Emin değilseniz iptal edin.', '50%'),
+                    ('Dosyayı açın', '“Dosya indirildi” bildiriminde Aç’a dokunun. Bildirim kaybolduysa tarayıcının İndirilenler bölümünden APK’yı açın.', '0%'),
+                    ('İzin ekranını açın', '“İzin gerekli” uyarısı çıkarsa Ayarlar’a dokunun. Bu ekran çıkmazsa doğrudan kurulum adımına geçin.', '100%'),
+                    ('Tarayıcı iznini kontrol edin', 'APK’yı açtığınız tarayıcı için “İzin ver” seçeneğini geçici olarak açın. Kurulum ekranına dönün.', '0%'),
+                    ('Kurulumu onaylayın', 'Uygulama adının Çağrı Vakti olduğunu kontrol edin. İlk kurulumda Yükle’ye, önceki sürüm yüklüyse Güncelle’ye dokunun.', '100%'),
+                    ('Çağrı Vakti’ni açın', '“Uygulama yüklendi” ekranında Aç’a dokunun. Tarayıcıya geçici yükleme izni verdiyseniz aynı ayardan kapatın.', '100%')
+                ] %}
+                {% for title, text, focus in steps %}
+                {% set shot = url_for('static', filename='data/apk-guide/' ~ loop.index ~ '.png') %}
+                <h3>{{ loop.index }}. {{ title }}</h3>
+                <p>{{ text }}</p>
+                <a href="{{ shot }}" target="_blank" rel="noopener" aria-label="{{ title }} ekranını büyüt">
+                    <template><img loading="lazy" decoding="async" src="{{ shot }}" alt="{{ title }}" style="object-position:center {{ focus }}"></template>
+                    <noscript>Ekran görüntüsünü aç</noscript>
+                </a>
+                {% if loop.index == 6 %}
+                <p class="scan-note"><b>Google Play Protect tarama isterse</b> “Uygulamayı tara”ya dokunun ve taramanın bitmesini bekleyin. Tarama sorun bildirmezse ekranda beliren <b>Yükle</b> düğmesine dokunun. Zararlı uygulama uyarısı alırsanız veya kurulum engellenirse devam etmeyin. <a href="https://support.google.com/googleplay/answer/2812853?hl=tr">Play Protect yardımı</a></p>
+                {% endif %}
+                {% endfor %}
+            </details>
+            <details>
+                <summary>Widget nasıl eklenir?</summary>
+                <ol>
+                    <li>İndirdiğiniz APK’yı açıp yükleyin.</li>
+                    <li>Çağrı Vakti’nde <b>Widget</b> bölümünü açın. Namaz vakitleri için şehrinizi seçin.</li>
+                    <li><b>Widget seç ve ekle</b> düğmesine dokunup istediğiniz kartı seçin. Düğme yoksa ana ekrana basılı tutup Widget’lar menüsünden Çağrı Vakti’ni seçin.</li>
+                </ol>
+            </details>
+            <details>
+                <summary>Uygulama nasıl güncellenir?</summary>
+                <p>APK’yı mevcut uygulamanın üzerine yükleyin. Uygulama açıldığında sürümü sessizce kontrol eder. Yeni sürüm varsa alt çubukta Güncelle’ye dokunun. 1.8 ve sonrasında Daha sonra seçeneği aynı sürümün hatırlatmasını 24 saat erteler.</p>
+                <p>Elle kontrol için Widget → Güncellemeleri kontrol et yolunu izleyin. İndirilen APK’yı açıp Android’in güncelleme ekranında onaylayın.</p>
+            </details>
+        </section>
+        <section id="pwa" data-devices="ios web">
+            <small>ANDROID · iOS · BİLGİSAYAR</small>
+            <h2>Web uygulaması</h2>
+            <p>Uygulama simgesine dokunarak vakitlere tarayıcı sekmesi aramadan ulaşın.</p>
+            <button class="btn btn-primary install-link" id="pwa-install-btn-main" style="display:none">Web uygulamasını yükle</button>
+            <details open>
+                <summary>Tarayıcıdan kurulum</summary>
+                <p id="browser-help">Tarayıcının menüsünden <b>Uygulamayı yükle</b> veya <b>Ana ekrana ekle</b> seçeneğine dokunun.</p>
+            </details>
+        </section>
     </div>
+    <section data-devices="windows" id="rainmeter" style="margin-top:18px">
+        <small>WINDOWS 10 / 11 · RAINMETER PAKETİ 2.3</small>
+        <h2>Masaüstü widget’ları</h2>
+        <p>Namaz vakitleri, günün içeriği, dinî ve millî günler ile kıble kısayolunu masaüstünüze ekleyin. Rainmeter ve WebView2 gerekir.</p>
+        <a class="btn btn-primary install-link" href="/download-widget?v=2.3">RMSKIN indir</a>
+        <details id="rainmeter-guide">
+            <summary>Rainmeter kurulumu ve widget ayarları</summary>
+            <ol>
+                <li>
+                    <strong>Rainmeter’ı kurun.</strong>
+                    <p><a href="https://www.rainmeter.net/" target="_blank" rel="noopener">Rainmeter’ın resmî sitesinden</a> en güncel sürümü indirip kurun. Kurulumun ardından Rainmeter’ı çalıştırın.</p>
+                </li>
+                <li>
+                    <strong>Yönetim penceresini açın.</strong>
+                    <p>Windows görev çubuğunda saatin yanındaki damla simgesine çift tıklayın. Simge görünmüyorsa yukarı oka tıklayarak gizli simgeleri açın.</p>
+                </li>
+                <li>
+                    <strong>Varsayılan widget’ları kaldırın (isteğe bağlı).</strong>
+                    <p>Rainmeter ile gelen illustro kartlarını kullanmayacaksanız Dosya Gezgini’ni açın. Aşağıdaki yolda <b>kullanıcı_adınız</b> yerine Windows kullanıcı klasörünüzün adını yazın.</p>
+                    <code>C:\Users\kullanıcı_adınız\Documents\Rainmeter\Skins</code>
+                    <p>Bu klasörde yalnızca <b>illustro</b> klasörünü silin. İçinde saklamak istediğiniz değişiklikler varsa önce yedekleyin. Kartları geçici olarak gizlemek için her birine sağ tıklayıp kapatabilirsiniz.</p>
+                    <p>Rainmeter’a dönüp sol alttaki <b>Tamamını yenile</b> düğmesine basın. Kaldırdığınız illustro dosyalarının bulunamadığını belirten uyarılar çıkarsa <b>Tamam</b> ile kapatın.</p>
+                </li>
+                <li>
+                    <strong>Çağrı Vakti paketini yükleyin.</strong>
+                    <p>Bu sayfadaki <b>RMSKIN indir</b> düğmesine tıklayın. İndirilen <b>cagrivakti-widget.rmskin</b> dosyasını çift tıklayarak açın. <b>WebView.dll</b> seçiliyse işareti koruyun ve <b>Install</b> düğmesine basın. WebView2 eksikse <a href="https://developer.microsoft.com/microsoft-edge/webview2/" target="_blank" rel="noopener">Microsoft WebView2 Runtime</a> kurulumunu tamamlayın.</p>
+                </li>
+                <li>
+                    <strong>Kartlarınızı seçin.</strong>
+                    <p>Çağrı Vakti menüsünde bir kartın adına tıklayarak açın, tekrar tıklayarak kapatın. Menü açılmazsa Rainmeter yönetiminde <b>cagrivakti → Menu → Menu.ini</b> dosyasını seçip <b>Yükle</b> düğmesine basın.</p>
+                    <p><b>Şehir ve boyut ayarları</b> bölümünde şehir adının bir kısmını yazıp Enter’a basın. Şehrinizi seçin ve kart boyutunu ayarlayın. Değişiklikler otomatik kaydedilir.</p>
+                </li>
+                <li>
+                    <strong>Masaüstünüzü düzenleyin.</strong>
+                    <p>Menüyü sağ üstteki <b>×</b> ile kapatın. Kartlar açık kalır. Bir kartı taşımak için üstündeki <b>Çağrı Vakti</b> yazısına basılı tutup sürükleyin. Rainmeter’ın karta özel seçeneklerine ulaşmak için aynı yazıya sağ tıklayıp <b>Ayarlar</b> bölümünü açın.</p>
+                    <p>Menüye geri dönmek için herhangi bir kartın üstündeki <b>☰ Menü</b> düğmesine tıklayın.</p>
+                </li>
+            </ol>
+            <p><b>Güncellemeler</b> menü açıldığında ve açık kaldığı sürece altı saatte bir kontrol edilir. Yeni sürüm varsa <b>Güncelle</b> bağlantısından bu bölüme dönebilirsiniz.</p>
+        </details>
+    </section>
+    <details class="desktop-preview" data-devices="windows">
+        <summary>Masaüstü kartlarını önizle</summary>
+        <p>Canlı önizlemeler yeni sekmede açılır.</p>
+        {% for kind, label in [('vakitler','Namaz vakitleri'),('icerik','Günün içeriği'),('dini','Dinî günler'),('milli','Millî günler'),('kible','Kıble')] %}
+        <a href="/masaustu/{{ kind }}" target="_blank" rel="noopener">{{ label }} ↗</a>
+        {% endfor %}
+    </details>
+    <section data-devices="android" class="widget-guide">
+        <div>
+            <small>ANDROID WIDGET · ÖRNEK</small>
+            <h2>Boyutu siz belirleyin</h2>
+            <p>Widget’a basılı tutup kenarlarını sürükleyin. Görünüm ayrılan alana göre değişir. Hücre ölçüleri telefona göre farklılık gösterebilir.</p>
+            <div class="sizes" role="group" aria-label="Örnek widget boyutu">
+                {% for size in ['2×2','4×1','4×2','4×3'] %}
+                <button type="button" aria-pressed="{{ 'true' if loop.index == 4 else 'false' }}" data-size="{{ loop.index }}">{{ size }}</button>
+                {% endfor %}
+            </div>
+        </div>
+        <div class="preview-zone">
+            <div class="sample" data-size="4" aria-label="Örnek vakitler">
+                <div class="place">İstanbul <span>19 Ara　↻</span></div>
+                <div class="count"><span>İmsaka kalan süre</span><strong>5:32:55</strong></div>
+                <div class="times">
+                    {% for name,time in [('İmsak','06:41'),('Güneş','08:13'),('Öğle','13:06'),('İkindi','15:24'),('Akşam','17:45'),('Yatsı','19:12')] %}
+                    <span>{{ name }}<br><b>{{ time }}</b></span>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </section>
+    <p class="web-choice" data-devices="android windows"><a href="#pwa">Tarayıcıdan web uygulamasını yükle →</a></p>
+</article>
 </div>
-
 <style>
-.platform-section {
-    margin-bottom: 40px;
+.downloads{max-width:980px;margin:24px auto 50px;line-height:1.55;text-align:left}
+.downloads header{text-align:center;max-width:620px;margin:0 auto 28px}
+.downloads header img{border-radius:18px}
+.downloads h1{font-size:clamp(26px,4vw,38px);margin:10px 0}
+.downloads h2{font-size:22px;margin:6px 0}
+.downloads p{margin:8px 0 18px;opacity:.85}
+.downloads small{letter-spacing:1.3px;font-weight:700;font-size:11px;color:var(--mint)}
+#apk-guide h3{font-size:1rem;margin:24px 0 0}
+#apk-guide img{display:block;width:100%;aspect-ratio:1.35;object-fit:cover;border-radius:14px;cursor:zoom-in}
+#apk-guide .scan-note{margin:14px 0;padding:12px;border-left:3px solid #ffcf60;background:#ffcf6012}
+#apk-guide a{color:inherit;text-decoration:underline}
+.downloads .widget-guide{align-items:start;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.downloads section{background:var(--card-bg);border:1px solid #80afaa55;border-radius:22px;padding:clamp(16px,3vw,28px);min-width:0}
+.downloads #apk{background:linear-gradient(130deg,#37c69c1c,transparent),var(--card-bg)}
+.downloads .install-link,.downloads .sizes button{background:#ffc107;color:#231b08;border:0;border-radius:50px;padding:12px 24px;display:inline-block;font:inherit;font-weight:700;text-decoration:none;cursor:pointer}
+.downloads .install-link{box-shadow:0 4px 15px #ffc10740}
+.downloads .install-link:hover{background:#ffd044;color:#231b08}
+#rainmeter{scroll-margin-top:100px}
+#rainmeter li::marker{color:var(--mint);font-weight:bold}
+#rainmeter code{display:block;overflow-wrap:anywhere;background:#8099aa20;padding:12px;border-radius:10px}
+#rainmeter p a{color:inherit;text-decoration:underline}
+.downloads details{border-top:1px solid #80afaa44;margin-top:20px;padding-top:14px}
+.downloads summary{cursor:pointer;font-weight:600}
+.downloads ol{padding-left:20px}
+.downloads li{margin-top:8px}
+.downloads .widget-guide{margin:18px 0;align-items:center}
+.downloads .sizes{display:flex;gap:6px;flex-wrap:wrap}
+.downloads .sizes button{padding:9px 14px;border-radius:24px}
+.downloads .sizes button[aria-pressed=false]{background:transparent;color:inherit;border:1px solid #80afaa66}
+.downloads .preview-zone{display:grid;place-items:center;min-height:190px;min-width:0}
+.downloads .sample{width:100%;box-sizing:border-box;padding:14px;border-radius:20px;background:linear-gradient(180deg,#192e54,#0c162e);color:white;border:1px solid #536078;font:15px/1.4 system-ui}
+.sample .place,.sample .count{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.sample .place{font-weight:bold}
+.sample .place span{color:#c8d2e4;font-size:12px}
+.sample .count{color:#ffda94}
+.sample strong{font:700 22px monospace}
+.sample .times{display:grid;grid-template-columns:repeat(6,1fr);font-size:clamp(10px,2.7vw,13px);text-align:center;margin-top:8px}
+.sample .times span{padding:4px 0}
+.sample .times span:nth-child(1){background:#ffc34d30;box-shadow:inset 0 0 0 1px #ffc34d90;color:#ffce68;border-radius:10px}
+.sample[data-size="1"]{max-width:155px}
+.sample[data-size="1"] .count{display:block;margin-top:8px}
+.sample[data-size="1"] strong{display:block}
+.sample[data-size="1"] .times,.sample[data-size="1"] .place span,.sample[data-size="2"] .place,.sample[data-size="2"] .times{display:none}
+.sample[data-size="4"] strong{font:600 clamp(26px,8vw,39px)/1.15 system-ui;color:white;font-variant-numeric:tabular-nums}
+.sample[data-size="4"] .count{
+    background:url("{{ url_for('static', filename='data/widget-sky.svg') }}") center/100% 100% no-repeat;
+    min-height:108px;flex-direction:column;justify-content:center;gap:2px;font-size:14px
 }
+.sample[data-size="4"] .times b{font-size:1.22em}
+.sample[data-size="4"] .times span{padding:7px 0}
+.downloads [hidden]{display:none!important}
+.downloads{max-width:800px}
+.downloads #device{font:inherit;margin-left:8px;border:1px solid #80afaa77;border-radius:12px;padding:8px 12px;background:var(--card-bg);color:inherit;max-width:78%}
+.downloads .desktop-preview a,.downloads .web-choice a{display:inline-block;padding:8px 12px;color:inherit;text-decoration:underline}
+.downloads .web-choice{text-align:center;margin:20px 0}
+.downloads #apk,.downloads #pwa,.downloads #apk-guide{scroll-margin-top:100px}
+@media(max-width:740px){
+.downloads .widget-guide{grid-template-columns:minmax(0,1fr)}
 
-.download-wrapper {
-    max-width: 900px;
-    margin: 0 auto;
-    padding: 40px 20px;
-    user-select: none;
+.downloads .sample{padding:10px}
+.downloads .preview-zone{min-height:165px}
 }
-
-.download-header {
-    text-align: center;
-    margin-bottom: 32px;
-}
-
-.app-icon-large {
-    width: 80px;
-    height: 80px;
-    margin: 0 auto 20px;
-    background: var(--card-bg);
-    padding: 0;
-    border-radius: 20px;
-    box-shadow: var(--card-shadow);
-}
-
-.app-icon-large img {
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
-}
-
-.download-header h1 {
-    font-size: 2.5rem;
-    margin-bottom: 10px;
-}
-
-.download-header p {
-    color: var(--gray);
-    font-size: 1.2rem;
-}
-
-.install-card {
-    background: var(--card-bg);
-    border-radius: 24px;
-    padding: 40px;
-    text-align: center;
-    border: 1px solid rgba(255, 255, 255, 0.05);
-    box-shadow: var(--card-shadow);
-    transition: var(--transition);
-}
-
-.card-icon {
-    font-size: 2.2rem;
-    color: var(--mint);
-    margin-bottom: 10px;
-}
-
-.platform-steps {
-    text-align: left;
-    max-width: 500px;
-    margin: 20px auto 0;
-}
-
-.step {
-    display: flex;
-    align-items: center;
-    gap: 15px;
-    margin-bottom: 10px;
-    background: rgba(255, 255, 255, 0.03);
-    padding: 15px;
-    border-radius: 15px;
-}
-
-.step-num {
-    background: var(--primary);
-    color: var(--dark);
-    width: 30px;
-    height: 30px;
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-    font-weight: bold;
-}
-
-.step p {
-    margin: 0;
-    color: var(--text);
-}
-
-.desktop-single-card {
-    max-width: 500px;
-    margin: 0 auto;
-}
-
-.qr-card {
-    background: var(--card-bg);
-    padding: 40px;
-    border-radius: 24px;
-    text-align: center;
-    border: 1px solid rgba(255, 255, 255, 0.05);
-    box-shadow: var(--card-shadow);
-}
-
-.qr-card h3 {
-    margin-bottom: 10px;
-}
-
-.qr-card p {
-    color: var(--gray);
-    font-size: 1.1rem;
-    margin-bottom: 30px;
-}
-
-.qr-wrapper {
-     display: flex;
-     justify-content: center;
-     margin-bottom: 20px;
- }
- 
- .qr-background {
-      background: white;
-      width: 225px;
-      height: 225px;
-      border-radius: 24px;
-      box-shadow: 0 8px 25px rgba(0,0,0,0.15);
-      display: flex;
-      justify-content: center;
-      align-items: center;
-  }
- 
- #qr-code {
-      display: block;
-      width: 200px;
-      height: 200px;
-      image-rendering: pixelated;
-  }
-
-.qr-link {
-    font-weight: bold;
-    color: var(--primary) !important;
-    margin: 0 !important;
-    font-size: 0.9rem !important;
-}
-
-.inline-icon {
-    width: 18px;
-    height: 18px;
-    vertical-align: middle;
-}
-
-.icon {
-    width: 1em;
-    height: 1em;
-    fill: currentColor;
-    vertical-align: -0.125em;
-}
-
-@media (max-width: 768px) {
-    .download-header h1 { font-size: 2rem; }
-    .desktop-grid { grid-template-columns: 1fr; }
-    .install-card { padding: 30px 20px; }
-}
-
-/* Telegram Alternative Section */
-.telegram-alternative-section {margin-top:60px;padding-top:40px;border-top:1px solid rgba(255,255,255,0.05)}
-.telegram-card {border:1px solid rgba(0,136,204,0.2) !important;background:linear-gradient(145deg,var(--card-bg) 0%,rgba(0,136,204,0.05) 100%) !important}      
-.telegram-card .card-icon {color:#0088cc}
-.telegram-actions {margin-top:24px;display:flex;justify-content:center}
-.telegram-card .btn-primary {background-color:#0088cc;color:white}
-.telegram-card .btn-primary:hover {background-color:#0099e0;box-shadow:0 5px 15px rgba(0,136,204,0.3)}
 </style>
-
-<!-- QR Code Library Removed -->
 <script>
-document.addEventListener('DOMContentLoaded', () => {
-    const userAgent = navigator.userAgent.toLowerCase();
-    const isAndroid = /android/i.test(userAgent);
-    const isIOS = /iphone|ipad|ipod/i.test(userAgent);
-    const isMobile = isAndroid || isIOS;
-
-    // İçerik gösterimi
-    if (isAndroid) {
-        document.getElementById('android-content').style.display = 'block';
-    } else if (isIOS) {
-        document.getElementById('ios-content').style.display = 'block';
-    } else if (!isMobile) {
-        document.getElementById('desktop-content').style.display = 'block';
-        // Masaüstünde PWA butonunu ve container'ı gizle
-        const pwaContainer = document.getElementById('pwa-install-container');
-        if (pwaContainer) pwaContainer.style.display = 'none';
-    } else {
-        document.getElementById('generic-content').style.display = 'block';
+(() => {
+    const guide = document.getElementById('apk-guide');
+    function loadGuide() {
+        if (!guide.open) return;
+        guide.querySelectorAll('template').forEach(t => t.replaceWith(t.content));
     }
+    guide.addEventListener('toggle', loadGuide);
+    loadGuide();
+    const picker = document.getElementById('device');
+    const agent = navigator.userAgent;
+    const native = /CagriVaktiAndroid\//.test(agent);
+    if (native) document.querySelector('.web-choice').remove();
+    const ios = /iPhone|iPad|iPod/i.test(agent) ||
+        (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    const auto = native || /Android/i.test(agent) ? 'android' : ios ? 'ios'
+        : /Windows NT|Win32/i.test(agent) ? 'windows' : 'web';
+    const routes = {windows:'windows', rainmeter:'windows', 'rainmeter-guide':'windows', apk:'android',
+        'apk-guide':'android', pwa:'web', ios:'ios'};
+    const page = document.querySelector('.downloads');
+    const help = document.getElementById('browser-help');
+    const pwa = document.getElementById('pwa');
 
-    // PWA Kurulum Mantığı
-    let deferredPrompt;
-    window.addEventListener('beforeinstallprompt', (e) => {
-        e.preventDefault();
-        deferredPrompt = e;
-        
-        const installBtns = ['androidInstallBtn', 'desktopInstallBtn'];
-        installBtns.forEach(id => {
-            const btn = document.getElementById(id);
-            if (btn) {
-                btn.addEventListener('click', async () => {
-                    if (deferredPrompt) {
-                        deferredPrompt.prompt();
-                        const { outcome } = await deferredPrompt.userChoice;
-                        console.log(`PWA kurulum sonucu: ${outcome}`);
-                        deferredPrompt = null;
-                    }
-                });
-            }
+    function renderDevice() {
+        const hash = location.hash.slice(1);
+        const device = Object.hasOwnProperty.call(routes, hash) ? routes[hash] : auto;
+        picker.value = device;
+        page.querySelectorAll('[data-devices]').forEach(el => {
+            el.hidden = !el.dataset.devices.split(' ').includes(device);
         });
+        page.querySelector('header p').textContent = {
+            android: native ? 'Widget kurulumu ve uygulama güncellemeleri' : 'Namaz vakitlerini Android ana ekranınıza ekleyin.',
+            windows: 'Vakitleri Windows masaüstünüzden takip edin.',
+            ios: 'Çağrı Vakti’ni Safari’den ana ekranınıza ekleyin.',
+            web: 'Çağrı Vakti’ni tarayıcınızdan yükleyin.'
+        }[device];
+        pwa.querySelector('small').textContent = device === 'ios' ? 'iPhone · iPad' : 'WEB UYGULAMASI · PWA';
+        pwa.querySelector('details').open = device === 'ios' || device === 'web';
+        help.textContent = device === 'ios' || (ios && device === 'web')
+            ? 'Safari’de bu sayfayı açın. Paylaş menüsünden “Ana Ekrana Ekle”yi seçin ve “Ekle”ye dokunun.'
+            : /Android/i.test(agent)
+              ? 'Chrome menüsünde “Ana ekrana ekle”yi, ardından “Yükle”yi seçin.'
+              : /Macintosh/.test(agent) && /Safari/.test(agent) && !/Chrome/.test(agent)
+                ? 'Safari’de Dosya menüsünden “Dock’a Ekle”yi seçin.'
+                : 'Chrome veya Edge’de adres çubuğundaki yükleme simgesini ya da tarayıcı menüsündeki uygulama yükleme seçeneğini kullanın.';
+        const rainGuide = document.getElementById('rainmeter-guide');
+        rainGuide.open = hash === 'rainmeter' || hash === 'rainmeter-guide';
+        if (hash === 'apk-guide') guide.open = true;
+        if (rainGuide.open || hash === 'apk-guide') {
+            document.getElementById(rainGuide.open ? 'rainmeter' : 'apk-guide').scrollIntoView();
+        }
+    }
+    picker.addEventListener('change', () => {
+        const hash = {windows:'windows', android:'apk', ios:'ios', web:'pwa'}[picker.value];
+        history.replaceState(null, '', '#' + hash);
+        renderDevice();
     });
-
-    // Zaten yüklüyse kontrol et
-    if (window.matchMedia('(display-mode: standalone)').matches) {
-        const btns = document.querySelectorAll('.btn-primary');
-        btns.forEach(btn => {
-            if (btn.id.includes('InstallBtn')) {
-                btn.textContent = 'Uygulama Yüklü';
-                btn.disabled = true;
-                btn.style.opacity = '0.7';
-            }
-        });
-    }
-});
+    window.addEventListener('hashchange', renderDevice);
+    renderDevice();
+    document.querySelectorAll('.web-choice a').forEach(link => link.addEventListener('click', event => {
+        event.preventDefault();
+        history.pushState(null, '', '#pwa');
+        renderDevice();
+        pwa.scrollIntoView();
+    }));
+    const buttons = document.querySelectorAll('.downloads .sizes button');
+    buttons.forEach(button => button.addEventListener('click', () => {
+        buttons.forEach(item => item.setAttribute('aria-pressed', String(item === button)));
+        const sample = document.querySelector('.downloads .sample');
+        sample.dataset.size = button.dataset.size;
+        sample.querySelector('.count span').textContent = Number(button.dataset.size) >= 3
+            ? 'İmsaka kalan süre' : 'İmsak · 06:41';
+    }));
+})();
 </script>
 {% endblock %}

@@ -277,6 +277,40 @@ def sonraki_vakti_getir():
     result = PrayerService.get_next_vakit(sehir, country_code)
     return jsonify(result)
 
+@api_bp.route('/rainmeter-release')
+def rainmeter_release():
+    return current_app.response_class('203', mimetype='text/plain',
+                                      headers={'Cache-Control': 'public, max-age=3600'})
+
+
+@api_bp.route('/android-release')
+def android_release():
+    response = jsonify(current_app.config["ANDROID_RELEASE"])
+    response.cache_control.no_store = True
+    return response
+
+
+@api_bp.route('/android-cards')
+@restrict_to_main_domain
+def android_cards():
+    from app.services.dini_gunler_service import DiniGunlerService
+    from app.services.milli_gunler_service import MilliGunlerService
+
+    today = datetime.now(ZoneInfo("Europe/Istanbul")).date()
+
+    def upcoming(events):
+        future = ({"name": item["ad"], "date": item["tarih"].isoformat(),
+                   "days": item["kalan_gun"]} for item in events if item["kalan_gun"] >= 0)
+        first = next(future, None)
+        if first:
+            first["following"] = next(future, None)
+        return first
+
+    return jsonify(day=today.isoformat(), daily=get_daily_content(),
+                   religious=upcoming(DiniGunlerService.get_dini_gunler(today)),
+                   national=upcoming(MilliGunlerService.get_milli_gunler(today)))
+
+
 @api_bp.route('/daily_content')
 @restrict_to_main_domain
 def daily_content():
