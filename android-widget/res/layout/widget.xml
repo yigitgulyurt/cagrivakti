@@ -1,5 +1,9 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/panel" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:gravity="center_vertical" android:background="@drawable/panel" android:paddingHorizontal="10dp" android:paddingVertical="5dp">
     <include layout="@layout/header"/>
+    <TextView android:id="@+id/mahya" android:layout_width="match_parent" android:layout_height="22dp"
+        android:visibility="gone" android:gravity="center" android:singleLine="true" android:textSize="11sp"
+        android:letterSpacing=".08" android:textStyle="bold" android:textColor="#FFE599"
+        android:shadowColor="#E59630" android:shadowRadius="4" android:background="@drawable/mahya"/>
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical">
         <TextView android:id="@+id/next" android:maxLines="2" android:ellipsize="end" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:text="Vakitler yükleniyor…" android:textSize="14sp" android:textColor="#FFCD63"/>
         <Chronometer android:id="@+id/timer" android:singleLine="true" android:layout_width="wrap_content" android:layout_height="wrap_content" android:countDown="true" android:textSize="21sp" android:textStyle="bold" android:textColor="#FFCD63" android:fontFamily="monospace"/>

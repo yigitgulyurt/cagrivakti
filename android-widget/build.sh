@@ -7,7 +7,8 @@ out=$(mktemp -d)
 mkdir "$out/classes"
 aapt2 compile --dir res -o "$out/resources.zip"
 aapt2 link -o "$out/base.apk" --manifest AndroidManifest.xml -I "$jarfile" --java "$out" -A assets "$out/resources.zip"
-javac -encoding UTF-8 --release 8 -cp "$jarfile" -d "$out/classes" src/*.java "$out/tr/com/cagrivakti/widget/R.java"
+python3 generate_dates.py "$out/Ramadan.java"
+javac -encoding UTF-8 --release 8 -cp "$jarfile" -d "$out/classes" src/*.java "$out/Ramadan.java" "$out/tr/com/cagrivakti/widget/R.java"
 jar cf "$out/app.jar" -C "$out/classes" .
 d8 --lib "$jarfile" --min-api 26 --output "$out" "$out/app.jar"
 python3 -c 'import zipfile,sys; d=sys.argv[1]; zipfile.ZipFile(d+"/base.apk","a").write(d+"/classes.dex","classes.dex")' "$out"

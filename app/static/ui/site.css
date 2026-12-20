@@ -475,3 +475,6 @@ body[data-page] .qibla-warning {color:var(--gray);border-color:var(--line)}
     .cv-shortcuts a {font-size:12px;padding:14px 8px;gap:6px}
     .cv-heading h2 {font-size:20px}
 }
+
+.cv-sky.fasting {background:linear-gradient(115deg,#12213e,#273553 68%,#332544)}
+#fasting-link:not([hidden]) {display:inline-block;margin-top:12px;padding:8px 14px;border-radius:14px;background:#ffd18518;border:1px solid #ffd18550;color:var(--primary);font-size:14px;font-weight:600}

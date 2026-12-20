@@ -42,6 +42,7 @@ body.light{background:#fff;color:#192b46}
 .light .center{background-color:#192e54;color:white;border-radius:12px}
 .light #label{color:#ffda88}
 @media(max-width:340px){.middle h1{font-size:5.6vw}footer{font-size:.88em}}
+.center.ramadan{background-image:var(--mahya, url('/static/ui/mahya-v2.svg#welcome')),url('/static/ui/horizon.svg'),url('/static/ui/ramazan.svg');background-size:auto 100%,auto 100%,auto 75%;background-position:right bottom,right bottom,left top}
 </style>
 <body class="{{ 'light' if light else 'dark' }}">
 {% set months = ['','Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'] %}
@@ -49,12 +50,12 @@ body.light{background:#fff;color:#192b46}
 {% macro stamp(d) %}{{ d.day }} {{ months[d.month] }} {{ weekdays[d.weekday()] }}{% endmacro %}
 <main class="{{ kind }}">
 {% if kind == 'vakitler' %}
-<header><b>{{ city }}</b><small>{{ stamp(today) }}</small></header>
+<header><b>{% if preview_epoch %}Demo · {% endif %}{{ city }}</b><small>{% if fasting.day %}☾ Ramazan · {{ fasting.day }}/{{ fasting.total }}{% else %}{{ stamp(today) }}{% endif %}</small></header>
 {% if times %}
-<div class="center"><div id="label"></div><div id="timer"></div></div>
+<div class="center{% if fasting.day or fasting.tomorrow %} ramadan{% endif %}"><div id="label"></div><div id="timer"></div></div>
 <div class="slots">
 {% for name in ['İmsak','Güneş','Öğle','İkindi','Akşam','Yatsı'] %}
-<div>{{ name }}<b>{{ times[loop.index0][0] }}</b></div>
+<div>{{ 'İftar' if fasting.day and loop.index0 == 4 else name }}<b>{{ times[loop.index0][0] }}</b></div>
 {% endfor %}
 </div>
 {% else %}<p>Vakitler alınamadı. Şehir ve ülke ayarlarını kontrol edin.</p>{% endif %}
@@ -80,23 +81,40 @@ body.light{background:#fff;color:#192b46}
 {% else %}<p>Takvim bilgisi alınamadı.</p>{% endif %}
 </main>
 <script>
+const demoStart={{ preview_epoch|default(0) }}*1000;
+const opened=performance.now();
+const cardNow=()=>demoStart ? demoStart+performance.now()-opened : Date.now();
 const rollover={{ rollover }}*1000;
 function refreshDay(){
-    if(Date.now()>=rollover) location.reload();
-    else setTimeout(refreshDay,Math.min(60000,rollover-Date.now()+1000));
+    if(cardNow()>=rollover) location.reload();
+    else setTimeout(refreshDay,Math.min(60000,rollover-cardNow()+1000));
 }
 refreshDay();
 {% if kind=='vakitler' and times %}
+{% include 'embed/_fasting.js' %}
+const fasting={{ fasting|tojson }};
 const times={{ times|tojson }};
 const labels=['İmsaka','Güneşin doğuşuna','Öğleye','İkindiye','Akşama','Yatsıya'];
 const slots=document.querySelectorAll('.slots div');
 let previous;
 function tick(){
-    const now=Date.now();
-    const i=times.findIndex(t=>t[1]*1000>now);
+    const now=cardNow();
+    const index=times.findIndex(t=>t[1]*1000>now);
+    const focus=fastingTarget(fasting,index);
+    updateMahya(document.querySelector('.center'),focus);
+    if(focus?.meal){
+        if(previous!=='meal'){
+            slots.forEach(s=>s.classList.remove('active'));
+            document.getElementById('label').textContent='Allah kabul etsin';
+            document.getElementById('timer').textContent='Afiyet olsun';
+            previous='meal';
+        }
+        return;
+    }
+    const i=focus && times[focus.index] ? focus.index : index;
     if(previous!==i){
         slots.forEach((s,j)=>s.classList.toggle('active',j===i));
-        document.getElementById('label').textContent=i<0?'Yarının vakitleri bekleniyor':i===6?'Yarın imsak · '+times[i][0]:labels[i]+' kalan süre';
+        document.getElementById('label').textContent=focus && times[focus.index]?focus.label:i<0?'Yarının vakitleri bekleniyor':i===6?'Yarın imsak · '+times[i][0]:labels[i]+' kalan süre';
         previous=i;
     }
     const seconds=i<0?0:Math.ceil(times[i][1]-now/1000);

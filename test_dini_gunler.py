@@ -65,7 +65,24 @@ class CalendarTests(unittest.TestCase):
         })
 
     @patch.object(PrayerService, "get_vakitler_range", return_value=[])
+    def test_empty_imsakiye(self, query):
+        response = self.client.get("/api/cagri_vakitleri?sehir=Berlin&ulke=DE&ramazan=true&yil=2027")
+        self.assertEqual(response.status_code, 404)
+        self.assertEqual(response.json["durum"], "hata")
+
+    def test_fasting_window_2027(self):
+        window = RamadanService.fasting_window
+        self.assertEqual(window(date(2027,2,7)), dict(day=0,total=0,tomorrow=True))
+        self.assertEqual(window(date(2027,2,8)), dict(day=1,total=29,tomorrow=True))
+        self.assertEqual(window(date(2027,3,5))['day'],26)
+        self.assertEqual(window(date(2027,3,8)), dict(day=29,total=29,tomorrow=False))
+        self.assertEqual(window(date(2027,3,9)), dict(day=0,total=0,tomorrow=False))
+
+    @patch.object(PrayerService, "get_vakitler_range")
     def test_imsakiye(self, query):
+        query.return_value = [dict(tarih=(date(2026,2,19)+timedelta(i)).isoformat(),
+                                   imsak="06:12", gunes="07:30", ogle="13:00",
+                                   ikindi="16:00", aksam="18:31", yatsi="19:49") for i in range(29)]
         response = self.client.get("/api/cagri_vakitleri?sehir=Ankara&ramazan=true&yil=2026")
         self.assertEqual(response.status_code, 200)
         data = response.json["data"]

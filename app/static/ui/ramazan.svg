@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 180 210">
+ <defs>
+  <radialGradient id="halo"><stop stop-color="#ffdb81" stop-opacity=".72"/><stop offset="1" stop-color="#ffa739" stop-opacity="0"/></radialGradient>
+  <linearGradient id="glass" x2="0" y2="1"><stop stop-color="#ffae44"/><stop offset=".55" stop-color="#fff6bf"/><stop offset="1" stop-color="#ffac49"/></linearGradient>
+  <g id="lamp">
+   <circle r="62" fill="url(#halo)"/>
+   <g stroke="#ffdc91" fill="#392d40" stroke-width="1.5" stroke-linejoin="round">
+    <path d="M0-200V-33"/><circle cy="-30" r="3"/>
+    <path d="M-15-14Q-14-21 0-27Q14-21 15-14L12 13L0 26L-12 13Z"/>
+    <path fill="url(#glass)" d="M-11 11L-12-6Q-10-12 0-13Q10-12 12-6L11 11Z"/>
+    <path stroke="#a36136" d="M-5 11V-7L0-13L5-7V11" fill="none"/>
+    <path d="M-17-14H17M-14 14H14M0 26V35"/>
+   </g>
+   <path fill="#ffdf98" d="M0 32L3 38L0 44L-3 38Z"/>
+  </g>
+  <path id="star" fill="#ffe7ae" d="M0-8Q1-1 6 0Q1 1 0 8Q-1 1-6 0Q-1-1 0-8"/>
+ </defs>
+ <use xlink:href="#lamp" transform="translate(56 68) scale(.78)"/>
+ <use xlink:href="#lamp" transform="translate(123 127) scale(1.25)"/>
+ <use xlink:href="#star" x="89" y="33"/><use xlink:href="#star" x="34" y="136"/><use xlink:href="#star" x="156" y="76"/>
+</svg>

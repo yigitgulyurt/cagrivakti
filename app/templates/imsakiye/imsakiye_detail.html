@@ -18,9 +18,7 @@
             <button class="tab-btn active" aria-pressed="true" data-tab="haftalik">Haftalık</button>
             <button class="tab-btn" aria-pressed="false" data-tab="aylik">Aylık</button>
             <button class="tab-btn" aria-pressed="false" data-tab="yillik">Yıllık</button>
-            {% if ramadan_info.status == 'active' or (ramadan_info.status == 'upcoming' and ramadan_info.days_to_start <= 30) %}
             <button class="tab-btn" aria-pressed="false" data-tab="ramazan">Ramazan</button>
-            {% endif %}
         </div>
 
         <div class="imsakiye-content">
@@ -58,7 +56,7 @@
         <div class="imsakiye-footer">
             <div class="info-box">
                 <svg class="icon"><use xlink:href="{{ sprite_url }}#fa-circle-question"></use></svg>
-                <p>Vakitler T.C. Diyanet İşleri Başkanlığı ile uygundur. Bulunduğunuz konuma göre birkaç dakika değişiklik gösterebilir.</p>
+                <p>{% if country_code == 'TR' %}Vakitler Diyanet takvimine göre gösterilir.{% else %}Vakitler AlAdhan’ın 13 numaralı hesaplama yöntemine dayanır. Yerel takvimle farklılık gösterebilir.{% endif %}</p>
             </div>
             <div class="actions">
                 <button class="btn btn-secondary" onclick="window.print()">
@@ -494,6 +492,7 @@
         if (current_year !== serverYil || urlYil) {
             params.set('yil', current_year.toString());
         }
+        if (currentTab === 'ramazan') params.set('tab','ramazan');
         const qs = params.toString();
         const newUrl = window.location.pathname + (qs ? '?' + qs : '');
         window.history.replaceState({}, '', newUrl);
@@ -526,6 +525,7 @@
             btn.setAttribute('aria-pressed', 'true');
             btn.classList.add('active');
             currentTab = btn.dataset.tab;
+            updateUrlParams();
             fetchVakitler();
         });
     });
@@ -608,6 +608,7 @@
         } catch (err) {
             if (err.name === 'AbortError') return;
             console.error('Fetch error:', err);
+            error.querySelector('p').textContent = err.message === 'Bu şehir ve yıl için Ramazan vakitleri eksik.' ? err.message : 'Vakitler alınamadı. Lütfen tekrar deneyin.';
             error.style.display = 'block';
             tableContainer.style.opacity = '0';
         } finally {
@@ -625,7 +626,7 @@
         const isTodayFriday = new Date(today + 'T12:00:00Z').getUTCDay() === 5;
         const headers = document.querySelectorAll('.imsakiye-table th');
         if (headers.length >= 6) {
-            headers[1].textContent = isRamadanTab ? 'Sahur' : 'İmsak';
+            headers[1].textContent = isRamadanTab ? 'İmsak (sahur sonu)' : 'İmsak';
             headers[3].textContent = isTodayFriday ? 'Cuma' : 'Öğle';
             headers[5].textContent = isRamadanTab ? 'İftar' : 'Akşam';
         }
@@ -677,7 +678,8 @@
 
     document.addEventListener('DOMContentLoaded', () => {
         initYearFromUrl();
-        fetchVakitler();
+        if (getUrlParam('tab') === 'ramazan') document.querySelector('[data-tab="ramazan"]').click();
+        else fetchVakitler();
     });
 </script>
 {% endblock %}

@@ -1,7 +1,7 @@
 from flask import Blueprint, jsonify, request, current_app, abort, render_template
 import logging
 
-from app.services import UserService, PrayerService, get_daily_content, get_country_for_city, get_timezone_for_city, CITY_DISPLAY_NAME_MAPPING, COUNTRY_NAME_MAPPING
+from app.services import RamadanService, UserService, PrayerService, get_daily_content, get_country_for_city, get_timezone_for_city, CITY_DISPLAY_NAME_MAPPING, COUNTRY_NAME_MAPPING
 from app.extensions import cache, limiter, db, csrf
 from datetime import datetime, date, timedelta
 from zoneinfo import ZoneInfo
@@ -324,7 +324,7 @@ def public_api_vakitler():
     country_code = request.args.get('ulke', 'TR').upper()
     tarih = request.args.get('tarih')
     ay = request.args.get('ay')
-    yil = request.args.get('yil', datetime.now().year)
+    yil = request.args.get('yil', datetime.now(ZoneInfo('Europe/Istanbul')).year)
     tip_param = request.args.get('tip')
     is_ramadan_request = request.args.get('ramazan') == 'true'
 
@@ -340,9 +340,18 @@ def public_api_vakitler():
         timezone_str = get_timezone_for_city(sehir, country_code)
 
         if is_ramadan_request:
-            from app.services.ramadan_service import RamadanService
+            if not re.fullmatch(r'[1-9][0-9]{3}', str(yil)) or int(yil)>9998:
+                return jsonify(durum='hata', mesaj='Geçersiz yıl.'), 400
             start_date, end_date = RamadanService.ramadan_for_year(int(yil))
             vakitler_list = PrayerService.get_vakitler_range(sehir, country_code, start_date, end_date)
+            expected = (end_date - start_date).days + 1
+            if len(vakitler_list) != expected or any(
+                row.get('tarih') != (start_date + timedelta(days=i)).isoformat() or
+                not all(re.fullmatch(r'(?:[01]\d|2[0-3]):[0-5]\d', row.get(key) or '')
+                        for key in ('imsak','gunes','ogle','ikindi','aksam','yatsi'))
+                for i, row in enumerate(vakitler_list)
+            ):
+                return jsonify(durum='hata', mesaj='Bu şehir ve yıl için Ramazan vakitleri eksik.'), 404
             return jsonify({
                 'durum': 'basarili',
                 'tip': 'ramazan',
@@ -428,6 +437,7 @@ def public_api_vakitler():
                     'tarih': tarih,
                     'vakitler': sirali_vakitler,
                     'timezone': tz_info,
+                    'fasting': RamadanService.fasting_window(date.fromisoformat(tarih)),
                     'yarin': {'imsak': yarin_imsak} if yarin_imsak else None
                 }
             })

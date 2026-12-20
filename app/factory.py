@@ -207,7 +207,7 @@ def create_app(config_class=Config):
 
         return dict(
             ramadan_info=RamadanService.get_ramadan_info(),
-            current_year=datetime.now().year,
+            current_year=datetime.now(pytz.timezone("Europe/Istanbul")).year,
             sprite_url=url_for("static", filename="icons/sprite.svg"),
             app_version=app.config.get('APP_VERSION', '1.0'),
             get_display_name=get_display_name,

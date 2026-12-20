@@ -126,7 +126,7 @@ Kathmandu|NP|Kathmandu|Asia/Kathmandu
 Kayseri|TR|Kayseri|Europe/Istanbul
 Kazan|RU|Kazan|Europe/Moscow
 Khartoum|SD|Khartoum|Africa/Khartoum
-Kiev|UA|Kyiv|Europe/Kiev
+Kiev|UA|Kyiv|Europe/Kyiv
 Kigali|RW|Kigali|Africa/Kigali
 Kilis|TR|Kilis|Europe/Istanbul
 Kingston|JM|Kingston|America/Jamaica

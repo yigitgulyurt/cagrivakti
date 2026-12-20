@@ -109,6 +109,16 @@ class RamadanService:
         return cls.ramadan_range(hijri_year + int(month > 9 or (month == 9 and day > 1)))
 
     @classmethod
+    def fasting_window(cls, today):
+        year, month, day = cls.gregorian_to_hijri(today)
+        tomorrow = cls.gregorian_to_hijri(today + timedelta(days=1))
+        total = 0
+        if month == 9:
+            start, end = cls.ramadan_range(year)
+            total = (end - start).days + 1
+        return {"day": day if month == 9 else 0, "tomorrow": tomorrow[1] == 9, "total": total}
+
+    @classmethod
     def get_ramadan_info(cls, current_date=None):
         if current_date is None:
             # Türkiye saatine göre bugün

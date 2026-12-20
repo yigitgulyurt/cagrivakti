@@ -2,9 +2,9 @@ from . import Config
 
 
 class ReleaseConfig(Config):
-    APP_VERSION = "8.32"
+    APP_VERSION = "8.34"
     ANDROID_RELEASE = {
-        "version": "1.8", "code": 9, "kb": 86,
-        "notes": "Yeni sürüm bilgisi alt çubukta görünür. Daha sonra ile hatırlatmayı 24 saat erteleyebilirsiniz."
+        "version": "1.10", "code": 11, "kb": 86,
+        "notes": "Geniş widgetlarda vakte göre değişen mahya, iftar sonrası afiyet mesajı ve gece yarısından itibaren sahur sayacı."
     }
     CACHE_KEY_PREFIX = f"cv:{APP_VERSION}:"

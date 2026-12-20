@@ -104,6 +104,20 @@
 
 {# ---- Tutorial Modal Styles ---- #}
 <style>
+.cv-sky.fasting::before {
+    background-image:var(--mahya, url('/static/ui/mahya-v2.svg#welcome')),url('/static/ui/horizon.svg');
+    background-size:auto 100%;
+}
+.cv-sky.fasting::after {
+    content:""; position:absolute; inset:0 1% 0 auto; width:min(11%,85px);
+    background:url('/static/ui/ramazan.svg') top right/contain no-repeat;
+    pointer-events:none; z-index:-1;
+}
+@media(max-width:760px) {
+    .cv-sky.fasting::before {background-size:82% auto;background-position:right -24px bottom 56px}
+    .cv-sky.fasting::after {width:18%}
+}
+
 /* === Overlay === */
 .tutorial-overlay {
     position: fixed;
@@ -345,7 +359,24 @@ function prevStep() {
     {# --------------------------------------------------------
        HERO
        -------------------------------------------------------- #}
+    {% if preview_key %}
+    <nav style="text-align:center;padding:18px;color:var(--primary)" aria-label="Ramazan önizlemesi">
+        <strong>ÖNİZLEME · Ankara · {{ previews[preview_key][0] }} · Gerçek saat değildir</strong>
+        <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:16px;margin:14px">
+        {% for key, item in previews.items() %}
+        <a style="color:inherit;text-decoration:underline" href="{{ url_for('views.ramadan_preview', key=key) }}">{{ item[1] }}</a>
+        {% endfor %}
+        <a href="/" style="color:var(--mint)">Canlı vakitlere dön</a>
+        </div>
+    </nav>
+    {% endif %}
     {% include 'main/_today.html' %}
+    {% if preview_key %}
+    <div style="text-align:center;margin:24px auto">
+        <h2>Rainmeter önizlemesi</h2>
+        <iframe title="Örnek masaüstü kartı" src="/embed/kart/vakitler?demo={{ preview_key }}" width="420" height="228" style="border:0;max-width:100%"></iframe>
+    </div>
+    {% endif %}
     {% include 'main/_sections.html' %}
 </div>
 {% endblock %}{# /content #}
@@ -396,8 +427,12 @@ document.addEventListener('DOMContentLoaded', function () {
 
     const serverCity = {{ sehir | tojson }};
     const serverCountry = {{ country_code | tojson }};
-    const initial = {{ vakitler | tojson }};
-    const city = readPreference('user_city') || serverCity;
+    {% include 'embed/_fasting.js' %}
+    const initial = {...{{ vakitler | tojson }}, fasting:{{ fasting | tojson }}};
+    const previewEpoch = {{ preview_epoch|default(0) }} * 1000;
+    const baseTime = performance.now();
+    const nowAtCity = () => previewEpoch ? new Date(previewEpoch + performance.now() - baseTime) : new Date();
+    const city = previewEpoch ? serverCity : readPreference('user_city') || serverCity;
     const country = city === serverCity ? serverCountry : (readPreference('user_country') || 'TR');
     const cacheKey = `cagri_vakitleri-v={{ app_version }}|${city}_${country}`;
     const slots = [...document.querySelectorAll('[data-prayer]')];
@@ -414,12 +449,13 @@ document.addEventListener('DOMContentLoaded', function () {
     };
 
     function usable(data, date) {
-        if (!data?.timezone || !slots.every(slot => validTime(data[slot.dataset.prayer]))) return false;
+        if (!data?.timezone || !data.fasting || !slots.every(slot => validTime(data[slot.dataset.prayer]))) return false;
         return localDate(data.timezone).format() === date &&
-            (localClock(data.timezone).format() < data.yatsi || validTime(data.yarin?.imsak));
+            (localClock(data.timezone).format() < (data.fasting.tomorrow ? data.aksam : data.yatsi) || validTime(data.yarin?.imsak));
     }
 
     async function loadTimes() {
+        if (previewEpoch) return initial;
         // Only use the embedded schedule for the city and day it was rendered for.
         if (city === serverCity && usable(initial, {{ vakit_tarihi | default(none) | tojson }})) return initial;
         let timezone = city === serverCity ? initial?.timezone : null;
@@ -434,7 +470,7 @@ document.addEventListener('DOMContentLoaded', function () {
         const response = await fetch('/api/cagri_vakitleri?' + query);
         if (!response.ok) throw new Error('Vakitler alınamadı');
         const {data} = await response.json();
-        const times = {...data.vakitler, timezone: data.timezone, yarin: data.yarin};
+        const times = {...data.vakitler, timezone: data.timezone, yarin: data.yarin, fasting:data.fasting};
         if (!usable(times, data.tarih)) throw new Error('Vakitler eksik veya güncel değil');
         savePreference(cacheKey, JSON.stringify({tarih: data.tarih, data: times}));
         return times;
@@ -446,7 +482,7 @@ document.addEventListener('DOMContentLoaded', function () {
             const tz = times.timezone;
             const date = localDate(tz);
             const clock = localClock(tz);
-            const today = date.format();
+            const today = date.format(nowAtCity());
             const cityEl = document.getElementById('active-city-name');
             const names = {{ CITY_DISPLAY_NAME_MAPPING | tojson }};
             cityEl.textContent = names[city] || city;
@@ -455,12 +491,20 @@ document.addEventListener('DOMContentLoaded', function () {
             document.getElementById('city-schedule').href = '/imsakiye/' + path;
             document.getElementById('local-date').textContent = new Intl.DateTimeFormat('tr-TR', {
                 timeZone: tz, weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'
-            }).format();
+            }).format(nowAtCity());
 
+            const fasting = times.fasting;
+            const link = document.getElementById('fasting-link');
+            link.hidden = !fasting.day && !fasting.tomorrow;
+            link.closest('.cv-sky').classList.toggle('fasting', !link.hidden);
+            link.href = '/imsakiye/' + path + '&tab=ramazan&yil=' + today.slice(0,4);
+            link.textContent = (fasting.day ? 'Ramazan · ' + fasting.day + '/' + fasting.total : 'Yarın ilk oruç') +
+                ' · İmsakiye →';
             const friday = new Date(today + 'T12:00:00Z').getUTCDay() === 5;
             const prayers = slots.map(slot => {
                 const id = slot.dataset.prayer;
                 const label = slot.querySelector('span');
+                if (id === 'aksam') label.textContent = fasting.day ? 'İftar' : 'Akşam';
                 if (id === 'ogle') label.textContent = friday ? 'Cuma' : 'Öğle';
                 slot.querySelector('strong').textContent = times[id];
                 return {slot, name: label.textContent, start: seconds(times[id])};
@@ -468,23 +512,46 @@ document.addEventListener('DOMContentLoaded', function () {
 
             slots.forEach(slot => slot.classList.remove('upcoming'));
             let highlighted = null;
+            // Convert local times once per target, including offset changes overnight.
+            function epoch(day, start) {
+                const wall = Date.parse(day+'T00:00:00Z') + start*1000;
+                let instant = wall;
+                for(let i=0;i<3;i++){
+                    const local = Date.parse(date.format(instant)+'T00:00:00Z') + seconds(clock.format(instant))*1000;
+                    if(local === wall) break;
+                    instant += wall-local;
+                }
+                return instant;
+            }
+            let target;
             function tick() {
-                const now = new Date();
+                const now = nowAtCity();
                 const current = seconds(clock.format(now));
-                const next = prayers.find(prayer => prayer.start > current);
-                if (date.format(now) !== today || (!next && !validTime(times.yarin?.imsak))) {
+                const index = prayers.findIndex(prayer => prayer.start > current);
+                const focus = fastingTarget(fasting,index);
+                const next = prayers[focus ? focus.index : index];
+                if (date.format(now) !== today || (!focus?.meal && !next && !validTime(times.yarin?.imsak))) {
                     clearInterval(timer);
+                    if (previewEpoch) return location.reload();
                     initHomeCountdown();
+                    return;
+                }
+                updateMahya(link.closest('.cv-sky'), focus);
+                if (focus?.meal) {
+                    highlighted?.slot.classList.remove('upcoming');
+                    highlighted = null;
+                    labelEl.textContent = 'Allah kabul etsin';
+                    timerEl.textContent = 'Afiyet olsun';
                     return;
                 }
                 if (highlighted !== next) {
                     highlighted?.slot.classList.remove('upcoming');
                     next?.slot.classList.add('upcoming');
                     highlighted = next;
-                    labelEl.textContent = next ? next.name + ' vaktine kalan' : 'Yarın imsaka kalan';
+                    target = epoch(today, next ? next.start : 86400 + seconds(times.yarin.imsak));
+                    labelEl.textContent = focus ? focus.label : next ? next.name + ' vaktine kalan' : 'Yarın imsaka kalan';
                 }
-                const target = next ? next.start : 86400 + seconds(times.yarin.imsak);
-                const diff = target - current;
+                const diff = Math.max(0,Math.ceil((target-now.getTime())/1000));
                 timerEl.textContent = [Math.floor(diff/3600), Math.floor(diff/60) % 60, diff % 60]
                     .map(n => String(n).padStart(2, '0')).join(':');
             }

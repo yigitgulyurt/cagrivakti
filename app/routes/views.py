@@ -1,6 +1,6 @@
 from flask import Blueprint, render_template, request, redirect, url_for, session, make_response, send_from_directory, current_app, abort, flash, jsonify
 from functools import wraps
-from app.services import UserService, PrayerService, get_timezone_for_city, get_daily_content, get_guide_summaries, get_guide_by_slug, get_country_for_city, CITY_DISPLAY_NAME_MAPPING, normalize_city_name
+from app.services import RamadanService, UserService, PrayerService, get_timezone_for_city, get_daily_content, get_guide_summaries, get_guide_by_slug, get_country_for_city, CITY_DISPLAY_NAME_MAPPING, normalize_city_name
 from app.services.city_cards import card_times, city_groups
 from app.services.dini_gunler_service import DiniGunlerService
 from app.services.milli_gunler_service import MilliGunlerService
@@ -21,8 +21,9 @@ from app.services.bot_manager import BotManager
 
 views_bp = Blueprint('views', __name__)
 
-# Mevcut yıl bilgisini global olarak tanımlayalım
-suanki_yil = datetime.now().year
+def current_year():
+    return datetime.now(ZoneInfo("Europe/Istanbul")).year
+
 
 def is_latin_only(text):
     """Metnin yalnızca Latin karakterler, sayılar ve izin verilen sembollerden oluştuğunu kontrol eder."""
@@ -34,6 +35,38 @@ def is_latin_only(text):
 # ==== MAIN ====
 # ======================================================
 
+_PREVIEWS = {
+    'sahur': ('2027-02-08 05:30', 'Sahur'),
+    'iftar': ('2027-02-08 17:30', 'İftar'),
+    'aksam': ('2027-02-08 20:00', 'İftar sonrası'),
+    'arife': ('2027-03-08 19:00', 'Son iftar sonrası'),
+}
+
+
+def preview_time(key):
+    if key not in _PREVIEWS:
+        abort(404)
+    return datetime.strptime(_PREVIEWS[key][0], '%Y-%m-%d %H:%M').replace(tzinfo=ZoneInfo('Europe/Istanbul'))
+
+
+@views_bp.route('/ramazan-onizleme/<key>')
+def ramadan_preview(key):
+    now = preview_time(key)
+    window = RamadanService.fasting_window(now.date())
+    times = PrayerService.get_vakitler('Ankara', 'TR', now)
+    tomorrow = PrayerService.get_vakitler('Ankara', 'TR', (now.date()+timedelta(days=1)).isoformat())
+    response = make_response(render_template('main/index.html',
+        seo_title='Ramazan önizlemesi · Ankara', seo_description='Örnek saatler',
+        sehir='Ankara', country_code='TR', fasting=window, preview_key=key, previews=_PREVIEWS,
+        preview_epoch=int(now.timestamp()), vakit_tarihi=now.date().isoformat(),
+        vakitler={**times, 'yarin': {'imsak': tomorrow['imsak']}},
+        ramadan_info=dict(is_ramadan=True, status='active', current_day=window['day']),
+        guides=[], daily_content=None, SHOW_LIVE_SECTION=False))
+    response.headers['X-Robots-Tag'] = 'noindex'
+    response.cache_control.no_store = True
+    return response
+
+
 @views_bp.route('/')
 def index():
     prefs        = UserService.get_current_user_preferences()
@@ -41,6 +74,11 @@ def index():
     country_code = prefs['country_code']
     city_now     = datetime.now(ZoneInfo(get_timezone_for_city(sehir, country_code)))
     vakitler     = PrayerService.get_vakitler(sehir, country_code, city_now)
+
+    window = RamadanService.fasting_window(city_now.date())
+    if window['day'] or window['tomorrow']:
+        tomorrow = PrayerService.get_vakitler(sehir, country_code, (city_now.date()+timedelta(days=1)).isoformat())
+        vakitler = {**vakitler, 'yarin': {'imsak': tomorrow['imsak']}}
 
     og_image_url = url_for(
         'og.og_image',
@@ -53,13 +91,14 @@ def index():
         _external = True,
     )
 
-    title        = f"Ezan Vakitleri {suanki_yil} — Çağrı Vakti"
+    title        = f"Ezan Vakitleri {current_year()} — Çağrı Vakti"
     description  = f"En doğru ve güncel ezan vakitleri ve imsakiye."
 
     return render_template('main/index.html',
                            sehir=sehir,
                            country_code=country_code,
                            vakitler=vakitler,
+                           fasting=window,
                            vakit_tarihi=city_now.date().isoformat(),
                            daily_content=get_daily_content(),
                            guides=get_guide_summaries(limit=3),
@@ -107,7 +146,7 @@ def sehir_sayfasi(sehir):
     )
     og_image_url = url_for(
         'og.og_image',
-        title     = f"{sehir_adi} {suanki_yil} Namaz Vakitleri",
+        title     = f"{sehir_adi} {current_year()} Namaz Vakitleri",
         subtitle  = og_subtitle,
         theme     = 'city-page',
         icon      = r"\udb80\udd46",
@@ -197,11 +236,11 @@ def orucu_bozan_durumlar():
 
 
 @views_bp.route('/imsakiye')
-@cache.cached(timeout=3600)
+@cache.cached(timeout=3600, key_prefix=lambda: f'imsakiye:{current_year()}')
 def imsakiye_secimi():
     og_image_url = url_for(
         'og.og_image',
-        title     = f"{suanki_yil} İmsakiyesi",
+        title     = f"{current_year()} İmsakiyesi",
         subtitle  = 'Şehrinizi seçin, sahur ve iftar vakitlerini görün.',
         theme     = 'imsakiye',
         icon      = r'\udb82\udd79',
@@ -210,7 +249,7 @@ def imsakiye_secimi():
         _external = True,
     )
 
-    title       = f"{suanki_yil} Ramazan İmsakiyesi — Çağrı Vakti"
+    title       = f"{current_year()} Ramazan İmsakiyesi — Çağrı Vakti"
     description = f"Şehrinizi seçin, sahur ve iftar vakitlerini görün."
     return render_template('imsakiye/imsakiye_selection.html', **city_groups(), og_image_url=og_image_url, seo_title=title, seo_description=description)
 
@@ -236,9 +275,9 @@ def imsakiye_detay(sehir):
         abort(400, description="Gecersiz karakter iceren ulke kodu.")
 
     yil_param = request.args.get('yil', type=int)
-    secilen_yil = yil_param if yil_param else suanki_yil
+    secilen_yil = yil_param if yil_param else current_year()
 
-    arsiv_yillari = list(range(suanki_yil - 5, suanki_yil + 2))
+    arsiv_yillari = list(range(current_year() - 5, current_year() + 2))
 
     sehir_adi = CITY_DISPLAY_NAME_MAPPING.get(canonical_sehir, canonical_sehir.replace('-', ' ').title())
     sehir_verisi = {
@@ -282,7 +321,7 @@ def dini_gunler():
         _external = True,
     )
 
-    title       = f"Dini Günler ve Kandiller {datetime.now().year} — Çağrı Vakti"
+    title       = f"Dini Günler ve Kandiller {current_year()} — Çağrı Vakti"
     description = f"Ramazan ayı, bayramlar, kandiller ve diğer önemli İslami günler hakkında güncel bilgiler ve kalan gün hesaplaması."
     return render_template('utils/religious_days.html',
                            dini_gunler=DiniGunlerService.get_dini_gunler(),
@@ -305,7 +344,7 @@ def milli_gunler():
         _external = True,
     )
 
-    title       = f"Milli Günler {datetime.now().year} — Çağrı Vakti"
+    title       = f"Milli Günler {current_year()} — Çağrı Vakti"
     description = f"Türkiye Cumhuriyeti’nin milli ve özel günleri hakkında güncel bilgiler ve kalan gün hesaplaması."
     return render_template('utils/national_days.html',
                            milli_gunler=MilliGunlerService.get_milli_gunler(),
@@ -904,6 +943,10 @@ def desktop_card(kind, embedded=False):
         zone = ZoneInfo(get_timezone_for_city(city, country) or 'Europe/Istanbul')
         context['city'] = CITY_DISPLAY_NAME_MAPPING.get(city, city)
     today = datetime.now(zone).date()
+    if embedded and kind == 'vakitler' and city == 'Ankara' and country == 'TR' and 'demo' in request.args:
+        demo = preview_time(request.args['demo'])
+        context['preview_epoch'] = int(demo.timestamp())
+        today = demo.date()
     tomorrow = today + timedelta(days=1)
     midnight = datetime.combine(tomorrow, datetime.min.time(), zone)
     if kind == 'vakitler':
@@ -919,6 +962,7 @@ def desktop_card(kind, embedded=False):
                 except ValueError:
                     break
                 rows.append([times[key], int(datetime.combine(day, clock, zone).timestamp())])
+        context['fasting'] = RamadanService.fasting_window(today)
         context['times'] = rows if len(rows) >= 6 else []
     elif kind == 'icerik':
         context['daily'] = get_daily_content()

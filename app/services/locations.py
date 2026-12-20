@@ -597,7 +597,7 @@ def get_timezone_for_city(sehir, country_code='TR'):
             ('moscow', 'ru'): 'Europe/Moscow',
             ('st.-petersburg', 'ru'): 'Europe/Moscow',
             ('kazan', 'ru'): 'Europe/Moscow',
-            ('kiev', 'ua'): 'Europe/Kiev',
+            ('kiev', 'ua'): 'Europe/Kyiv',
             ('warsaw', 'pl'): 'Europe/Warsaw',
             ('prague', 'cz'): 'Europe/Prague',
             ('budapest', 'hu'): 'Europe/Budapest',
