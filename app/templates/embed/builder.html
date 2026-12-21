@@ -544,11 +544,20 @@
                     <p id="widget-hint" aria-live="polite"></p>
                 </div>
                 <div class="form-group">
-                    <label class="form-label" for="city-select">Şehir</label>
+                    <label class="form-label" for="city-select">İl veya şehir</label>
                     <select id="city-select" class="form-control">
-                        {% for city in cities %}
-                        <option value="{{ city }}" {% if city == 'Istanbul' %}selected{% endif %}>{{ city }}</option>
+                        {% for label, cities in city_groups %}
+                        <optgroup label="{{ label }}">
+                            {% for city in cities %}
+                            <option value="{{ city }}" {% if city == 'Istanbul' %}selected{% endif %}>{{ get_display_name(city) }}</option>
+                            {% endfor %}
+                        </optgroup>
                         {% endfor %}
+                    </select>
+                </div>
+                <div class="form-group" hidden>
+                    <label class="form-label" for="district-select">İlçe</label>
+                    <select id="district-select" class="form-control">
                     </select>
                 </div>
 
@@ -756,13 +765,29 @@
     document.addEventListener('DOMContentLoaded', function() {
         const baseUrl = window.location.origin;
         const citySelect = document.getElementById('city-select');
+        const districtSelect = document.getElementById('district-select');
+        const districts = {{ districts | tojson }};
+        const sharedCalendars = new Set({{ shared_calendars | tojson }});
+
+        function syncDistricts() {
+            const province = citySelect.value;
+            const entries = Object.entries(districts[province] || {});
+            if (districtSelect.dataset.province !== province) {
+                districtSelect.dataset.province = province;
+                districtSelect.replaceChildren(new Option('Merkez', ''));
+                for (const [code, name] of entries) districtSelect.add(new Option(sharedCalendars.has(code) ? name + ' · Merkez vakitleri' : name, code));
+            }
+            districtSelect.closest('.form-group').hidden = !entries.length ||
+                citySelect.closest('.form-group').hidden;
+        }
+
         const kind = document.getElementById('widget-kind');
         const cardSizes = document.getElementById('card-sizes');
         const classicSizes = document.querySelector('.preset-grid');
         const showroom = document.querySelector('.showroom-container');
         const hints = {
-            classic: 'Şehrinize ait günlük vakitleri farklı boyutlarda gösterin.',
-            vakitler: 'Seçtiğiniz şehrin saatine göre sıradaki vakte kalan süreyi gösterir.',
+            classic: 'İl veya ilçenizin günlük vakitlerini farklı boyutlarda gösterin.',
+            vakitler: 'Seçtiğiniz konumun yerel saatine göre sıradaki vakte kalan süreyi gösterir.',
             icerik: 'Her gün yeni bir ayet, hadis veya sözü kaynağıyla birlikte gösterir.',
             dini: 'Yaklaşan iki dinî günü ve ilkine kaç gün kaldığını gösterir.',
             milli: 'Türkiye takvimindeki sıradaki iki özel günü gösterir.',
@@ -819,7 +844,8 @@
         });
 
         function updateWidget() {
-            const city = citySelect.value;
+            syncDistricts();
+            const city = districtSelect.value || citySelect.value;
             let theme = 'dark';
             for (const input of themeInputs) {
                 if (input.checked) theme = input.value;
@@ -828,9 +854,14 @@
             const clamp = el => Math.max(+el.min, Math.min(+el.max, Math.round(+el.value)));
             const width = clamp(widthInput);
             const height = clamp(heightInput);
-            const url = new URL(classic ? '/embed/' + encodeURIComponent(city) : '/embed/kart/' + kind.value, baseUrl);
-            url.searchParams.set('theme',theme);
-            if (kind.value === 'vakitler') url.searchParams.set('sehir',city);
+            const place = districtSelect.value
+                ? 'ilce/' + encodeURIComponent(citySelect.value) + '/' + encodeURIComponent(city)
+                : 'sehir/' + encodeURIComponent(city);
+            let path = 'kart/' + kind.value;
+            if (classic) path = place;
+            if (kind.value === 'vakitler') path = place + '/vakitler';
+            const url = new URL('/embed/' + path, baseUrl);
+            if (theme !== 'dark') url.searchParams.set('theme', theme);
             if (previewFrame.src !== url.href) previewFrame.src = url.href;
             previewFrame.width = width;
             previewFrame.height = height;
@@ -842,7 +873,7 @@
             frame.style.border = '0';
             frame.style.maxWidth = '100%';
             embedCode.value = frame.outerHTML;
-            if (classic) updateShowroom(city, theme);
+            if (classic) updateShowroom(url.href);
             fitPreviews();
         }
 
@@ -855,11 +886,10 @@
             showroomFrames.forEach(frame => frame.style.zoom = Math.min(1, available / frame.width));
         }
         
-        function updateShowroom(city, theme) {
+        function updateShowroom(url) {
             showroomFrames.forEach(frame => {
                 const w = frame.getAttribute('data-w');
                 const h = frame.getAttribute('data-h');
-                const url = `${baseUrl}/embed/${city}?theme=${theme}`;
                 
                 // Only update src if changed to avoid flicker
                 if (frame.src !== url) {
@@ -915,6 +945,7 @@
 
         // Event Listeners for Inputs
         citySelect.addEventListener('change', updateWidget);
+        districtSelect.addEventListener('change', updateWidget);
         
         widthInput.addEventListener('input', function() {
              presetBtns.forEach(b => b.classList.remove('active'));

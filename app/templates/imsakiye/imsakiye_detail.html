@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% set page_layout = 'imsakiye_detay' %}
 
 {% block title %}{{ get_display_name(sehir) }} İmsakiye | Haftalık, Aylık, Yıllık Çağrı Vakitleri{% endblock %}
 
@@ -7,6 +8,7 @@
 {% block content %}
 <div class="imsakiye-wrapper fade-in">
     <div class="container">
+        {% include 'city/_districts.html' %}
         <header class="imsakiye-header">
             <div class="header-main">
                 <h1>{{ get_display_name(sehir) }} <span class="year-badge">{{ current_year }}</span></h1>
@@ -66,7 +68,7 @@
                     <svg class="icon"><use xlink:href="{{ sprite_url }}#fa-map-marker-alt"></use></svg>
                     <span>İl Değiştir</span>
                 </a>
-                <a href="{{ url_for('views.sehir_sayfasi', sehir=sehir, country=country_code) }}" class="btn btn-primary">
+                <a href="{{ location_url(sehir, country_code) }}" class="btn btn-primary">
                     <svg class="icon"><use xlink:href="{{ sprite_url }}#fa-clock-solid"></use></svg>
                     <span>Bugünkü Vakitler</span>
                 </a>
@@ -91,6 +93,7 @@
 {% endblock %}
 
 {% block extra_css %}
+{% include 'city/_district_transition.html' %}
 <style>
 .imsakiye-wrapper {
     --imsakiye-primary: var(--primary);
@@ -472,6 +475,7 @@
     const countryCode = "{{ country_code }}";
     let current_year = parseInt("{{ current_year }}", 10);
     let currentTab = 'haftalik';
+    let preserveDistrictPosition = document.documentElement.classList.contains('district-arrival');
     const cityDate = new Intl.DateTimeFormat('sv-SE', {
         timeZone: {{ (sehir_verisi.timezone or 'Europe/Istanbul') | tojson }}
     });
@@ -492,10 +496,11 @@
         if (current_year !== serverYil || urlYil) {
             params.set('yil', current_year.toString());
         }
-        if (currentTab === 'ramazan') params.set('tab','ramazan');
+        if (currentTab !== 'haftalik') params.set('tab', currentTab);
         const qs = params.toString();
         const newUrl = window.location.pathname + (qs ? '?' + qs : '');
         window.history.replaceState({}, '', newUrl);
+        document.querySelectorAll('.district-switch a').forEach(link => link.search = qs);
     }
 
     function initYearFromUrl() {
@@ -516,7 +521,7 @@
     }
 
     document.querySelectorAll('.tab-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
+        btn.addEventListener('click', event => {
             if (currentTab === btn.dataset.tab) return;
             document.querySelectorAll('.tab-btn').forEach(b => {
                 b.classList.remove('active');
@@ -524,6 +529,7 @@
             });
             btn.setAttribute('aria-pressed', 'true');
             btn.classList.add('active');
+            if (event.isTrusted) preserveDistrictPosition = false;
             currentTab = btn.dataset.tab;
             updateUrlParams();
             fetchVakitler();
@@ -531,12 +537,13 @@
     });
 
     document.querySelectorAll('.arsiv-year-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
+        btn.addEventListener('click', event => {
             const yil = parseInt(btn.dataset.yil, 10);
             if (yil === current_year) return;
 
             document.querySelectorAll('.arsiv-year-btn').forEach(b => b.classList.remove('active'));
             btn.classList.add('active');
+            preserveDistrictPosition = false;
             current_year = yil;
             updateYearBadge();
             updateUrlParams();
@@ -668,7 +675,7 @@
             `;
             body.appendChild(tr);
 
-            if (isToday && currentTab !== 'haftalik') {
+            if (isToday && currentTab !== 'haftalik' && !preserveDistrictPosition) {
                 setTimeout(() => {
                     tr.scrollIntoView({ behavior: 'smooth', block: 'center' });
                 }, 100);
@@ -678,7 +685,8 @@
 
     document.addEventListener('DOMContentLoaded', () => {
         initYearFromUrl();
-        if (getUrlParam('tab') === 'ramazan') document.querySelector('[data-tab="ramazan"]').click();
+        const selected = [...document.querySelectorAll('.tab-btn')].find(btn => btn.dataset.tab === getUrlParam('tab'));
+        if (selected && selected.dataset.tab !== currentTab) selected.click();
         else fetchVakitler();
     });
 </script>

@@ -108,6 +108,7 @@ Helsinki|FI|Helsinki|Europe/Helsinki
 Hong-Kong|HK|Hong Kong|Asia/Hong_Kong
 Honiara|SB|Honiara|Pacific/Guadalcanal
 Igdir|TR|Iğdır|Europe/Istanbul
+Iskilip|TR|Çorum › İskilip|Europe/Istanbul
 Islamabad|PK|Islamabad|Asia/Karachi
 Isparta|TR|Isparta|Europe/Istanbul
 Istanbul|TR|İstanbul|Europe/Istanbul
@@ -290,3 +291,28 @@ Yerevan|AM|Yerevan|Asia/Yerevan
 Yozgat|TR|Yozgat|Europe/Istanbul
 Zagreb|HR|Zagreb|Europe/Zagreb
 Zonguldak|TR|Zonguldak|Europe/Istanbul
+Akyurt|TR|Ankara › Akyurt|Europe/Istanbul
+Altindag|TR|Ankara › Altındağ|Europe/Istanbul
+Ayas|TR|Ankara › Ayaş|Europe/Istanbul
+Bala|TR|Ankara › Bala|Europe/Istanbul
+Beypazari|TR|Ankara › Beypazarı|Europe/Istanbul
+Camlidere|TR|Ankara › Çamlıdere|Europe/Istanbul
+Cankaya|TR|Ankara › Çankaya|Europe/Istanbul
+Cubuk|TR|Ankara › Çubuk|Europe/Istanbul
+Elmadag|TR|Ankara › Elmadağ|Europe/Istanbul
+Etimesgut|TR|Ankara › Etimesgut|Europe/Istanbul
+Evren|TR|Ankara › Evren|Europe/Istanbul
+Golbasi|TR|Ankara › Gölbaşı|Europe/Istanbul
+Gudul|TR|Ankara › Güdül|Europe/Istanbul
+Haymana|TR|Ankara › Haymana|Europe/Istanbul
+Kahramankazan|TR|Ankara › Kahramankazan|Europe/Istanbul
+Kalecik|TR|Ankara › Kalecik|Europe/Istanbul
+Kecioren|TR|Ankara › Keçiören|Europe/Istanbul
+Kizilcahamam|TR|Ankara › Kızılcahamam|Europe/Istanbul
+Mamak|TR|Ankara › Mamak|Europe/Istanbul
+Nallihan|TR|Ankara › Nallıhan|Europe/Istanbul
+Polatli|TR|Ankara › Polatlı|Europe/Istanbul
+Pursaklar|TR|Ankara › Pursaklar|Europe/Istanbul
+Sincan|TR|Ankara › Sincan|Europe/Istanbul
+Sereflikochisar|TR|Ankara › Şereflikoçhisar|Europe/Istanbul
+Yenimahalle|TR|Ankara › Yenimahalle|Europe/Istanbul

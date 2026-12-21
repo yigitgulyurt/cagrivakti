@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% set page_layout = 'sehir_sayfasi' %}
 {% set page_fonts = ['Crimson Pro'] %}
 
 {# ============================================================
@@ -54,7 +55,7 @@
   "@type": "BreadcrumbList",
   "itemListElement": [
     { "@type": "ListItem", "position": 1, "name": "Ana Sayfa",                     "item": "https://cagrivakti.com.tr" },
-    { "@type": "ListItem", "position": 2, "name": "{{ get_display_name(sehir) }}", "item": "https://cagrivakti.com.tr/sehir/{{ sehir }}" }
+    { "@type": "ListItem", "position": 2, "name": "{{ get_display_name(sehir) }}", "item": "https://cagrivakti.com.tr{{ request.path }}" }
   ]
 }
 </script>
@@ -74,11 +75,12 @@
         <ol class="breadcrumb-list">
             <li class="breadcrumb-item"><a href="{{ url_for('views.index') }}">Ana Sayfa</a></li>
             <li class="breadcrumb-item"><a href="{{ url_for('views.sehir_secimi') }}">Şehirler</a></li>
+            {% if parent %}<li class="breadcrumb-item"><a href="{{ location_url(parent) }}">{{ get_display_name(parent) }}</a></li>{% endif %}
             <li class="breadcrumb-item active" aria-current="page">{{ get_display_name(sehir) }}</li>
         </ol>
     </nav>
 
-    {# ---- Page header ---- #}
+    {% include 'city/_districts.html' %}
     <header class="header">
         <div>
             <div class="cv-kicker">Namaz vakitleri</div>
@@ -92,7 +94,7 @@
                 <svg class="icon" aria-hidden="true"><use xlink:href="{{ sprite_url }}#fa-share-solid-full"></use></svg>
                 <span>Paylaş</span>
             </button>
-            <a href="{{ url_for('views.imsakiye_detay', sehir=sehir, country=country_code) }}"
+            <a href="{{ location_url(sehir, country_code, calendar=True) }}"
                class="btn btn-secondary" aria-label="Vakit çizelgesi" title="Vakit çizelgesini aç">
                 <svg class="icon" aria-hidden="true"><use xlink:href="{{ sprite_url }}#fa-calendar-days-solid"/></svg>
                 <span>Çizelge</span>
@@ -185,6 +187,7 @@
    EXTRA CSS
    ============================================================ #}
 {% block extra_css %}
+{% include 'city/_district_transition.html' %}
 <style>
 
 /* ============================================================
@@ -710,7 +713,6 @@ function updateCountdowns() {
         navEl.style.alignItems = 'center';
         navEl.style.gap        = '8px';
         navEl.style.fontSize   = isMobile ? '0.8rem' : '0.9rem';
-        navEl.style.marginLeft = isMobile ? '10px'   : '15px';
 
         const h = Math.floor(minDiff / 3_600_000);
         const m = Math.floor((minDiff % 3_600_000) / 60_000);
@@ -742,6 +744,7 @@ document.addEventListener('DOMContentLoaded', async function () {
         }).format(new Date());
     }
     showCityDate();
+    updateCountdowns();
     await ezanVakitleriniYukle();
     await dailyContentYukle();
     updateCountdowns();
@@ -771,6 +774,7 @@ document.addEventListener('DOMContentLoaded', async function () {
                 try { localStorage.removeItem(CACHE_KEY);               } catch (e) { /* ignore */ }
                 try { localStorage.removeItem(DAILY_CONTENT_CACHE_KEY); } catch (e) { /* ignore */ }
                 showCityDate();
+    updateCountdowns();
                 document.querySelector('#card-imsak h2').lastChild.textContent = 'İmsak';
                 ezanVakitleriniYukle();
                 dailyContentYukle();
@@ -791,7 +795,7 @@ document.addEventListener('DOMContentLoaded', async function () {
             try {
                 const sehirAdi = "{{ get_display_name(sehir) }}";
                 const sehirCanonical = "{{ sehir }}";
-                const footerLink = `cagrivakti.com.tr/sehir/${sehirCanonical}`;
+                const footerLink = `cagrivakti.com.tr{{ request.path }}`;
                 const imsak    = ezanVakitleri.imsak;
                 const gunes    = ezanVakitleri.gunes;
                 const ogle     = ezanVakitleri.ogle;

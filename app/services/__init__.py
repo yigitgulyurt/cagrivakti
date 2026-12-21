@@ -9,7 +9,7 @@ from .ramadan_service import RamadanService
 from .dini_gunler_service import DiniGunlerService
 
 from .locations import (
-    ALL_CANONICAL_CITIES, APP_ROOT, CITY_ALIAS_MAPPING, CITY_DISPLAY_NAME_MAPPING,
+    ALL_CANONICAL_CITIES, DISTRICT_PARENT, calendar_location, APP_ROOT, CITY_ALIAS_MAPPING, CITY_DISPLAY_NAME_MAPPING,
     COUNTRY_NAME_MAPPING, DEFAULT_CITY, DEFAULT_COUNTRY, DEFAULT_TZ,
     build_city_alias_mapping, find_closest_city, get_country_for_city,
     get_current_date, get_timezone_for_city, levenshtein_distance, normalize_city_name,
@@ -54,7 +54,7 @@ class UserService:
                 "Kahramanmaras", "Karabuk", "Karaman", "Kars", "Kastamonu", "Kayseri", "Kirikkale", "Kirklareli", "Kirsehir",
                 "Kilis", "Kocaeli", "Konya", "Kutahya", "Malatya", "Manisa", "Mardin", "Mersin", "Mugla", "Mus", "Nevsehir",
                 "Nigde", "Ordu", "Osmaniye", "Rize", "Sakarya", "Samsun", "Sanliurfa", "Siirt", "Sinop", "Sirnak", "Sivas",
-                "Tekirdag", "Tokat", "Trabzon", "Tunceli", "Usak", "Van", "Yalova", "Yozgat", "Zonguldak"
+                "Tekirdag", "Tokat", "Trabzon", "Tunceli", "Usak", "Van", "Yalova", "Yozgat", "Zonguldak", *DISTRICT_PARENT
             ]
         elif country_code == 'INT':
             return [
@@ -119,6 +119,7 @@ class PrayerService:
         Merkezi vakit alma servisi. Timezone-aware çalışır.
         Sıralama: Cache -> DB -> API
         """
+        sehir = calendar_location(sehir)
         if db_session is None:
             db_session = db.session
 
@@ -262,6 +263,7 @@ class PrayerService:
         """
         Belirli bir tarih aralığındaki vakitleri döner.
         """
+        sehir = calendar_location(sehir)
         if db_session is None:
             db_session = db.session
             

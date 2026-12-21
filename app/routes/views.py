@@ -1,6 +1,7 @@
 from flask import Blueprint, render_template, request, redirect, url_for, session, make_response, send_from_directory, current_app, abort, flash, jsonify
 from functools import wraps
 from app.services import RamadanService, UserService, PrayerService, get_timezone_for_city, get_daily_content, get_guide_summaries, get_guide_by_slug, get_country_for_city, CITY_DISPLAY_NAME_MAPPING, normalize_city_name
+from app.services.locations import PROVINCE_CALENDAR, ALL_CANONICAL_CITIES, DISTRICTS, DISTRICT_PARENT
 from app.services.city_cards import card_times, city_groups
 from app.services.dini_gunler_service import DiniGunlerService
 from app.services.milli_gunler_service import MilliGunlerService
@@ -20,6 +21,7 @@ import hashlib
 from app.services.bot_manager import BotManager
 
 views_bp = Blueprint('views', __name__)
+views_bp.add_app_template_global(lambda city: city in PROVINCE_CALENDAR, 'uses_province_calendar')
 
 def current_year():
     return datetime.now(ZoneInfo("Europe/Istanbul")).year
@@ -56,6 +58,7 @@ def ramadan_preview(key):
     times = PrayerService.get_vakitler('Ankara', 'TR', now)
     tomorrow = PrayerService.get_vakitler('Ankara', 'TR', (now.date()+timedelta(days=1)).isoformat())
     response = make_response(render_template('main/index.html',
+                           district_parents=DISTRICT_PARENT,
         seo_title='Ramazan önizlemesi · Ankara', seo_description='Örnek saatler',
         sehir='Ankara', country_code='TR', fasting=window, preview_key=key, previews=_PREVIEWS,
         preview_epoch=int(now.timestamp()), vakit_tarihi=now.date().isoformat(),
@@ -95,6 +98,7 @@ def index():
     description  = f"En doğru ve güncel ezan vakitleri ve imsakiye."
 
     return render_template('main/index.html',
+                           district_parents=DISTRICT_PARENT,
                            sehir=sehir,
                            country_code=country_code,
                            vakitler=vakitler,
@@ -114,9 +118,32 @@ def index():
 
 
 
+@views_bp.app_template_global()
+def location_url(sehir, country="TR", calendar=False, **options):
+    if sehir in DISTRICT_PARENT:
+        endpoint = "views.ilce_imsakiye" if calendar else "views.ilce"
+        return url_for(endpoint, il=DISTRICT_PARENT[sehir], sehir=sehir, **options)
+    endpoint = "views.imsakiye_detay" if calendar else "views.sehir_sayfasi"
+    return url_for(endpoint, sehir=sehir, country=country if country != "TR" else None, **options)
+
+
+def district_redirect(sehir, il, calendar=False):
+    parent = DISTRICT_PARENT.get(sehir)
+    if il is not None and (il != parent or request.view_args["sehir"] != sehir):
+        abort(404)
+    if parent and (il is None or "country" in request.args):
+        from urllib.parse import urlencode
+        query = urlencode([(k, v) for k, v in request.args.items(multi=True) if k != "country"])
+        return redirect(location_url(sehir, calendar=calendar) + ("?" + query if query else ""), 301)
+
+
+@views_bp.route('/ilce/<il>/<sehir>', endpoint='ilce')
 @views_bp.route('/sehir/<sehir>')
-def sehir_sayfasi(sehir):
+def sehir_sayfasi(sehir, il=None):
     canonical_sehir = normalize_city_name(sehir)
+    target = district_redirect(canonical_sehir, il, calendar=False)
+    if target:
+        return target
     if canonical_sehir != sehir:
         query_params = request.query_string.decode('utf-8')
         if query_params:
@@ -159,6 +186,7 @@ def sehir_sayfasi(sehir):
     description = f"{sehir_adi} ezan vakitleri. {sehir_adi} günlük ezan vakitleri ve aylık imsakiye."
 
     response = make_response(render_template('city/city_page.html',
+                           parent=DISTRICT_PARENT.get(canonical_sehir), districts=DISTRICTS, calendar=False,
                                              sehir=canonical_sehir,
                                              country_code=country_code,
                                              vakitler=vakitler,
@@ -175,7 +203,7 @@ def sehir_sayfasi(sehir):
 def sehir_secimi():
     og_image_url = url_for(
         'og.og_image',
-        title     = 'İl Seçimi — Çağrı Vakti',
+        title     = 'İl ve İlçe Seçimi — Çağrı Vakti',
         subtitle  = 'Hangi şehrin namaz vakitlerini görmek istiyorsunuz?',
         theme     = 'city',
         icon      = r'\udb80\udd46',
@@ -184,7 +212,7 @@ def sehir_secimi():
         _external = True,
     )
 
-    title       = f"İl Seçimi — Çağrı Vakti"
+    title       = f"İl ve İlçe Seçimi — Çağrı Vakti"
     description = f"Türkiye ve dünya illeri arasından seçiminizi yaparak namaz vakitlerini öğrenin."
 
     return render_template('city/city_selection.html',
@@ -254,10 +282,15 @@ def imsakiye_secimi():
     return render_template('imsakiye/imsakiye_selection.html', **city_groups(), og_image_url=og_image_url, seo_title=title, seo_description=description)
 
 
-@views_bp.route('/imsakiye/<sehir>')
-def imsakiye_detay(sehir):
+@views_bp.route('/imsakiye/<sehir>', endpoint='legacy_imsakiye')
+@views_bp.route('/sehir/<sehir>/imsakiye')
+@views_bp.route('/ilce/<il>/<sehir>/imsakiye', endpoint='ilce_imsakiye')
+def imsakiye_detay(sehir, il=None):
     canonical_sehir = normalize_city_name(sehir)
-    if canonical_sehir != sehir:
+    target = district_redirect(canonical_sehir, il, calendar=True)
+    if target:
+        return target
+    if request.endpoint == 'views.legacy_imsakiye' or canonical_sehir != sehir:
         query_params = request.query_string.decode('utf-8')
         if query_params:
             return redirect(url_for('views.imsakiye_detay', sehir=canonical_sehir) + '?' + query_params, 301)
@@ -296,8 +329,9 @@ def imsakiye_detay(sehir):
     )
 
     title       = f"{sehir_adi} {secilen_yil} İmsakiyesi — Çağrı Vakti"
-    description = f"{sehir_adi} şehri için {secilen_yil} yılı Ramazan imsakiyesi. İftar ve sahur vakitleri."
+    description = f"{sehir_adi} için {secilen_yil} yılı Ramazan imsakiyesi. İftar ve sahur vakitleri."
     return render_template('imsakiye/imsakiye_detail.html',
+                           parent=DISTRICT_PARENT.get(canonical_sehir), districts=DISTRICTS, calendar=True,
                            sehir=canonical_sehir,
                            country_code=country_code,
                            sehir_verisi=sehir_verisi,
@@ -422,7 +456,7 @@ def bilgi_kosesi_detay(slug):
 @views_bp.route('/sitene-ekle')
 @cache.cached(timeout=86400)
 def sitene_ekle():
-    all_cities  = sorted(UserService.get_sehirler('ALL'))
+    provinces = sorted(set(UserService.get_sehirler('TR')) - DISTRICT_PARENT.keys())
     title       = "Sitenize Ekleyin — Çağrı Vakti"
     description = "Namaz vakitleri, günün içeriği, dinî ve millî günler ya da kıble kartını seçin. Canlı önizlemeyi inceleyip sitenize ekleyin."
 
@@ -438,10 +472,24 @@ def sitene_ekle():
     )
 
     return render_template('embed/builder.html',
-                           cities=all_cities,
+                           shared_calendars=sorted(PROVINCE_CALENDAR),
+                           city_groups=[('Türkiye', provinces), ('Yurt dışı', sorted(UserService.get_sehirler('INT')))],
+                           districts=DISTRICTS,
                            seo_title=title,
                            seo_description=description,
                            og_image_url=og_image_url)
+
+
+@views_bp.route('/embed/sehir/<sehir>')
+@views_bp.route('/embed/ilce/<il>/<sehir>')
+@views_bp.route('/embed/sehir/<sehir>/vakitler', defaults={'countdown': True})
+@views_bp.route('/embed/ilce/<il>/<sehir>/vakitler', defaults={'countdown': True})
+def location_widget(sehir, il=None, countdown=False):
+    if sehir not in ALL_CANONICAL_CITIES or DISTRICT_PARENT.get(sehir) != il:
+        abort(404)
+    if countdown:
+        return desktop_card('vakitler', embedded=True, location=sehir)
+    return embed_widget(sehir)
 
 
 @views_bp.route('/embed/<sehir>')
@@ -457,7 +505,7 @@ def embed_widget(sehir):
     if not is_latin_only(canonical_sehir):
         abort(400)
 
-    country_code = request.args.get('country', 'TR')
+    country_code = request.args.get('country') or get_country_for_city(canonical_sehir) or 'TR'
 
     try:
         vakitler = PrayerService.get_vakitler(canonical_sehir, country_code)
@@ -487,6 +535,7 @@ def embed_widget(sehir):
     response = make_response(render_template('embed/widget.html',
                                              sehir=canonical_sehir,
                                              display_name=display_name,
+                                             country_code=country_code,
                                              vakitler=vakitler,
                                              theme=theme,
                                              bg_color=bg_color,
@@ -523,7 +572,7 @@ def kible_pusulasi():
 
 
 @views_bp.route('/neden-biz')
-@cache.cached(timeout=86400)
+@cache.cached(timeout=86400, key_prefix='neden-biz-v3')
 def neden_biz():
 
     title       = "Neden Çağrı Vakti? — Çağrı Vakti"
@@ -547,7 +596,7 @@ def neden_biz():
 
 
 @views_bp.route('/ilkelerimiz')
-@cache.cached(timeout=86400)
+@cache.cached(timeout=86400,key_prefix='ilkeler-trafik-v1')
 def ilkelerimiz():
 
     title       = "İlkelerimiz — Çağrı Vakti"
@@ -601,7 +650,7 @@ def indir():
 @cache.cached(timeout=86400)
 def ataturk():
     title       = "Mustafa Kemal Atatürk — Çağrı Vakti"
-    description = "Mustafa Kemal Atatürk ve islama kattığı şeyler hakkında bilgi edinin."
+    description = "Mustafa Kemal Atatürk’ün hayatı, Millî Mücadele, Cumhuriyet’in ilk yıllarında eğitim ve din hizmetleri ile Gençliğe Hitabe."
     
     og_image_url = url_for(
         'og.og_image',
@@ -646,7 +695,13 @@ def admin_dashboard():
         'messages_count':     ContactMessage.query.filter_by(is_read=False).count(),
         'daily_content_count': DailyContent.query.count(),
     }
-    return render_template('admin/dashboard.html', stats=stats)
+    from app.services.traffic import report
+    days = request.args.get('days', default=1, type=int)
+    visitor = request.args.get('visitor', '')
+    if days not in (1, 7, 30) or (visitor and not re.fullmatch('[0-9a-f]{16}',visitor)):
+        abort(400)
+    traffic = report(current_app.extensions['traffic_path'], days, visitor, page=max(1, request.args.get('page',1,type=int)))
+    return render_template('admin/dashboard.html', stats=stats, t=traffic)
 
 
 @views_bp.route('/admin/rehberler')
@@ -802,50 +857,10 @@ def admin_message_delete(message_id):
 @views_bp.route('/admin/logs')
 @admin_required
 def admin_logs():
-    log_file              = current_app.config.get('APP_LOG_FILE')
-    bot_log_file          = current_app.config.get('TELEGRAM_LOG_FILE')
-    security_log_file     = current_app.config.get('SECURITY_LOG_FILE')
-    all_requests_log_file = current_app.config.get('ALL_REQUESTS_LOG_FILE')
-
-    app_logs = bot_logs = security_logs = all_requests_logs = ""
-    stats    = {'hourly': {}, 'pages': {}}
-
-    if os.path.exists(log_file):
-        try:
-            with open(log_file, 'r', encoding='utf-8') as f:
-                lines = f.readlines()
-            app_logs      = "".join(lines[-200:])
-        except Exception as e:
-            current_app.logger.error(f"Log okuma hatası: {e}")
-
-    for attr, path in [('app_logs', log_file), ('bot_logs', bot_log_file), ('security_logs', security_log_file), ('all_requests_logs', all_requests_log_file)]:
-        if path and os.path.exists(path):
-            try:
-                with open(path, 'r', encoding='utf-8') as f:
-                    locals()[attr]  # noqa — just referencing; assignment below
-                    val = "".join(f.readlines()[-200:])
-                if attr == 'app_logs':         app_logs           = val
-                elif attr == 'bot_logs':         bot_logs           = val
-                elif attr == 'security_logs':    security_logs      = val
-                elif attr == 'all_requests_logs': all_requests_logs = val
-            except Exception as e:
-                current_app.logger.error(f"{attr} okuma hatası: {e}")
-
     if request.headers.get('X-Requested-With') == 'XMLHttpRequest':
-        return jsonify({
-            'app_logs':           app_logs           or 'Log verisi bulunamadı.',
-            'bot_logs':           bot_logs           or 'Bot log verisi bulunamadı.',
-            'security_logs':      security_logs      or 'Güvenlik log verisi bulunamadı.',
-            'all_requests_logs':  all_requests_logs  or 'Tüm istekler log verisi bulunamadı.',
-            'stats':              stats,
-        })
-
-    return render_template('admin/logs.html',
-                           app_logs=app_logs,
-                           bot_logs=bot_logs,
-                           security_logs=security_logs,
-                           all_requests_logs=all_requests_logs,
-                           stats=stats)
+        from app.services.log_viewer import snapshot
+        return jsonify(snapshot(current_app.config))
+    return render_template('admin/logs.html')
 
 
 @views_bp.route('/admin/botlar')
@@ -930,13 +945,15 @@ def prime_number():
 
 @views_bp.route('/embed/kart/<kind>', defaults={'embedded': True})
 @views_bp.route('/masaustu/<kind>')
-def desktop_card(kind, embedded=False):
+def desktop_card(kind, embedded=False, location=None):
     if kind not in ('vakitler', 'icerik', 'dini', 'milli', 'kible'):
         abort(404)
     zone = ZoneInfo('Europe/Istanbul')
     context = dict(embedded=embedded, light=embedded and request.args.get('theme') == 'light')
     if kind == 'vakitler':
-        city = normalize_city_name(request.args.get('sehir', 'Ankara')[:80])
+        # Bazı eski iframe adresleri HTML kaçışıyla doğrudan paylaşılmış.
+        legacy_city = request.args.get('sehir') or (request.args.get('amp;sehir') if embedded else None)
+        city = location or normalize_city_name((legacy_city or 'Ankara')[:80])
         country = (request.args.get('ulke') or get_country_for_city(city) or 'TR').upper()
         if not city or not is_latin_only(city) or not re.fullmatch('[A-Z]{2}', country):
             abort(400)
@@ -1084,10 +1101,10 @@ def serve_sitemap():
     sehirler = UserService.get_sehirler('ALL')
     for s in sehirler:
         country = get_country_for_city(s)
-        pages.append({'loc': url_for('views.sehir_sayfasi', sehir=s, _external=True),
+        pages.append({'loc': location_url(s, _external=True),
                       'lastmod': datetime.now().strftime('%Y-%m-%d'), 'priority': '0.9'})
         if country == 'TR':
-            pages.append({'loc': url_for('views.imsakiye_detay', sehir=s, _external=True),
+            pages.append({'loc': location_url(s, calendar=True, _external=True),
                           'lastmod': datetime.now().strftime('%Y-%m-%d'), 'priority': '0.7'})
 
     for guide in get_guide_summaries():

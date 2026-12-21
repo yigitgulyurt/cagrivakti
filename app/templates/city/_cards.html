@@ -1,8 +1,8 @@
-{% macro grid(names, id) -%}
+{% macro grid(names, id, province=None) -%}
 <div class="city-grid" id="{{ id }}">
 {% for city in names -%}
     {% set code = countries[city] -%}
-    <a class="city-card content-loaded" href="{{ url_for(endpoint, sehir=city, country=code) }}" data-city="{{ city }}" data-code="{{ code }}" data-country="{{ country_names.get(code, code) }}">
+    <a class="city-card content-loaded" href="{{ location_url(city, code, calendar=not show_times) }}" data-city="{{ city }}" data-parent="{{ get_display_name(province) if province else '' }}" data-code="{{ code }}" data-country="{{ country_names.get(code, code) }}">
         <div class="city-name">{{ get_display_name(city) }}</div>
         {% if code != "TR" %}<small class="cv-country">{{ country_names.get(code,code) }}</small>{% endif %}
         {% if show_times -%}
@@ -21,7 +21,7 @@
 </div>
 {%- endmacro %}
 
-{% set endpoint = 'views.sehir_sayfasi' if show_times else 'views.imsakiye_detay' %}
+
 <noscript><style>.category-content { display: block !important; } .category-tabs, .search-container { display: none; }</style></noscript>
 {% if show_times %}
 <section class="category-content active" id="biggest">
@@ -32,6 +32,10 @@
     {% for region, names in regions.items() %}
     <h2 class="region-title">{{ region }} Bölgesi</h2>
     {{ grid(names, 'region-' ~ loop.index) }}
+    {% for province in names if province in districts %}
+    <h3 class="region-title">{{ get_display_name(province) }} ilçeleri</h3>
+    {{ grid(districts[province], 'districts-' ~ province, province) }}
+    {% endfor %}
     {% endfor %}
 </section>
 <section class="category-content" id="countries">

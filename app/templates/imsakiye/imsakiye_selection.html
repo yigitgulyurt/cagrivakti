@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% set show_times = false %}
 
-{% block title %}İmsakiye {{ current_year }} - İl Seçimi | Çağrı Vakti{% endblock %}
+{% block title %}İmsakiye {{ current_year }} - İl ve İlçe Seçimi | Çağrı Vakti{% endblock %}
 
 {% block brand_text %}İMSAKİYE {{ current_year }}{% endblock %}
 
@@ -14,7 +14,7 @@
         </div>
         <div class="search-container">
             <svg class="icon search-icon"><use xlink:href="{{ sprite_url }}#fa-search"></use></svg>
-            <input type="search" class="search-box" aria-label="Şehir veya ülke ara" placeholder="Şehir veya ülke ara">
+            <input type="search" class="search-box" aria-label="İl, ilçe veya ülke ara" placeholder="İl, ilçe veya ülke ara">
         </div>
     </header>
 

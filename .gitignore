@@ -74,3 +74,33 @@ temp_backup/
 cagrivakti_project_backup_*.tar.gz
 
 TELEGRAM_BOT_GELISTIRMELER.md
+# Yerel çalışma dosyaları ve sohbet ekleri
+/.codex-attachments/
+/git
+/.pytest_cache/
+/.coverage
+/htmlcov/
+*.log
+*.log.*
+*.sock
+*.db-wal
+*.db-shm
+*.db-journal
+*.sqlite3-wal
+*.sqlite3-shm
+/instance/*
+!/instance/.gitkeep
+
+# Derlenen web dosyaları ve geçici paylaşım klasörleri
+/app/static/.webassets-cache/
+/app/static/gecici/
+/app/static/data/????????????????????????????????/
+
+# Site dışında kullanılan tanıtım paketleri ve medya
+/tanitim/
+
+# Yerel imzalama anahtarları
+*.jks
+*.keystore
+*.p12
+*.key

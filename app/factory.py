@@ -14,7 +14,7 @@ from app.config.release import ReleaseConfig as Config
 from app.services.year_cache import YearCache
 from app.error_handlers import register_error_handlers
 from app.middleware import setup_middleware
-from app.logging_config import setup_logging, setup_api_logging, setup_security_logging, setup_all_requests_logging
+from app.logging_config import setup_logging
 
 def create_app(config_class=Config):
     # .env dosyasını yükle
@@ -82,6 +82,7 @@ def create_app(config_class=Config):
         }
     })
     
+    setup_logging(app)
     db.init_app(app)
     migrate.init_app(app, db)
     cache.init_app(app)
@@ -91,14 +92,13 @@ def create_app(config_class=Config):
     limiter.init_app(app)
     Minify(app=app, html=False, js=False, cssless=True)
 
-    setup_logging(app)
 
     @app.before_request
     def ensure_uid():
         try:
             g.user_uid = '-'
             uid = request.cookies.get('cv_uid')
-            if uid and all(c in '0123456789abcdefABCDEF' for c in uid):
+            if uid and len(uid)==16 and all(c in '0123456789abcdefABCDEF' for c in uid):
                 g.user_uid = uid
             else:
                 # Yeni uid oluştur ama çerezi after_request'te ayarlayacağız
@@ -106,6 +106,9 @@ def create_app(config_class=Config):
         except Exception:
             g.user_uid = '-'
 
+    from app.services.traffic import install
+    if not app.testing:
+        install(app)
     setup_middleware(app)
     register_error_handlers(app)
 
@@ -120,9 +123,6 @@ def create_app(config_class=Config):
     app.register_blueprint(og_bp)
     app.register_blueprint(views_bp)
 
-    setup_api_logging(app)
-    setup_security_logging(app)
-    setup_all_requests_logging(app)
     
     @app.after_request
     def add_header(response):

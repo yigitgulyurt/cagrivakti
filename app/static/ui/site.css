@@ -18,7 +18,8 @@ body[data-page] .nav-brand {
     font-weight:750; letter-spacing:-.8px; color:var(--text); white-space:nowrap;
 }
 .navbar .nav-brand .icon { color:var(--primary); width:30px; height:30px; fill:currentColor }
-.cv-primary { display:flex; gap:clamp(16px,2.1vw,32px); margin-left:auto; align-items:center }
+.cv-countdown-slot { display:flex; flex:1 1 0; min-width:0; justify-content:center; align-items:center }
+.cv-primary { flex-shrink:0; display:flex; gap:clamp(16px,2.1vw,32px); margin-left:auto; align-items:center }
 .cv-primary a { font-size:14px; font-weight:550; color:#d2dfe6; text-decoration:none }
 .cv-primary a:is(:hover,[aria-current]) { color:var(--primary) }
 body[data-page] .navbar .nav-toggle {
@@ -42,6 +43,7 @@ body[data-page] .navbar .nav-link {
 .navbar .nav-link:hover { background:var(--hover-color) }
 #navbar-vakit-countdown > div {animation:none!important}
 @media(max-width:1100px){
+    .cv-countdown-slot { display:contents }
     .cv-primary { display:none }
     body[data-page] .navbar { justify-content:space-between; height:66px; gap:8px }
     .navbar .nav-toggle { margin-left:auto }

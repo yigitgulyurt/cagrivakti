@@ -1,3 +1,4 @@
+from app.services.locations import CITY_ALIAS_MAPPING
 from flask import Blueprint, jsonify, request, current_app, abort, render_template
 import logging
 
@@ -128,7 +129,7 @@ def restrict_to_main_domain(f):
             
         # Eğer hiçbir şart sağlanmazsa erişimi engelle
         sec = logging.getLogger('security_logger')
-        sec.warning(f"Unauthorized API access blocked | ip={request.remote_addr} path={request.full_path} referer={referer} origin={origin}")
+        sec.warning("Unauthorized API access blocked")
         return jsonify({"error": "Unauthorized access. This API is restricted to cagrivakti.com.tr"}), 403
         
     return decorated_function
@@ -173,11 +174,12 @@ def sehirleri_ara():
 @api_bp.route('/sehir/suanki_zaman')
 @restrict_to_main_domain
 def sehir_suanki_zaman():
-    sehir = request.args.get('sehir')
+    raw = request.args.get('sehir', '').strip()
+    if not raw:
+        return jsonify({'error': 'Şehir bilgisi gerekli'}), 400
+    sehir = CITY_ALIAS_MAPPING.get(raw) or CITY_ALIAS_MAPPING.get(raw.lower())
     if not sehir:
-        response = jsonify({'error': 'Sehir bilgisi gerekli'}), 400
-    if not is_latin_only(sehir):
-        response = jsonify({'error': 'Gecersiz karakter iceren sehir ismi'}), 400
+        return jsonify({'error': 'Geçersiz şehir adı'}), 400
     country_code = get_country_for_city(sehir)
     timezone = get_timezone_for_city(sehir, country_code)
     from pytz import timezone as pytz_timezone

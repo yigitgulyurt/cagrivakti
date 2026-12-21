@@ -1,236 +1,52 @@
 {% extends "base.html" %}
-
-{% block title %}Neden Biz? | Çağrı Vakti{% endblock %}
-
-{% block brand_text %}NEDEN BİZ?{% endblock %}
-
+{% block title %}Neden Çağrı Vakti? | Namaz vakitleri ve imsakiye{% endblock %}
+{% block brand_text %}Neden Biz?{% endblock %}
 {% block extra_css %}
 <style>
-    .comparison-container {
-        max-width: 1000px;
-        margin: 60px auto;
-        padding: 0 20px;
-        user-select: none;
-    }
-    .hero-section {
-        text-align: center;
-        margin-bottom: 60px;
-    }
-    .hero-section h1 {
-        font-size: 3rem;
-        color: var(--primary);
-        margin-bottom: 20px;
-        font-weight: 800;
-    }
-    .hero-section p {
-        font-size: 1.2rem;
-        color: var(--gray);
-        max-width: 700px;
-        margin: 0 auto;
-    }
-    .comparison-grid {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 30px;
-        margin-top: 40px;
-    }
-    .comp-card {
-        background: var(--card-bg);
-        padding: 40px;
-        border-radius: 24px;
-        border: 1px solid rgba(255, 255, 255, 0.05);
-        transition: var(--transition);
-    }
-    .comp-card.our-site {
-        border-color: var(--primary);
-        position: relative;
-        overflow: hidden;
-    }
-    .comp-card.our-site::before {
-        content: 'BİZİM SİTEMİZ';
-        position: absolute;
-        top: 20px;
-        right: -50px;
-        background: var(--primary);
-        color: var(--dark);
-        padding: 5px 40px;
-        transform: rotate(45deg);
-        font-size: 0.8rem;
-        font-weight: 800;
-    }
-    .comp-card h3 {
-        font-size: 1.8rem;
-        margin-bottom: 25px;
-        display: flex;
-        align-items: center;
-        gap: 15px;
-    }
-    .comp-list {
-        list-style: none;
-        padding: 0;
-    }
-    .comp-list li {
-        margin-bottom: 20px;
-        display: flex;
-        gap: 15px;
-        line-height: 1.5;
-    }
-    .comp-list li svg {
-        flex-shrink: 0;
-        margin-top: 4px;
-    }
-    .check-icon { color: #10b981; }
-    .cross-icon { color: #ef4444; }
-
-    .why-content {
-        margin-top: 80px;
-    }
-    .why-item {
-        margin-bottom: 40px;
-    }
-    .why-item h4 {
-        color: var(--primary);
-        font-size: 1.5rem;
-        margin-bottom: 15px;
-        font-weight: 600;
-    }
-    .why-item p {
-        color: var(--gray);
-        line-height: 1.8;
-        font-size: 1.1rem;
-    }
-
-    @media (max-width: 768px) {
-        .comparison-grid {
-            grid-template-columns: 1fr;
-        }
-        .hero-section h1 {
-            font-size: 2.2rem;
-        }
-    }
+.why {max-width:1100px;margin:clamp(18px,5vw,60px) auto;padding:0 16px 44px}
+.why-hero {position:relative;isolation:isolate;overflow:hidden;border-radius:28px;background:linear-gradient(125deg,#102e38,#15203e);padding:clamp(28px,5vw,62px);color:#fffbef}
+.why-hero::before {content:"";position:absolute;inset:0;z-index:-1;background:url('/static/ui/horizon.svg') right bottom/62% auto no-repeat;mask-image:linear-gradient(90deg,transparent 32%,black 68%)}
+.why-kicker {font-weight:700;font-size:13px;letter-spacing:.16em;color:#98e5d4}
+.why h1,.why h2 {font-family:'Crimson Pro',Georgia,serif;line-height:1.03;letter-spacing:-.025em;margin:16px 0}
+.why h1 {font-size:clamp(40px,4.8vw,54px);color:inherit}
+.why h1 span {color:#ffda92;display:block}
+.why p {font-size:16px;line-height:1.65;margin:0 0 22px}
+.why-hero p {max-width:430px;color:#e3eeee}
+.why-actions {display:flex;gap:12px;flex-wrap:wrap}
+.why-actions a {padding:14px 21px;border:1px solid #accacb80;border-radius:40px;font-weight:700;font-size:14px;color:white;background:#102434;text-decoration:none}
+.why-actions a:first-child {color:#102534;background:#ffda92;border-color:transparent}
+.why a:is(:hover,:focus-visible) {text-decoration:underline;text-underline-offset:4px}
+.why-grid {display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:22px}
+.why-grid article {padding:26px;border:1px solid var(--line);border-radius:22px;background:var(--panel)}
+.why-grid h2 {font-size:32px}
+.why-grid p {margin:0;color:inherit}
+.why-grid b {color:var(--primary);font-size:14px;letter-spacing:.12em}
+@media(max-width:900px){
+ .why-grid {grid-template-columns:1fr}
+ .why-hero {padding:26px 22px 142px}
+ .why-hero::before {background-size:340px auto;background-position:right bottom -32px;mask-image:linear-gradient(transparent calc(100% - 170px),black calc(100% - 112px))}
+ .why-actions a {padding:12px 15px}
+}
 </style>
 {% endblock %}
-
 {% block content %}
-<div class="comparison-container">
-    <div class="hero-section fade-in">
-        <h1>Yalın, Hızlı ve Odaklı</h1>
-        <p>İbadetinizi planlarken reklamlar arasında kaybolmanızı istemiyoruz.</p>
-    </div>
-
-    <div class="comparison-grid">
-        <!-- Bizim Sitemiz -->
-        <div class="comp-card our-site">
-            <h3 style="color: var(--primary);">
-                <svg class="icon"><use xlink:href="{{ sprite_url }}#fa-check-circle"></use></svg>
-                Çağrı Vakti
-            </h3>
-            <ul class="comp-list">
-                <li>
-                    <svg class="icon check-icon"><use xlink:href="{{ sprite_url }}#fa-check"></use></svg>
-                    <span>Sıfır reklam, sıfır dikkat dağınıklığı. Sadece ihtiyacınız olan bilgi.</span>
-                </li>
-                <li>
-                    <svg class="icon check-icon"><use xlink:href="{{ sprite_url }}#fa-check"></use></svg>
-                    <span>Çağdaş ve yalın arayüz ile vakitlere anında ulaşım.</span>
-                </li>
-                <li>
-                    <svg class="icon check-icon"><use xlink:href="{{ sprite_url }}#fa-check"></use></svg>
-                    <span>PWA desteği ile telefonunuza uygulama olarak yükleyebilme.</span>
-                </li>
-                <li>
-                    <svg class="icon check-icon"><use xlink:href="{{ sprite_url }}#fa-check"></use></svg>
-                    <span>Düşük veri kullanımı ve saniyeler içinde açılan hızlı yapı.</span>
-                </li>
-            </ul>
+<div class="why">
+    <section class="why-hero">
+        <div class="why-kicker">NEDEN ÇAĞRI VAKTİ?</div>
+        <h1>Bugünün vakitleri.<span>Bir ayın planı.</span></h1>
+        <p>Şehrinizi seçin, sıradaki namaz vaktine ne kadar kaldığını görün. İmsakiyede tüm ayı reklamsız takip edin.</p>
+        <div class="why-actions">
+            <a href="{{ url_for('views.sehir_secimi') }}">Şehir seç</a>
+            <a href="{{ url_for('views.imsakiye_secimi') }}">İmsakiyeyi aç</a>
         </div>
-
-        <!-- Haber Siteleri / Diğerleri -->
-        <div class="comp-card">
-            <h3 style="color: #ef4444;">
-                <svg class="icon"><use xlink:href="{{ sprite_url }}#fa-circle-xmark-solid"></use></svg>
-                Haber Siteleri
-            </h3>
-            <ul class="comp-list">
-                <li>
-                    <svg class="icon cross-icon"><use xlink:href="{{ sprite_url }}#fa-xmark"></use></svg>
-                    <span>Her yerden fırlayan, dikkatinizi dağıtan saldırgan reklamlar.</span>
-                </li>
-                <li>
-                    <svg class="icon cross-icon"><use xlink:href="{{ sprite_url }}#fa-xmark"></use></svg>
-                    <span>Çağrı vaktini görmek için onlarca gereksiz haber başlığını geçmek zorunda kalırsınız.</span>
-                </li>
-                <li>
-                    <svg class="icon cross-icon"><use xlink:href="{{ sprite_url }}#fa-xmark"></use></svg>
-                    <span>Sayfalarca kaydırma gerektiren, karışık ve yavaş yüklenen tasarım.</span>
-                </li>
-                <li>
-                    <svg class="icon cross-icon"><use xlink:href="{{ sprite_url }}#fa-xmark"></use></svg>
-                    <span>Taşınabilir aygıtlarda pil ve veri tüketen ağır kod yapıları.</span>
-                </li>
-            </ul>
-        </div>
-    </div>
-
-    <div class="why-content">
-        <div class="why-item">
-            <h4>Diğer ezan vakti Sitelerinden Farkımız Nedir?</h4>
-            <p>
-                Genel ağda birçok ezab vakti sitesi bulabilirsiniz, ancak çoğu 2000'li yıllardan kalma tasarımlar, karmaşık menüler ve yavaş altyapılarla hizmet vermektedir. 
-                Bizim yaklaşımımız ise tamamen farklı:
-            </p>
-            <ul style="color: var(--gray); margin-top: 15px; list-style: none; padding-left: 0;">
-                <li style="margin-bottom: 15px; display: flex; gap: 10px;">
-                    <svg class="icon check-icon" style="flex-shrink:0; margin-top:5px;"><use xlink:href="{{ sprite_url }}#fa-check"></use></svg>
-                    <span><strong>Çağdaş Teknoloji:</strong> Diğer siteler her sayfa geçişinde tüm sayfayı yenilerken, biz en güncel web teknolojilerini kullanarak saniyeler içinde geçiş yapmanızı sağlıyoruz.</span>
-                </li>
-                <li style="margin-bottom: 15px; display: flex; gap: 10px;">
-                    <svg class="icon check-icon" style="flex-shrink:0; margin-top:5px;"><use xlink:href="{{ sprite_url }}#fa-check"></use></svg>
-                    <span><strong>Gizlilik Odaklı:</strong> Çoğu site arka planda onlarca izleyici (tracker) çalıştırarak verilerinizi adsız da olsa toplar. Bizde ise tek bir izleyici bile yoktur.</span>
-                </li>
-                <li style="margin-bottom: 15px; display: flex; gap: 10px;">
-                    <svg class="icon check-icon" style="flex-shrink:0; margin-top:5px;"><use xlink:href="{{ sprite_url }}#fa-check"></use></svg>
-                    <span><strong>Çevrimdışı Ulaşım:</strong> PWA desteğimiz sayesinde, internetiniz kesilse bile daha önce baktığınız vakitlere ulaşmaya devam edebilirsiniz.</span>
-                </li>
-                <li style="margin-bottom: 15px; display: flex; gap: 10px;">
-                    <svg class="icon check-icon" style="flex-shrink:0; margin-top:5px;"><use xlink:href="{{ sprite_url }}#fa-check"></use></svg>
-                    <span><strong>Gereksiz Karmaşadan Uzak:</strong> Diğer siteler onlarca gereksiz eklenti ve bağlantıyla doluyken, biz sadece ihtiyacınız olan vakitlere ve dini içeriklere odaklanıyoruz.</span>
-                </li>
-            </ul>
-        </div>
-
-        <div class="why-item">
-            <h4>Neden Haber Sitelerinden Uzak Durmalısınız?</h4>
-            <p>
-                Haber siteleri ezan vakitlerini bir "hizmet" olarak değil, daha fazla reklam gösterimi ve trafik elde etmek için bir "araç" olarak kullanır. 
-                Vakitlere bakmak istediğinizde karşınıza çıkan magazin haberleri, siyasi tartışmalar ve kendi kendine oynayan videolar, 
-                ibadet öncesi dinginliğinizi bozabilir.
-            </p>
-        </div>
-
-        <div class="why-item">
-            <h4>Bizim Farkımız Ne?</h4>
-            <p>
-                Biz sadece ezan vakitlerine ve dini içeriklere odaklanıyoruz. Sitemizi tasarlarken en büyük önceliğimiz "hız" ve "yalınlık" oldu. 
-                Gereksiz hiçbir JavaScript kütüphanesi ya da izleyici (tracker) kullanmıyoruz. Bu sayede hem özel yaşamınızı koruyor hem de 
-                en eski aygıtlarda bile akıcı bir deneyim sunuyoruz.
-            </p>
-        </div>
-
-        <div class="why-item">
-            <h4>Amacımız</h4>
-            <p>
-                Tek amacımız, Müslümanların ezan vakitlerine en doğru ve en temiz şekilde ulaşmasını sağlamaktır. 
-                Resmi Diyanet verilerini kullanarak, teknolojiyle maneviyatı en yalın noktada buluşturuyoruz.
-            </p>
-        </div>
-    </div>
-
-    <div style="text-align: center; margin-top: 40px;">
-        <a href="{{ url_for('views.sehir_secimi') }}" class="btn btn-primary">
-            <svg class="icon"><use xlink:href="{{ sprite_url }}#fa-map-marker-alt"></use></svg>
-            <span>İlini Seç ve Başla</span>
-        </a>
+    </section>
+    <div class="why-grid">
+        <article><b>01 / GÜNLÜK</b><h2>Sırada hangi vakit var?</h2>
+            <p>İmsaktan yatsıya kadar altı vakti tek ekranda görün. Geri sayım, seçtiğiniz şehrin yerel saatine göre ilerler.</p></article>
+        <article><b>02 / İMSAKİYE</b><h2>Hangi gün, saat kaçta?</h2>
+            <p>Haftalık, aylık veya yıllık görünümü seçin. Aynı sütundaki saatleri karşılaştırarak vakitlerin nasıl değiştiğini görün.</p></article>
+        <article><b>03 / RAMAZAN</b><h2>İftara ne kadar kaldı?</h2>
+            <p>Ramazan’da ana ekranda gece yarısından imsaka kadar sahur, imsaktan akşama kadar iftar sayacı görünür. Ramazan takviminde her günün saatlerini bulabilirsiniz.</p></article>
     </div>
 </div>
 {% endblock %}

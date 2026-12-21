@@ -201,7 +201,7 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='ui/site.css') }}" media="screen">
 </head>
 
-<body data-page="{{ request.endpoint.split('.')[-1] if request.endpoint else '' }}">
+<body data-page="{{ page_layout or (request.endpoint.split('.')[-1] if request.endpoint else '') }}">
 
     {# ================================================================
        INLINE SCRIPT: localStorage hygiene
@@ -265,16 +265,16 @@
             <span>Çağrı Vakti</span>
         </a>
 
+        <div class="cv-countdown-slot">
+            <div id="navbar-vakit-countdown" class="fade-in"
+                 style="display:none; font-size:.85rem; font-weight:600; color:var(--primary); white-space:nowrap;"></div>
+        </div>
+
         <div class="cv-primary">
             {% for endpoint, label in [('sehir_secimi','Şehirler'), ('imsakiye_secimi','İmsakiye'), ('kible_pusulasi','Kıble'), ('dini_gunler','Dini Günler'), ('bilgi_kosesi_liste','Bilgi Köşesi')] %}
             <a href="{{ url_for('views.' ~ endpoint) }}" {% if request.endpoint == 'views.' ~ endpoint %}aria-current="page"{% endif %}>{{ label }}</a>
             {% endfor %}
         </div>
-        {# Inline countdown shown when a city is saved #}
-        <div id="navbar-vakit-countdown"
-             class="fade-in"
-             style="display: none; margin-left: 15px; font-size: 0.85rem; font-weight: 600;
-                    color: var(--primary); white-space: nowrap;"></div>
 
         <button class="nav-toggle" id="navToggle" aria-controls="navLinks" aria-expanded="false" aria-label="Menüyü Aç/Kapat">
             <svg class="icon" aria-hidden="true"><use xlink:href="{{ sprite_url }}#fa-bars"></use></svg>

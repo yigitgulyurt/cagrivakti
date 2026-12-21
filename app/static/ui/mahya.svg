@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 420">
+ <radialGradient id="light"><stop stop-color="#ffdc8c" stop-opacity=".39"/><stop offset="1" stop-color="#ffbd60" stop-opacity="0"/></radialGradient>
+ <circle cx="310" cy="89" r="95" fill="url(#light)"/>
+ <path fill="#fff2be" d="M311 55a35 35 0 1 0 31 51 32 32 0 0 1-31-51"/>
+ <defs>
+  <filter id="glow" x="-15%" y="-50%" width="130%" height="200%">
+   <feGaussianBlur stdDeviation="2.2"/>
+   <feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
+ </defs>
+ <g fill="none" stroke="#ffcf72">
+  <path d="M387 74Q502 92 617 74M387 116Q502 136 617 116" opacity=".45"/>
+  <path d="M387 74Q502 92 617 74M387 116Q502 136 617 116" stroke-width="2.7" stroke-linecap="round" stroke-dasharray=".1 7"/>
+ </g>
+ <text x="502" y="110" text-anchor="middle" font-family="sans-serif" font-weight="bold" font-size="18" textLength="213" lengthAdjust="spacingAndGlyphs" fill="#ffedab" filter="url(#glow)">HOŞ GELDİN RAMAZAN</text>
+</svg>

@@ -6,7 +6,7 @@
     const normalize = value => value.toLocaleLowerCase('tr').replaceAll('ı', 'i')
         .normalize('NFD').replace(/[\u0300-\u036f]/g, '').replaceAll('-', ' ');
     const cards = [...document.querySelectorAll('.city-card')].map(card => ({
-        card, text: normalize([card.dataset.city, card.dataset.country,
+        card, text: normalize([card.dataset.city, card.dataset.country, card.dataset.parent,
                                card.querySelector('.city-name').textContent].join(' '))
     }));
 

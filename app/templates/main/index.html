@@ -374,7 +374,7 @@ function prevStep() {
     {% if preview_key %}
     <div style="text-align:center;margin:24px auto">
         <h2>Rainmeter önizlemesi</h2>
-        <iframe title="Örnek masaüstü kartı" src="/embed/kart/vakitler?demo={{ preview_key }}" width="420" height="228" style="border:0;max-width:100%"></iframe>
+        <iframe title="Örnek masaüstü kartı" src="/embed/sehir/Ankara/vakitler?demo={{ preview_key }}" width="420" height="228" style="border:0;max-width:100%"></iframe>
     </div>
     {% endif %}
     {% include 'main/_sections.html' %}
@@ -486,9 +486,13 @@ document.addEventListener('DOMContentLoaded', function () {
             const cityEl = document.getElementById('active-city-name');
             const names = {{ CITY_DISPLAY_NAME_MAPPING | tojson }};
             cityEl.textContent = names[city] || city;
-            const path = encodeURIComponent(city) + '?country=' + encodeURIComponent(country);
-            cityEl.href = '/sehir/' + path;
-            document.getElementById('city-schedule').href = '/imsakiye/' + path;
+            const parents = {{ district_parents | tojson }};
+            const province = Object.hasOwn(parents, city) && parents[city];
+            const path = (province ? '/ilce/' + encodeURIComponent(province) + '/' : '/sehir/') + encodeURIComponent(city);
+            const query = province ? '' : '?country=' + encodeURIComponent(country);
+            cityEl.href = path + query;
+            const schedule = new URL(path + '/imsakiye' + query, location.origin);
+            document.getElementById('city-schedule').href = schedule.href;
             document.getElementById('local-date').textContent = new Intl.DateTimeFormat('tr-TR', {
                 timeZone: tz, weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'
             }).format(nowAtCity());
@@ -497,7 +501,9 @@ document.addEventListener('DOMContentLoaded', function () {
             const link = document.getElementById('fasting-link');
             link.hidden = !fasting.day && !fasting.tomorrow;
             link.closest('.cv-sky').classList.toggle('fasting', !link.hidden);
-            link.href = '/imsakiye/' + path + '&tab=ramazan&yil=' + today.slice(0,4);
+            schedule.searchParams.set('tab', 'ramazan');
+            schedule.searchParams.set('yil', today.slice(0,4));
+            link.href = schedule.href;
             link.textContent = (fasting.day ? 'Ramazan · ' + fasting.day + '/' + fasting.total : 'Yarın ilk oruç') +
                 ' · İmsakiye →';
             const friday = new Date(today + 'T12:00:00Z').getUTCDay() === 5;

@@ -313,7 +313,40 @@ CITY_DISPLAY_NAME_MAPPING = {
 
 # Şehir isimlerini normalize etmek için alias eşlemesi (farklı yazımlar için)
 # Tüm canonical şehirleri global olarak sakla
-ALL_CANONICAL_CITIES = []
+# İl -> {vakit tablosundaki benzersiz konum kodu: görünen ilçe adı}
+DISTRICTS = {
+    "Ankara": {
+        "Akyurt": "Akyurt", "Altindag": "Altındağ", "Ayas": "Ayaş", "Bala": "Bala",
+        "Beypazari": "Beypazarı", "Camlidere": "Çamlıdere", "Cankaya": "Çankaya",
+        "Cubuk": "Çubuk", "Elmadag": "Elmadağ", "Etimesgut": "Etimesgut", "Evren": "Evren",
+        "Golbasi": "Gölbaşı", "Gudul": "Güdül", "Haymana": "Haymana",
+        "Kahramankazan": "Kahramankazan", "Kalecik": "Kalecik", "Kecioren": "Keçiören",
+        "Kizilcahamam": "Kızılcahamam", "Mamak": "Mamak", "Nallihan": "Nallıhan",
+        "Polatli": "Polatlı", "Pursaklar": "Pursaklar", "Sincan": "Sincan",
+        "Sereflikochisar": "Şereflikoçhisar", "Yenimahalle": "Yenimahalle",
+    },
+    "Corum": {"Iskilip": "İskilip"},
+}
+DISTRICT_PARENT = {}
+for province, districts in DISTRICTS.items():
+    for district, name in districts.items():
+        if district in CITY_DISPLAY_NAME_MAPPING:
+            raise ValueError(f"Tekrarlanan konum kodu: {district}")
+        DISTRICT_PARENT[district] = province
+        CITY_DISPLAY_NAME_MAPPING[district] = name
+
+# Diyanet'in ayrı takvim yayımlamadığı merkez ilçeler.
+PROVINCE_CALENDAR = {
+    "Altindag", "Cankaya", "Etimesgut", "Golbasi", "Kecioren",
+    "Mamak", "Pursaklar", "Sincan", "Yenimahalle",
+}
+
+
+def calendar_location(city):
+    return DISTRICT_PARENT[city] if city in PROVINCE_CALENDAR else city
+
+
+ALL_CANONICAL_CITIES = list(DISTRICT_PARENT)
 # Türkiye şehirleri
 ALL_CANONICAL_CITIES += [
     "Adana", "Adiyaman", "Afyonkarahisar", "Agri", "Aksaray", "Amasya", "Ankara", "Antalya", "Ardahan", "Artvin",
@@ -410,6 +443,12 @@ def build_city_alias_mapping():
         if display_no_tr_lower not in mapping:
             mapping[display_no_tr_lower] = canonical
 
+    for district, province in DISTRICT_PARENT.items():
+        city = CITY_DISPLAY_NAME_MAPPING.get(province, province)
+        name = CITY_DISPLAY_NAME_MAPPING[district]
+        for alias in (f"{city} {name}", f"{province} {district}", f"{name} ({city})"):
+            mapping[alias] = mapping[alias.lower()] = district
+            mapping[alias.lower().replace("i̇", "i")] = district
     return mapping
 
 CITY_ALIAS_MAPPING = build_city_alias_mapping()

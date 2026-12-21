@@ -1,0 +1,155 @@
+{% if (parent or sehir) in districts %}
+<style>
+    @media (prefers-reduced-motion: no-preference) {
+        @view-transition { navigation: auto; }
+        ::view-transition-group(root) { animation-duration: 160ms; }
+    }
+    .district-switch {
+        position:relative; z-index:20; display:flex; align-items:center; flex-wrap:wrap;
+        gap:.55rem; margin:1rem 0;
+    }
+    .district-menu summary {
+        cursor:pointer; display:flex; align-items:center; gap:.8rem; list-style:none;
+        padding:.55rem 1.1rem; border-radius:2rem; font-weight:600; font-size:.94rem;
+        background:#ffd38a; color:#10212b;
+    }
+    .district-menu summary::-webkit-details-marker { display:none; }
+    .district-menu summary::after {
+        content:""; width:.42rem; height:.42rem; border:solid currentColor;
+        border-width:0 2px 2px 0; transform:translateY(-2px) rotate(45deg);
+    }
+    .district-menu[open]:not(.closing) summary::after { transform:translateY(2px) rotate(225deg); }
+    .district-menu summary:hover { background:#ffe1af; }
+    .district-menu > div {
+        position:absolute; top:calc(100% + .5rem); left:0; box-sizing:border-box;
+        width:min(100%, 38rem); max-height:52vh; max-height:min(52dvh, 28rem);
+        overflow:auto; overscroll-behavior:contain; scrollbar-width:thin;
+        scrollbar-color:#57747d transparent; border-radius:1.15rem;
+        background:linear-gradient(140deg,#163541,#0e202b 75%); color:#edf6f8;
+        box-shadow:0 16px 44px #0007; border:1px solid #89dcca44;
+        display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%, 9rem),1fr));
+        gap:.25rem; padding:.55rem; transform-origin:top left;
+    }
+    .district-switch .district-menu a {
+        display:flex; align-items:center; min-height:44px; box-sizing:border-box;
+        font-size:.87rem; padding:.5rem .6rem; border-radius:.7rem; border-color:transparent;
+    }
+    .district-menu a:not([aria-current]):is(:hover,:focus-visible) { background:#ffffff12; }
+    .district-menu a[aria-current] { font-weight:700; }
+    .district-switch :focus-visible { outline:2px solid #8adecb; outline-offset:1px; }
+    @media (prefers-reduced-motion: no-preference) {
+        .district-menu summary::after { transition:transform 200ms ease; }
+        .district-switch a, .district-menu summary { transition:background-color 160ms, color 160ms; }
+        .district-menu[open] > div { animation:district-in 200ms cubic-bezier(.2,.8,.2,1); }
+        .district-menu.closing > div { animation:district-out 140ms ease-in forwards; pointer-events:none; }
+        @keyframes district-in { from { opacity:0; transform:translateY(-6px) scale(.985); } }
+        @keyframes district-out { to { opacity:0; transform:translateY(-4px) scale(.99); } }
+    }
+    .district-switch a {
+        position:relative; isolation:isolate; border:1px solid currentColor; border-radius:2rem;
+        padding:.5rem .95rem; text-decoration:none; color:inherit;
+    }
+    .district-switch a[aria-current] { color:#10212b; border-color:transparent; }
+    .district-switch a[aria-current]::before {
+        content:""; position:absolute; inset:-1px; border-radius:inherit; background:#ffd38a; z-index:-1;
+    }
+    .district-switch a:not([aria-current]):hover { color:#ffd38a; }
+    html.district-arrival body[data-page] .fade-in { animation:none !important; opacity:1; transform:none; }
+    body[data-page="sehir_sayfasi"] .breadcrumb-list { flex-wrap:nowrap; white-space:nowrap; overflow-x:auto; }
+</style>
+<script>
+(() => {
+    // Preserve the switcher's position even if the breadcrumb changes height.
+    const key = 'cv-district-switch';
+    try {
+        const saved = JSON.parse(sessionStorage.getItem(key));
+        sessionStorage.removeItem(key);
+        if (saved && saved.path === location.pathname && Date.now() - saved.at < 10000) {
+            document.documentElement.classList.add('district-arrival');
+            document.addEventListener('DOMContentLoaded', () => {
+                const nav = document.querySelector('.district-switch');
+                const restore = () => window.scrollBy({top:nav.getBoundingClientRect().top - saved.top, behavior:'instant'});
+                restore();
+                document.fonts.ready.then(restore);
+                if (saved.keyboard) nav.querySelector('summary, [aria-current]').focus({preventScroll:true});
+            }, {once:true});
+        }
+    } catch {}
+    document.addEventListener('DOMContentLoaded', () => {
+        const menu = document.querySelector('.district-menu');
+        if (!menu) return;
+        const trigger = menu.querySelector('summary');
+        const panel = menu.querySelector('div');
+        function close(onClosed) {
+            if (!menu.open || menu.classList.contains('closing')) return;
+            menu.classList.add('closing');
+            const finish = () => {
+                if (!menu.classList.contains('closing')) return;
+                menu.open = false;
+                menu.classList.remove('closing');
+                onClosed?.();
+            };
+            const exit = panel.getAnimations?.().find(a => a.animationName === 'district-out');
+            if (exit) exit.finished.then(finish, finish);
+            else finish();
+        }
+        trigger.addEventListener('click', event => {
+            if (!menu.open) return;
+            event.preventDefault();
+            if (!menu.classList.contains('closing')) close();
+            else menu.classList.remove('closing');
+        });
+        document.addEventListener('click', event => {
+            if (!menu.contains(event.target)) close();
+        });
+        document.addEventListener('focusin', event => {
+            if (!menu.contains(event.target)) close();
+        });
+        document.addEventListener('keydown', event => {
+            if (menu.open && event.key === 'Escape') {
+                close();
+                trigger.focus({preventScroll:true});
+            }
+        });
+        panel.addEventListener('click', event => {
+            const link = districtLink(event);
+            if (!link) return;
+            event.preventDefault();
+            if (menu.classList.contains('closing')) return;
+            if (link.hasAttribute('aria-current')) {
+                close();
+                trigger.focus({preventScroll:true});
+                return;
+            }
+            const destination = link.href;
+            close(() => {
+                rememberPosition(link, event.detail === 0);
+                window.location.assign(destination);
+            });
+        });
+    });
+
+    function districtLink(event) {
+        if (event.defaultPrevented || event.button || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
+        return event.target.closest('.district-switch a');
+    }
+
+    function rememberPosition(link, keyboard) {
+        try {
+            sessionStorage.setItem(key, JSON.stringify({
+                path:link.pathname, top:link.closest('.district-switch').getBoundingClientRect().top,
+                at:Date.now(), keyboard
+            }));
+        } catch {}
+    }
+
+    // Short lists use ordinary links without a dropdown.
+    document.addEventListener('click', event => {
+        const link = districtLink(event);
+        if (!link) return;
+        if (link.hasAttribute('aria-current')) return event.preventDefault();
+        rememberPosition(link, event.detail === 0);
+    });
+})();
+</script>
+{% endif %}

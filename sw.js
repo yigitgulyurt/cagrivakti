@@ -151,6 +151,7 @@ self.addEventListener('fetch', (event) => {
     if (event.request.method !== 'GET') return;
 
     const url = new URL(event.request.url);
+    if (url.pathname.startsWith('/admin')) return;
 
     if (url.origin === self.location.origin) {
         // Aynı simgenin her manifest okumasında yeniden doğrulanmasını önle.
@@ -305,12 +306,13 @@ self.addEventListener('fetch', (event) => {
                     const cleanResponse = await caches.match(url.pathname, { ignoreSearch: true });
                     if (cleanResponse) return cleanResponse;
 
-                    if (url.pathname.startsWith('/sehir/')) {
+                    const locationPage = /^\/(sehir|ilce)\//.test(url.pathname);
+                    if (locationPage && !url.pathname.endsWith('/imsakiye')) {
                         const sehirResponse = await caches.match('/sehir');
                         if (sehirResponse) return sehirResponse;
                     }
 
-                    if (url.pathname.startsWith('/imsakiye/')) {
+                    if (url.pathname.startsWith('/imsakiye/') || (locationPage && url.pathname.endsWith('/imsakiye'))) {
                         const imsakiyeResponse = await caches.match('/imsakiye');
                         if (imsakiyeResponse) return imsakiyeResponse;
                     }

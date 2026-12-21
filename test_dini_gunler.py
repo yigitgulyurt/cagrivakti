@@ -90,6 +90,16 @@ class CalendarTests(unittest.TestCase):
         self.assertEqual(data["end_date"], "2026-03-19")
         query.assert_called_once_with("Ankara", "TR", date(2026, 2, 19), date(2026, 3, 19))
 
+    def test_city_clock_inputs(self):
+        url = "/api/sehir/suanki_zaman"
+        for city in (None, "", "   ", "Ankara!", "xyzunknown"):
+            with self.subTest(city=city):
+                response = self.client.get(url, query_string={"sehir": city})
+                self.assertEqual(response.status_code, 400)
+                self.assertIn("error", response.json)
+        self.assertEqual(self.client.get(url+"?sehir=İstanbul").json["sehir"], "Istanbul")
+        self.assertEqual(self.client.get(url+"?sehir=london").json["timezone"], "Europe/London")
+
     @patch("app.routes.api.datetime")
     def test_city_clock(self, clock):
         clock.now.side_effect = [datetime(2026, 1, 1, 23, 59, 59), datetime(2026, 1, 2)]

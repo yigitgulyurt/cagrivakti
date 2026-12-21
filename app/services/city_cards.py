@@ -5,7 +5,7 @@ import pytz
 
 from app.extensions import db
 from app.models import EzanVakti
-from .locations import ALL_CANONICAL_CITIES, COUNTRY_NAME_MAPPING, get_country_for_city
+from .locations import PROVINCE_CALENDAR, calendar_location, DISTRICTS, ALL_CANONICAL_CITIES, COUNTRY_NAME_MAPPING, get_country_for_city
 
 
 FEATURED = """Istanbul Ankara Izmir Adana Bursa Gaziantep Konya Kayseri Antalya Diyarbakir
@@ -27,7 +27,7 @@ INTERNATIONAL = [city for city, code in COUNTRIES.items() if code != "TR"]
 
 
 def city_groups():
-    return dict(featured=FEATURED, regions=REGIONS, international=INTERNATIONAL,
+    return dict(districts=DISTRICTS, featured=FEATURED, regions=REGIONS, international=INTERNATIONAL,
                 countries=COUNTRIES, country_names=COUNTRY_NAME_MAPPING)
 
 
@@ -57,4 +57,8 @@ def card_times(now=None):
         use_next = bool(row.yatsi and local.strftime("%H:%M") >= row.yatsi
                         and tomorrow and tomorrow.imsak and tomorrow.imsak != "--:--")
         cards[city] = (tomorrow.imsak if use_next else row.imsak, row.aksam, use_next)
+    for district in PROVINCE_CALENDAR:
+        province = calendar_location(district)
+        if province in cards:
+            cards[district] = cards[province]
     return cards

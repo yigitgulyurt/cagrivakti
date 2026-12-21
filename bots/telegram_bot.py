@@ -1,7 +1,7 @@
 import os
 import sys
 import logging
-from logging.handlers import RotatingFileHandler
+from pathlib import Path
 import sqlite3
 import asyncio
 import pytz
@@ -53,9 +53,10 @@ def strip_html_tags(text):
 log_file = Config.TELEGRAM_LOG_FILE
 os.makedirs(os.path.dirname(log_file), exist_ok=True)
 
-import logging
-from logging.handlers import TimedRotatingFileHandler
-from app.logging_config import IstanbulFormatter, compress_rotator
+from app.logging_config import IstanbulFormatter, daily
+from app.services.traffic import visitor_code
+
+report_file = Path(log_file).with_suffix(".summary")
 
 # Özet veriler
 bot_stats = {
@@ -65,7 +66,9 @@ bot_stats = {
 
 def save_bot_report():
     try:
-        with open(log_file, 'w', encoding='utf-8') as f:
+        temp = report_file.with_suffix(f'.summary.{os.getpid()}.tmp')
+        with temp.open('w', encoding='utf-8') as f:
+            os.fchmod(f.fileno(), 0o600)
             now = datetime.now().strftime('%Y-%m-%d %H:%M:%S')
             f.write(f"--- TELEGRAM BOT RAPORU (Son Güncelleme: {now}) ---\n\n")
             
@@ -84,6 +87,7 @@ def save_bot_report():
                 sorted_users = sorted(bot_stats['users'].items(), key=lambda x: x[1]['count'], reverse=True)
                 for user_id, data in sorted_users:
                     f.write(f" User: {user_id:<12} | İşlem: {data['count']:<5} | Son: {data['last_seen']}\n")
+        temp.replace(report_file)
     except Exception as e:
         print(f"Log yazma hatası: {str(e)}")
 
@@ -106,12 +110,7 @@ logger = logging.getLogger('telegram_bot')
 logger.setLevel(logging.INFO)
 logger.propagate = False
 
-file_handler = TimedRotatingFileHandler(
-    log_file, when='midnight', interval=1,
-    backupCount=getattr(Config, 'LOG_RETENTION_DAYS', 7),
-    encoding='utf-8'
-)
-file_handler.rotator = compress_rotator
+file_handler = daily(log_file, Config.LOG_RETENTION_DAYS)
 formatter = IstanbulFormatter(
     '[%(asctime)s] %(levelname)s: %(message)s',
     datefmt='%Y-%m-%d %H:%M:%S'
@@ -129,17 +128,18 @@ logger.addHandler(report_handler)
 
 def log_user_action(user_id, db=None):
     now_str = datetime.now().strftime('%Y-%m-%d %H:%M:%S')
-    if user_id not in bot_stats['users']:
-        bot_stats['users'][user_id] = {'count': 0, 'last_seen': now_str}
-    bot_stats['users'][user_id]['count'] += 1
-    bot_stats['users'][user_id]['last_seen'] = now_str
-    
+    code = visitor_code(Config.SECRET_KEY, 'telegram:'+str(user_id))
+    logger.info('Etkileşim kod=%s', code)
+    user = bot_stats['users'].setdefault(code, {'count': 0})
+    user['count'] += 1
+    user['last_seen'] = now_str
+
     if db:
         try:
             db.update_user(user_id, last_active=datetime.now())
-        except:
-            pass
-            
+        except sqlite3.Error:
+            logger.exception("Son etkinlik güncellenemedi kod=%s", code)
+
     save_bot_report()
 
 logging.getLogger('httpx').setLevel(logging.WARNING)
@@ -160,6 +160,7 @@ class TelegramDB:
 
     def init_db(self):
         with self.get_connection() as conn:
+            conn.execute('BEGIN IMMEDIATE')
             conn.execute('''
                 CREATE TABLE IF NOT EXISTS users (
                     user_id INTEGER PRIMARY KEY,
@@ -172,7 +173,13 @@ class TelegramDB:
                     preferred_vakitler TEXT DEFAULT 'imsak,gunes,ogle,ikindi,aksam,yatsi'
                 )
             ''')
-            conn.commit()
+            # CREATE TABLE IF NOT EXISTS does not upgrade earlier installations.
+            columns = {row['name'] for row in conn.execute('PRAGMA table_info(users)')}
+            if 'last_active' not in columns:
+                conn.execute('ALTER TABLE users ADD COLUMN last_active TIMESTAMP')
+            if 'preferred_vakitler' not in columns:
+                conn.execute("""ALTER TABLE users ADD COLUMN preferred_vakitler
+                                TEXT DEFAULT 'imsak,gunes,ogle,ikindi,aksam,yatsi'""")
 
     def get_user(self, user_id):
         with self.get_connection() as conn:
@@ -192,7 +199,7 @@ class TelegramDB:
 
     def add_user(self, user_id):
         with self.get_connection() as conn:
-            conn.execute('INSERT OR IGNORE INTO users (user_id) VALUES (?)', (user_id,))
+            conn.execute('INSERT OR IGNORE INTO users (user_id, last_active) VALUES (?, CURRENT_TIMESTAMP)', (user_id,))
             conn.commit()
 
     def get_active_users(self):
@@ -1371,7 +1378,7 @@ class NamazBot:
                             await self._safe_send_message(context.bot, user['grup_id'], text)
                                 
                 except Exception as e:
-                    logger.error(f"Error in notification loop for user {user['user_id']}: {e}")
+                    logger.error("Bildirim hatası kod=%s hata=%s", visitor_code(Config.SECRET_KEY, "telegram:"+str(user["user_id"])), type(e).__name__)
         
         # Dini Günler Hatırlatıcıları
         try:
@@ -1425,7 +1432,7 @@ class NamazBot:
             return True
         except Exception as e:
             err_msg = str(e).lower()
-            logger.error(f"Could not send message to {chat_id}: {e}")
+            logger.error("Gönderim hatası kod=%s hata=%s", visitor_code(Config.SECRET_KEY, "telegram:"+str(chat_id)), type(e).__name__)
             if "bot was blocked" in err_msg or "chat not found" in err_msg or "user is deactivated" in err_msg:
                 self.db.set_user_inactive(chat_id)
                 logger.info(f"User {chat_id} deactivated. Notifications disabled.")
@@ -1435,12 +1442,9 @@ class NamazBot:
         """Hataları yakalar ve loglar."""
         err_str = str(context.error)
         
-        if "No item with that key" in err_str:
-            logger.warning(f"Ignored 'No item with that key' error. Update: {update}")
-            return
+        logger.error("Telegram update_id=%s error=%s", getattr(update, "update_id", "-"),
+                     type(context.error).__name__, exc_info=context.error)
 
-        logger.error(f"Update {update} caused error {context.error}")
-        
         if isinstance(update, Update) and update.effective_message:
             try:
                 if "Forbidden" not in err_str:

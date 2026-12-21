@@ -1,0 +1,23 @@
+{% set province = parent or sehir %}
+{% if province in districts %}
+<nav class="district-switch" aria-label="İl ve ilçe seçimi">
+    <strong>{{ get_display_name(province) }}</strong>
+    {% set compact = districts[province]|length > 6 %}
+    {% if compact %}
+    <details class="district-menu">
+        <summary>{{ get_display_name(sehir) if parent else 'Merkez' }} · İlçe seç</summary>
+        <div>
+    {% endif %}
+    {% for code in [province] + (districts[province]|list) %}
+    <a href="{{ location_url(code, calendar=calendar, yil=request.args.get('yil') if calendar else None, tab=request.args.get('tab') if calendar else None) }}"
+       {% if code == sehir %}aria-current="page"{% endif %}>
+        {{ 'Merkez' if code == province else districts[province][code] }}
+    </a>
+    {% endfor %}
+    {% if compact %}
+        </div>
+    </details>
+    {% endif %}
+    {% if uses_province_calendar(sehir) %}<small>{{ get_display_name(province) }} merkez vakitleri kullanılıyor.</small>{% endif %}
+</nav>
+{% endif %}

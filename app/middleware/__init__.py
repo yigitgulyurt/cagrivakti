@@ -1,16 +1,7 @@
 from flask import request, render_template, current_app, g
-import time
-import uuid
 
-# İç ağ IP'lerini tek bir kez loglamak için cache
-_internal_ip_cache = set()
-_internal_ip_cache_timeout = 3600  # 1 saat (saniye)
 
 def setup_middleware(app):
-    @app.before_request
-    def set_request_context():
-        g.request_id = uuid.uuid4().hex[:12]
-
     @app.before_request
     def check_instagram_browser():
         user_agent = request.headers.get('User-Agent', '').lower()
