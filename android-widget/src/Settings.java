@@ -29,14 +29,14 @@ public class Settings extends Activity {
         title.setTextColor(0xffffd18a);
         box.addView(title);
         TextView help = new TextView(this);
-        help.setText("Şehir seçimi namaz vakitleri içindir. Diğer kartlar Türkiye takvimini kullanır.");
+        help.setText("İl seçip merkez veya ilçeye dokunun. İlçe adını doğrudan da arayabilirsiniz. Seçim namaz vakitleri için geçerlidir.");
         help.setPadding(0,dp(12),0,dp(12));
         help.setTextColor(0xffc9dbe2);
         box.addView(help);
         TextView selected = new TextView(this);
         selected.setTextColor(0xff8adecb);
         selected.setTextSize(18);
-        selected.setText("Seçili şehir · "+Widget.city(this).split("\\|")[2]);
+        selected.setText("Seçili konum · "+Widget.city(this).split("\\|")[2]);
         box.addView(selected);
         AppWidgetManager mgr = getSystemService(AppWidgetManager.class);
         Button updates=new Button(this);
@@ -53,20 +53,25 @@ public class Settings extends Activity {
             box.addView(add);
         }
         EditText search = new EditText(this);
-        search.setHint("Şehir ara");
+        search.setHint("İl, ilçe veya şehir ara");
         search.setSingleLine();
         box.addView(search);
         ListView list = new ListView(this);
         box.addView(list,new LinearLayout.LayoutParams(-1,0,1));
         Map<String,String> cities = new LinkedHashMap<>();
+        Map<String,List<String>> districts = new HashMap<>();
         try (BufferedReader reader = new BufferedReader(new InputStreamReader(getAssets().open("cities.txt"),"UTF-8"))) {
             String line;
             while ((line=reader.readLine())!=null) {
                 String[] f=line.split("\\|");
-                cities.put(f[2]+" · "+f[1],line);
+                String name=f[2]+" · "+f[1];
+                cities.put(name,line);
+                int sep=f[2].indexOf(" › ");
+                if(sep>=0) districts.computeIfAbsent(f[2].substring(0,sep)+" · "+f[1],
+                        ignored -> new ArrayList<>()).add(name);
             }
         } catch(IOException ex) { help.setText("Şehirler okunamadı."); }
-        ArrayAdapter<String> adapter = new ArrayAdapter<>(this,android.R.layout.simple_list_item_1,new ArrayList<>(cities.keySet()));
+        ArrayAdapter<String> adapter = new ArrayAdapter<>(this,android.R.layout.simple_list_item_1,new ArrayList<>());
         list.setAdapter(adapter);
         search.addTextChangedListener(new android.text.TextWatcher(){
             public void beforeTextChanged(CharSequence s,int start,int count,int after){}
@@ -74,19 +79,40 @@ public class Settings extends Activity {
             public void afterTextChanged(android.text.Editable text){
                 String q=normalize(text.toString().trim());
                 adapter.clear();
-                for(String name:cities.keySet()) if(normalize(name).contains(q)) adapter.add(name);
+                for(String name:cities.keySet()) {
+                    if(q.isEmpty() && name.contains(" › ")) continue;
+                    if(normalize(name).contains(q)) adapter.add(name);
+                }
             }
         });
+        search.setText("");
         list.setOnItemClickListener((parent,v,pos,id)->{
             String name=adapter.getItem(pos);
-            getSharedPreferences("prefs",0).edit().putString("city",cities.get(name)).apply();
-            selected.setText("Seçili şehir · "+name);
-            sendBroadcast(new Intent(this,Widget.class).setAction("city"));
-            Toast.makeText(this,"Şehir kaydedildi",Toast.LENGTH_SHORT).show();
+            List<String> children=districts.get(name);
+            if(children==null){
+                saveLocation(cities.get(name),selected);
+                return;
+            }
+            String[] choices=new String[children.size()+1];
+            choices[0]="Merkez";
+            for(int j=0;j<children.size();j++){
+                String display=children.get(j);
+                choices[j+1]=display.substring(display.indexOf(" › ")+3,display.lastIndexOf(" · "));
+            }
+            new AlertDialog.Builder(this).setTitle(name.split(" · ")[0]+" · İlçe seç")
+                .setItems(choices,(dialog,index)->saveLocation(
+                    cities.get(index==0?name:children.get(index-1)),selected))
+                .setNegativeButton("Vazgeç",null).show();
         });
+    }
+    void saveLocation(String row, TextView selected){
+        getSharedPreferences("prefs",0).edit().putString("city",row).apply();
+        selected.setText("Seçili konum · "+row.split("\\|")[2]);
+        sendBroadcast(new Intent(this,Widget.class).setAction("city"));
+        Toast.makeText(this,"Konum kaydedildi",Toast.LENGTH_SHORT).show();
     }
     String normalize(String s){
         return java.text.Normalizer.normalize(s.toLowerCase(Locale.ROOT),java.text.Normalizer.Form.NFD)
-                .replaceAll("\\p{M}","").replace('ı','i');
+                .replaceAll("\\p{M}","").replace('ı','i').replaceAll("[^a-z0-9]", "");
     }
 }

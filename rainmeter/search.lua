@@ -33,10 +33,14 @@ function Update()
         last = input
         local key = normalize(input)
         matches, page = {}, 0
-        for index, name in ipairs(names) do
-            if name:find(key,1,true) then table.insert(matches,index) end
+        for index, entry in ipairs(names) do
+            local name, kind = entry[1], entry[2]
+            local visible = key ~= "" or kind == "city" or kind == "province"
+            if visible and not (kind == "province" and key == name) and name:find(key,1,true) then
+                table.insert(matches,index)
+            end
         end
-        local label = key=="" and "Sehir ara..." or "Ara: "..key
+        local label = key=="" and "Il veya ilce ara..." or "Ara: "..key
         if #matches==0 then label = "Sonuc yok: "..key end
         SKIN:Bang("!SetOption","Find","Text",label)
         SKIN:Bang("!UpdateMeter","Find")

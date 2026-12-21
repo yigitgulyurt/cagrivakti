@@ -5,7 +5,9 @@ import unicodedata
 
 
 def settings(cities, refresh):
-    rows = sorted(cities, key=lambda row: (row[1] != 'TR', row[0]))
+    provinces = {row[2].split(' › ')[0] for row in cities if ' › ' in row[2]}
+    codes = {name: code for code, country, name, _ in cities if country == 'TR'}
+    rows = sorted(cities, key=lambda row: (row[1] != 'TR', ' › ' in row[2], row[0]))
     parts = ["""[Rainmeter]
 Update=400
 AccurateText=1
@@ -48,9 +50,9 @@ Text={text}
         return ''.join(f'[!WriteKeyValue Variables {key} "{value}" "#@#Variables.inc"]'
                        for key, value in values.items()) + refresh + '[!Refresh]'
 
-    button('Title', 'Şehir ve boyut   •   Seçince kaydedilir', 14, 12, 316, gold=True)
+    button('Title', 'İl, ilçe ve boyut   •   Otomatik kayıt', 14, 12, 316, gold=True)
     button('Close', ' ×', 336, 12, 38, '[!DeactivateConfig]')
-    button('Current', '#Sehir#  ·  #Ulke#     /     #Width# × #Height# px', 14, 50, 360)
+    button('Current', '#Konum#  ·  #Ulke#     /     #Width# × #Height# px', 14, 50, 360)
     parts.append("""
 [Input]
 Measure=Plugin
@@ -70,16 +72,31 @@ DefaultValue=
 Measure=Script
 ScriptFile=#@#Search.lua
 """)
-    button('Find','Şehir ara...',14,90,260,'[!CommandMeasure Input "Query"]',gold=True)
+    button('Find','İl veya ilçe ara...',14,90,260,'[!CommandMeasure Input "Query"]',gold=True)
     button('Clear','Temizle',280,90,94,'[!SetVariable Query ""][!UpdateMeasure Search]',gold=True)
-    keys = []
-    for index, (city, country, display, _) in enumerate(rows, 1):
+    def fold(value):
+        return re.sub('[^a-z0-9]', '', unicodedata.normalize('NFKD',value.lower().replace('ı','i')))
+
+    entries = []
+    def option(label, query, group, action):
+        entries.append([fold(query), group])
+        button(f'City{len(entries)}', label, 14, 134, 178, action, 'Cities')
+        parts.append(f'ToolTipText={label}\n')
+
+    for city, country, display, _ in rows:
         if not re.fullmatch(r'[A-Za-z0-9._-]+', city) or not re.fullmatch('[A-Z]{2}', country):
             raise ValueError(city)
-        def fold(value):
-            return re.sub('[^a-z0-9]', '', unicodedata.normalize('NFKD',value.lower().replace('ı','i')))
-        keys.append(fold(city)+' '+fold(display))
-        button(f'City{index}',f'{display} · {country}',14,134,178,save(Sehir=city,Ulke=country),'Cities')
+        province, _, district = display.partition(' › ')
+        path = f'ilce/{codes[province]}/{city}' if district else f'sehir/{city}'
+        action = save(Sehir=city, Ulke=country, Konum=display, VakitYolu=path)
+        if display in provinces and country == 'TR':
+            option(display+'  ›  İlçeler', display, 'province',
+                   f'[!SetVariable Query "{city}"][!UpdateMeasure Search]')
+            option(display+' › Merkez', display+' Merkez', 'center', action)
+        elif district:
+            option(district+' · '+province, display, 'district', action)
+        else:
+            option(f'{display} · {country}', display, 'city', action)
     button('Prev','‹ Önceki',14,355,98,'[!CommandMeasure Search "Page(-1)"]',gold=True)
     button('Count','',118,355,152)
     button('Next','Sonraki ›',276,355,98,'[!CommandMeasure Search "Page(1)"]',gold=True)
@@ -90,4 +107,5 @@ ScriptFile=#@#Search.lua
         ('Boy −','Height',-10,170,650),('Boy +','Height',10,170,650)]):
         expr = f'(Min({high},Max({low},#{key}#{delta:+d})))'
         button(f'Adjust{j}',label,14+j*91,445,87,save(**{key:expr}))
-    return ''.join(parts), 'local names = {' + ','.join(map(json.dumps, keys)) + '}\n'
+    lua = ','.join('{'+json.dumps(key)+','+json.dumps(group)+'}' for key, group in entries)
+    return ''.join(parts), 'local names = {' + lua + '}\n'

@@ -1,14 +1,16 @@
 """Build from the bundled WebView DLLs or two explicitly supplied plugin files."""
 from settings import settings
+from release import VERSION, CODE, FILENAME
 import struct
 import sys
 from pathlib import Path
 from zipfile import ZipFile, ZIP_DEFLATED
 
 root = Path(__file__).resolve().parents[1]
-package = root / 'app/static/data/cagrivakti-widget.rmskin'
+directory = root / 'app/static/data'
+package = directory / FILENAME
 cards = [
-    ('Vakitler', 'vakitler', '/', 'Vakitleri aç'),
+    ('Vakitler', 'vakitler', '/#VakitYolu#', 'Vakitleri aç'),
     ('GununIcerigi', 'icerik', '/', 'Siteyi aç'),
     ('DiniGunler', 'dini', '/dini-gunler', 'Takvimi aç'),
     ('MilliGunler', 'milli', '/milli-gunler', 'Takvimi aç'),
@@ -18,7 +20,11 @@ plugins = ['Plugins/32bit/WebView.dll', 'Plugins/64bit/WebView.dll']
 if len(sys.argv) == 3:
     files = [Path(p).read_bytes() for p in sys.argv[1:]]
 else:
-    with ZipFile(package) as previous:
+    # A new release can reuse the previous package's bundled WebView DLLs.
+    versions = directory.glob('CagriVakti-Rainmeter-*.rmskin')
+    source = package if package.exists() else max(
+        versions, key=lambda p: tuple(map(int, p.stem.split('-')[-1].split('.'))))
+    with ZipFile(source) as previous:
         files = [previous.read(p) for p in plugins]
 for data, machine in zip(files, [0x14c, 0x8664]):
     offset = struct.unpack_from('<I', data, 60)[0]
@@ -29,10 +35,10 @@ with ZipFile(out, 'w', ZIP_DEFLATED) as archive:
     def write(path, text, encoding='utf-16'):
         archive.writestr(path, text.replace('\n', '\r\n').encode(encoding))
 
-    write('RMSKIN.ini', r"""[rmskin]
-Name=cagrivakti-widget
+    write('RMSKIN.ini', rf"""[rmskin]
+Name=Cagri Vakti - Rainmeter
 Author=yigitgulyurt.net.tr
-Version=2.3
+Version={VERSION}
 LoadType=Skin
 Load=cagrivakti\Menu\Menu.ini
 MinimumRainmeter=4.5.28.3936
@@ -41,6 +47,8 @@ MinimumWindows=10.0
     base = 'Skins/cagrivakti/'
     write(base+'@Resources/Variables.inc', """[Variables]
 Sehir=Ankara
+Konum=Ankara
+VakitYolu=sehir/Ankara
 Ulke=TR
 Width=420
 Height=228
@@ -73,7 +81,7 @@ LogSubstringErrors=0
 Measure=WebParser
 URL=[Release]
 StringIndex=1
-IfCondition=VersionCode > 203
+IfCondition=VersionCode > {code}
 IfTrueAction=[!HideMeter Hint][!ShowMeter Upgrade][!Redraw]
 IfFalseAction=[!HideMeter Upgrade][!ShowMeter Hint][!Redraw]
 
@@ -127,7 +135,7 @@ Text=Kartları açmak veya kapatmak için tıkla
     script = (root/'rainmeter/search.lua').read_text(encoding='utf8')
     write(base+'@Resources/Search.lua', keys + script, 'utf8')
     actions.extend([
-        ('Şehir ve boyut ayarları', r'[!ToggleConfig "cagrivakti\Ayarlar" "Ayarlar.ini"]'),
+        ('İl, ilçe ve boyut ayarları', r'[!ToggleConfig "cagrivakti\Ayarlar" "Ayarlar.ini"]'),
         ('Kartları yenile', refresh),
         ('Kurulum rehberi  ↗', '["https://cagrivakti.com.tr/rainmeter-rehber"]'),
     ])
@@ -149,7 +157,7 @@ MouseOverAction=[!SetOption {meter} SolidColor "49,78,102"][!UpdateMeter {meter}
 MouseLeaveAction=[!SetOption {meter} SolidColor "30,47,71"][!UpdateMeter {meter}][!Redraw]
 LeftMouseUpAction={action}
 """
-    write(base+'Menu/Menu.ini', menu)
+    write(base+'Menu/Menu.ini', menu.replace('{code}', str(CODE)))
     for folder, kind, path, label in cards:
         query = '?sehir=#Sehir#&ulke=#Ulke#' if kind == 'vakitler' else ''
         write(base+folder+'/'+folder+'.ini', f"""[Rainmeter]
@@ -217,3 +225,9 @@ with out.open('ab') as stream:
 with ZipFile(out) as check:
     assert check.testzip() is None
 out.replace(package)
+# Keep old static links usable without storing the same archive twice.
+alias = directory / 'cagrivakti-widget.rmskin'
+if alias.is_symlink() or not alias.exists():
+    tmp_link = alias.with_suffix('.link')
+    tmp_link.symlink_to(package.name)
+    tmp_link.replace(alias)
