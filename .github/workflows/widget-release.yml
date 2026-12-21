@@ -1,0 +1,36 @@
+name: Android 1.11 ve Rainmeter 2.4
+on:
+  push:
+    branches: [codex/android-1.11-rainmeter-2.4]
+    paths: [.github/workflows/widget-release.yml]
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Paketleri doğrula ve sürümleri yayımla
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd app/static/data
+          sha256sum --check <<'SUMS'
+          3dfb42f7ede9c6a7c96e4df74e1711007b59c080ea55db5bfe1cf6d3e4691045  CagriVakti-1.11.apk
+          8e69514d5d890b27180443bb18442655373207595f29e288cdc5d483f5ff6496  CagriVakti-Rainmeter-2.4.rmskin
+          SUMS
+          publish() {
+            local tag="$1" title="$2" file="$3" note="$4"
+            if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+              echo "$tag zaten mevcut."
+              return
+            fi
+            gh release create "$tag" "$file" --repo "$GITHUB_REPOSITORY" --target "0504acc656a138d5def8401bce8ae244a5204e27" \
+              --title "$title" --notes "$note" --latest=false
+          }
+          publish android-v1.11 'Çağrı Vakti • Android 1.11' CagriVakti-1.11.apk 'Android 8 ve üzeri için imzalı APK. Widget ayarlarında Ankara’nın 25 ilçesi ile Çorum’un İskilip ilçesini seçebilir veya ilçe adıyla arayabilirsiniz. Güncellerken önceki uygulamayı kaldırmanız gerekmez.'
+          publish rainmeter-v2.4 'Çağrı Vakti • Rainmeter 2.4' CagriVakti-Rainmeter-2.4.rmskin 'Windows 10 ve 11 için Rainmeter paketi. İl, ilçe ve boyut ayarlarından Ankara veya Çorum’u açarak merkez ya da ilçe seçin. Vakitleri aç bağlantısı seçili konuma gider. Rainmeter ve WebView2 gereklidir.'
