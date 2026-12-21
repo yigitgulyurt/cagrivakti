@@ -281,7 +281,7 @@ def sonraki_vakti_getir():
 
 @api_bp.route('/rainmeter-release')
 def rainmeter_release():
-    return current_app.response_class('203', mimetype='text/plain',
+    return current_app.response_class(str(current_app.config["RAINMETER_RELEASE"]["code"]), mimetype='text/plain',
                                       headers={'Cache-Control': 'public, max-age=3600'})
 
 

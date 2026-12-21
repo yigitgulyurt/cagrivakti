@@ -51,7 +51,7 @@
                 <summary>Widget nasıl eklenir?</summary>
                 <ol>
                     <li>İndirdiğiniz APK’yı açıp yükleyin.</li>
-                    <li>Çağrı Vakti’nde <b>Widget</b> bölümünü açın. Namaz vakitleri için şehrinizi seçin.</li>
+                    <li>Çağrı Vakti’nde <b>Widget</b> bölümünü açın. Ankara veya Çorum’a dokunup <b>Merkez</b> ya da ilçenizi seçin. İlçe adını doğrudan da arayabilirsiniz.</li>
                     <li><b>Widget seç ve ekle</b> düğmesine dokunup istediğiniz kartı seçin. Düğme yoksa ana ekrana basılı tutup Widget’lar menüsünden Çağrı Vakti’ni seçin.</li>
                 </ol>
             </details>
@@ -73,10 +73,10 @@
         </section>
     </div>
     <section data-devices="windows" id="rainmeter" style="margin-top:18px">
-        <small>WINDOWS 10 / 11 · RAINMETER PAKETİ 2.3</small>
+        <small>WINDOWS 10 / 11 · RAINMETER PAKETİ {{ config.RAINMETER_RELEASE.version }}</small>
         <h2>Masaüstü widget’ları</h2>
         <p>Namaz vakitleri, günün içeriği, dinî ve millî günler ile kıble kısayolunu masaüstünüze ekleyin. Rainmeter ve WebView2 gerekir.</p>
-        <a class="btn btn-primary install-link" href="/download-widget?v=2.3">RMSKIN indir</a>
+        <a class="btn btn-primary install-link" href="{{ url_for('views.download_widget', filename=config.RAINMETER_RELEASE.filename) }}">RMSKIN indir</a>
         <details id="rainmeter-guide">
             <summary>Rainmeter kurulumu ve widget ayarları</summary>
             <ol>
@@ -97,12 +97,12 @@
                 </li>
                 <li>
                     <strong>Çağrı Vakti paketini yükleyin.</strong>
-                    <p>Bu sayfadaki <b>RMSKIN indir</b> düğmesine tıklayın. İndirilen <b>cagrivakti-widget.rmskin</b> dosyasını çift tıklayarak açın. <b>WebView.dll</b> seçiliyse işareti koruyun ve <b>Install</b> düğmesine basın. WebView2 eksikse <a href="https://developer.microsoft.com/microsoft-edge/webview2/" target="_blank" rel="noopener">Microsoft WebView2 Runtime</a> kurulumunu tamamlayın.</p>
+                    <p>Bu sayfadaki <b>RMSKIN indir</b> düğmesine tıklayın. İndirilen <b>{{ config.RAINMETER_RELEASE.filename }}</b> dosyasını çift tıklayarak açın. <b>WebView.dll</b> seçiliyse işareti koruyun ve <b>Install</b> düğmesine basın. WebView2 eksikse <a href="https://developer.microsoft.com/microsoft-edge/webview2/" target="_blank" rel="noopener">Microsoft WebView2 Runtime</a> kurulumunu tamamlayın.</p>
                 </li>
                 <li>
                     <strong>Kartlarınızı seçin.</strong>
                     <p>Çağrı Vakti menüsünde bir kartın adına tıklayarak açın, tekrar tıklayarak kapatın. Menü açılmazsa Rainmeter yönetiminde <b>cagrivakti → Menu → Menu.ini</b> dosyasını seçip <b>Yükle</b> düğmesine basın.</p>
-                    <p><b>Şehir ve boyut ayarları</b> bölümünde şehir adının bir kısmını yazıp Enter’a basın. Şehrinizi seçin ve kart boyutunu ayarlayın. Değişiklikler otomatik kaydedilir.</p>
+                    <p><b>İl, ilçe ve boyut ayarları</b> bölümünde Ankara veya Çorum’u açıp merkezi ya da ilçenizi seçin. Doğrudan ilçe adını yazıp Enter’a da basabilirsiniz. Tüm illere dönmek için <b>Temizle</b> düğmesini kullanın. Değişiklikler otomatik kaydedilir.</p>
                 </li>
                 <li>
                     <strong>Masaüstünüzü düzenleyin.</strong>

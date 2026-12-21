@@ -1000,9 +1000,14 @@ def rainmeter_guide():
 
 
 @views_bp.route('/download-widget')
-def download_widget():
+@views_bp.route('/download-widget/<filename>')
+def download_widget(filename=None):
+    if filename is None:
+        filename = current_app.config['RAINMETER_RELEASE']['filename']
+    elif not re.fullmatch(r'CagriVakti-Rainmeter-[0-9]+\.[0-9]+\.rmskin', filename):
+        abort(404)
     directory = os.path.join(current_app.root_path, 'static', 'data')
-    return send_from_directory(directory, 'cagrivakti-widget.rmskin', as_attachment=True)
+    return send_from_directory(directory, filename, as_attachment=True)
 
 
 # @views_bp.route('/qr-okuyucu')
