@@ -46,6 +46,8 @@ MinimumRainmeter=4.5.28.3936
 MinimumWindows=10.0
 """, 'ascii')
     base = 'Skins/cagrivakti/'
+    logo = root / 'app/static/icons/android/android-launchericon-96-96.png'
+    archive.writestr(base+'@Resources/CagriVakti.png', logo.read_bytes())
     write(base+'@Resources/Variables.inc', """[Variables]
 Sehir=Ankara
 Konum=Ankara
@@ -108,10 +110,19 @@ Hidden=1
 Text=Yeni sürüm hazır · Güncelle
 LeftMouseUpAction={update}
 
+[BrandIcon]
+Meter=Image
+ImageName=#@#CagriVakti.png
+X=16
+Y=9
+W=34
+H=34
+PreserveAspectRatio=1
+
 [Title]
 Meter=String
 MeterStyle=Type
-X=18
+X=58
 Y=12
 Text=Çağrı Vakti
 FontSize=16
