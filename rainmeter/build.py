@@ -39,6 +39,7 @@ with ZipFile(out, 'w', ZIP_DEFLATED) as archive:
 Name=Cagri Vakti - Rainmeter
 Author=yigitgulyurt.net.tr
 Version={VERSION}
+VariableFiles=cagrivakti\@Resources\Variables.inc
 LoadType=Skin
 Load=cagrivakti\Menu\Menu.ini
 MinimumRainmeter=4.5.28.3936
@@ -53,14 +54,16 @@ Ulke=TR
 Width=420
 Height=228
 """)
-    menu = """[Rainmeter]
+    # Keep the command static. Never interpolate city names or web responses into it.
+    command = ' '.join((root/'rainmeter/update.ps1').read_text(encoding='utf8').splitlines())
+    menu = r"""[Rainmeter]
 Update=1000
 AccurateText=1
 @Include=#@#Variables.inc
 
 [Panel]
 Meter=Shape
-Shape=Rectangle 0,0,300,412,18 | Fill Color 14,26,48,252 | StrokeWidth 0
+Shape=Rectangle 0,0,300,450,18 | Fill Color 14,26,48,252 | StrokeWidth 0
 Shape2=Rectangle 14,269,272,1 | Fill Color 68,85,106 | StrokeWidth 0
 AntiAlias=1
 
@@ -85,6 +88,15 @@ IfCondition=VersionCode > {code}
 IfTrueAction=[!HideMeter Hint][!ShowMeter Upgrade][!Redraw]
 IfFalseAction=[!HideMeter Upgrade][!ShowMeter Hint][!Redraw]
 
+[InstallUpdate]
+Measure=Plugin
+Plugin=RunCommand
+Program=%SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe
+Parameter=-NoProfile -NonInteractive -Command "$installed={code}; {command}"
+State=Hide
+UpdateDivider=-1
+FinishAction=[!SetOption Action7 Text "Güncellemeleri kontrol et"][!UpdateMeter Action7][!Redraw]
+
 [Upgrade]
 Meter=String
 MeterStyle=Type
@@ -93,8 +105,8 @@ Y=46
 FontSize=10
 FontColor=255,211,138
 Hidden=1
-Text=Yeni sürüm hazır · Güncelle ↗
-LeftMouseUpAction=["https://cagrivakti.com.tr/rainmeter-rehber"]
+Text=Yeni sürüm hazır · Güncelle
+LeftMouseUpAction={update}
 
 [Title]
 Meter=String
@@ -134,9 +146,12 @@ Text=Kartları açmak veya kapatmak için tıkla
     write(base+'Ayarlar/Ayarlar.ini', panel)
     script = (root/'rainmeter/search.lua').read_text(encoding='utf8')
     write(base+'@Resources/Search.lua', keys + script, 'utf8')
+    update = ('[!SetOption Action7 Text "Güncelleme kontrol ediliyor…"]'
+              '[!UpdateMeter Action7][!Redraw][!CommandMeasure InstallUpdate "Run"]')
     actions.extend([
         ('İl, ilçe ve boyut ayarları', r'[!ToggleConfig "cagrivakti\Ayarlar" "Ayarlar.ini"]'),
         ('Kartları yenile', refresh),
+        ('Güncellemeleri kontrol et', update),
         ('Kurulum rehberi  ↗', '["https://cagrivakti.com.tr/rainmeter-rehber"]'),
     ])
     for index, (title, action) in enumerate(actions):
@@ -157,7 +172,7 @@ MouseOverAction=[!SetOption {meter} SolidColor "49,78,102"][!UpdateMeter {meter}
 MouseLeaveAction=[!SetOption {meter} SolidColor "30,47,71"][!UpdateMeter {meter}][!Redraw]
 LeftMouseUpAction={action}
 """
-    write(base+'Menu/Menu.ini', menu.replace('{code}', str(CODE)))
+    write(base+'Menu/Menu.ini', menu.replace('{code}', str(CODE)).replace('{update}', update).replace('{command}', command))
     for folder, kind, path, label in cards:
         query = '?sehir=#Sehir#&ulke=#Ulke#' if kind == 'vakitler' else ''
         write(base+folder+'/'+folder+'.ini', f"""[Rainmeter]

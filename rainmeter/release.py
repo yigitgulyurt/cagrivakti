@@ -1,5 +1,5 @@
 """Shared by the package builder, download page and Rainmeter update check."""
-MAJOR, MINOR = 2, 4
+MAJOR, MINOR = 2, 5
 VERSION = f'{MAJOR}.{MINOR}'
 CODE = MAJOR * 100 + MINOR
 FILENAME = f'CagriVakti-Rainmeter-{VERSION}.rmskin'

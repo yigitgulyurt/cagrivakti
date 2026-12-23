@@ -282,6 +282,17 @@ def sonraki_vakti_getir():
     result = PrayerService.get_next_vakit(sehir, country_code)
     return jsonify(result)
 
+@api_bp.route('/rainmeter-release.json')
+def rainmeter_package():
+    release = current_app.config['RAINMETER_RELEASE']
+    package = Path(current_app.static_folder) / 'data' / release['filename']
+    if not package.is_file():
+        abort(503)
+    response = jsonify(**release, sha256=hashlib.sha256(package.read_bytes()).hexdigest())
+    response.cache_control.no_store = True
+    return response
+
+
 @api_bp.route('/rainmeter-release')
 def rainmeter_release():
     return current_app.response_class(str(current_app.config["RAINMETER_RELEASE"]["code"]), mimetype='text/plain',
