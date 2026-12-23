@@ -24,7 +24,10 @@ jobs:
       - name: APK imzasını ve sürümünü doğrula
         run: |
           set -euo pipefail
-          tools=$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -1)
+          tools="$ANDROID_HOME/build-tools/35.0.0"
+          if [[ ! -x "$tools/apksigner" ]]; then
+            "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "build-tools;35.0.0"
+          fi
           export PATH="$tools:$PATH"
           python3 .github/scripts/android_release.py
       - name: GitHub Releases üzerinde yayımla
