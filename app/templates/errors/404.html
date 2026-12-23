@@ -1,17 +1,4 @@
 {% extends "errors/base.html" %}
-
-{% block title %}Sayfa Bulunamadı - 404 Hata{% endblock %}
-
-{% block error_code %}404{% endblock %}
-
-{% block error_icon %}
-<div class="error-icon float" style="color: var(--primary);">
-    <svg class="icon"><use xlink:href="{{ sprite_url }}#fa-mosque"></use></svg>
-</div>
-{% endblock %}
-
-{% block error_title %}Sayfa Bulunamadı{% endblock %}
-
-{% block error_message %}
-Aradığınız sayfa başka bir aleme taşınmış veya hiç var olmamış olabilir.
-{% endblock %}
+{% set code = 404 %}
+{% set heading = "Sayfa bulunamadı" %}
+{% set message = "Bağlantı değişmiş olabilir. Namaz vakitlerine ulaşmak için şehrinizi seçebilirsiniz." %}

@@ -34,17 +34,99 @@
         color: var(--text);
     }
 
-    #camera-feed {
-        position: fixed;
-        top: 0;
-        left: 0;
-        width: 100%;
-        height: 100%;
-        object-fit: cover;
-        z-index: 0;
-        opacity: 0.6;
-        display: none;
+    .direction-stage {
+        display:grid;
+        width:min(100%,400px);
+        margin:18px auto;
+        place-items:center;
     }
+    .direction-stage > * {
+        grid-area:1/1;
+        transition:opacity .28s ease, scale .32s ease;
+    }
+    .direction-stage .compass-wrapper {margin:0;animation:none}
+    .viewfinder {
+        opacity:0;
+        scale:.96;
+        pointer-events:none;
+        position:relative;
+        width:min(100%,400px);
+        height:var(--compass-size);
+        margin:0;
+        overflow:hidden;
+        border-radius:24px;
+        border:1px solid #ffd38b77;
+        background:#091a24;
+        color:white;
+    }
+    .camera-on .viewfinder {opacity:1;scale:1}
+    .camera-on .compass-wrapper {opacity:0;scale:.93}
+    @media (prefers-reduced-motion:reduce) {
+        .direction-stage > * {transition:none}
+    }
+    #camera-feed {width:100%;height:100%;object-fit:cover}
+    .sight {
+        position:absolute;
+        inset:0;
+        background:linear-gradient(#041219bb,transparent 30% 65%,#041219dd);
+        text-align:center;
+        padding:14px;
+        font-size:.8rem;
+        font-weight:700;
+    }
+    .sight::before {
+        content:"";
+        position:absolute;
+        inset:18% 0;
+        margin:auto;
+        width:2px;
+        background:white;
+        box-shadow:0 0 5px #000;
+    }
+    .ruler {
+        position:absolute;
+        top:50%;
+        left:9%;
+        width:82%;
+        height:12px;
+        background:repeating-linear-gradient(90deg,#fff 0 1px,transparent 1px 5%);
+        filter:drop-shadow(0 1px 2px #000);
+    }
+    #target-pin {
+        position:absolute;
+        top:0;
+        transform:translate(-50%,-40%);
+        padding:7px 12px;
+        border-radius:24px;
+        color:#081922;
+        background:var(--primary);
+    }
+    .sight small {position:absolute;bottom:14px;inset-inline:0;font-size:.8rem}
+    .qibla-page.aligned #target-pin {background:#86ead5}
+    #turn-guide {font-size:1.25rem;font-weight:750;color:var(--primary);font-variant-numeric:tabular-nums}
+    .qibla-page.aligned #turn-guide {color:#86ead5}
+    #compass-status {font-size:.87rem;margin:6px auto 14px;max-width:360px}
+    #camera-error {color:var(--primary);text-align:center;font-size:.86rem}
+    .qibla-page .stats-container {grid-template-columns:1fr 1fr 1.32fr;gap:6px}
+    .qibla-page .stat-card {padding:14px 2px}
+    .qibla-page .stat-card .label {font-size:.66rem;letter-spacing:0;text-transform:none}
+    .qibla-page .stat-card .value {font-size:clamp(.84rem,4vw,1.12rem)}
+    .qibla-page .qibla-warning {max-width:400px}
+    .qibla-page .compass-outer {
+        background:radial-gradient(circle,#1b424b,#0a202e 68%);
+        border-color:#89dfca55;
+        box-shadow:0 0 0 6px #7be8d00a,0 0 45px #62dac01a;
+    }
+    .qibla-page .is-aligned .compass-outer {border-color:#86ead5;box-shadow:0 0 32px #86ead540}
+    .qibla-page .compass-outer::after {
+        content:"";
+        position:absolute;
+        top:-9px;
+        border:6px solid transparent;
+        border-top:10px solid white;
+    }
+    .qibla-page #camera-toggle:disabled {display:none}
+    .qibla-page.tracking #camera-toggle:disabled {display:flex;opacity:.65}
 
     .qibla-content-overlay {
         position: relative;
@@ -553,14 +635,15 @@
 </div>
 
 <div class="qibla-page">
-    <video id="camera-feed" autoplay playsinline muted></video>
+
 
     <div class="qibla-content-overlay">
         <div class="qibla-header">
             <h1>Kıble Pusulası</h1>
-            <p>Pusulayı başlatın ve konumunuza erişim izni verin.</p>
+            <p>Düz tutunca pusula, dik tutunca izin verdiğiniz arka kamera açılır.</p>
         </div>
 
+        <div class="direction-stage">
         <div class="compass-wrapper" id="compass-wrapper">
             <div class="compass-outer">
                 <div class="compass-dial" id="compass-dial">
@@ -580,27 +663,38 @@
             </div>
         </div>
 
+        <div class="viewfinder" aria-hidden="true">
+            <video id="camera-feed" autoplay playsinline muted></video>
+            <div class="sight">Kamera yönü
+                <div class="ruler"><span id="target-pin">Kıble</span></div>
+                <small>Kıble işaretini orta çizgiye getirin</small>
+            </div>
+        </div>
+        </div>
+        <div id="turn-guide"></div>
+        <div id="compass-status" role="status" style="text-align:center"></div>
         <div class="action-group">
             <button id="permission-btn" class="btn-qibla">
                 <svg class="icon" style="width:20px;height:20px;"><use xlink:href="{{ sprite_url }}#fa-bolt"></use></svg>
                 Pusulayı Başlat
             </button>
-            <button id="camera-toggle" class="btn-qibla btn-secondary">
+            <button id="camera-toggle" disabled aria-pressed="false" class="btn-qibla btn-secondary">
                 <svg class="icon" style="width:20px;height:20px;"><use xlink:href="{{ sprite_url }}#fa-camera-solid"></use></svg>
-                Kamera Modu
+                <span>Kamera modu</span>
             </button>
         </div>
 
+        <div id="camera-error" role="alert"></div>
         <div class="stats-container">
             <div class="stat-card">
                 <span class="label">Pusula</span>
-                <span class="value" id="heading-val">0°</span>
+                <span class="value" id="heading-val">—</span>
             </div>
             <div class="stat-card">
                 <span class="label">Kıble Açısı</span>
                 <span class="value" id="qibla-val">--</span>
             </div>
-            <div class="stat-card full">
+            <div class="stat-card">
                 <span class="label">Kâbe’ye mesafe</span>
                 <span class="value" id="distance-val">-- km</span>
             </div>
@@ -609,11 +703,11 @@
         <div class="qibla-warning">
             <div class="warning-item">
                 <svg class="icon"><use xlink:href="{{ sprite_url }}#fa-circle-info"></use></svg>
-                <span><strong>Dikkat:</strong> En doğru sonuç için telefonunuzu dik tutunuz. <br> </span>
+                <span><strong>Dikkat:</strong> Kamera görüntüsü cihazınızda kalır. Telefonu düz tuttuğunuzda kamera kapanır. <br> </span>
             </div>
             <div class="warning-item">
                 <svg class="icon"><use xlink:href="{{ sprite_url }}#fa-circle-info"></use></svg>
-                <span><strong>Dikkat:</strong> Manyetik sapma ve cihaz hassasiyeti nedeniyle 1-3 derecelik farklar oluşabilir. En doğru sonuç için cihazınızı 8 çizerek kalibre ediniz.</span>
+                <span><strong>Dikkat:</strong> Kıble açısı gerçek kuzeye göredir. Manyetik sapma ve yakındaki metal eşyalar pusula yönünü etkileyebilir.</span>
             </div>
         </div>
 
@@ -639,20 +733,6 @@
     const cameraToggle = document.getElementById('camera-toggle');
 
     let userLat, userLon, qiblaAngle = 0;
-    let magneticDeclination = 0; // Manyetik sapma (varsayılan 0)
-
-    // Basit manyetik sapma tahmini (WMM modelinin çok basitleştirilmiş hali)
-    // Türkiye için genelde +5 ile +6 derece civarındadır.
-    function calculateDeclination(lat, lon) {
-        // Bu çok kaba bir tahmindir, ancak 0'dan iyidir.
-        // Gerçek dünyada WMM modeli kullanılır.
-        // Türkiye koordinatları için yaklaşık bir değer:
-        if (lat > 35 && lat < 45 && lon > 25 && lon < 45) {
-            return 6.0; // Türkiye için ortalama +6 derece (Doğuya sapma)
-        }
-        return 0;
-    }
-    let map = null;
     let stream = null;
     const KAABA = [21.4224779, 39.8251832];
 
@@ -661,31 +741,108 @@
         debugPanel.innerHTML = `[${now}] ${msg}<br>` + debugPanel.innerHTML;
     }
 
-    // Camera Toggle Logic
-    cameraToggle.onclick = async () => {
-        if (stream) {
-            stream.getTracks().forEach(track => track.stop());
-            cameraFeed.style.display = 'none';
-            stream = null;
-            logDebug("Kamera kapatıldı.");
+    const page = document.querySelector('.qibla-page');
+    const cameraError = document.getElementById('camera-error');
+    const guide = document.getElementById('turn-guide');
+    const pin = document.getElementById('target-pin');
+    let cameraRequest = 0;
+
+    let opening = false;
+    let upright = false;
+    let switchTimer;
+    let autoBlocked = false;
+    let dismissed = false;
+
+    function updateTilt(cosine) {
+        if (!Number.isFinite(cosine) || document.hidden || !sensorActive) return;
+        // Separate thresholds keep hand tremor from toggling the camera.
+        const vertical = Math.abs(cosine) < Math.cos(65 * Math.PI / 180);
+        const flat = Math.abs(cosine) > Math.cos(35 * Math.PI / 180);
+        if (flat) dismissed = false;
+        const change = upright ? flat : vertical;
+        if (!change) {
+            clearTimeout(switchTimer);
+            switchTimer = null;
+        } else if (!switchTimer) {
+            switchTimer = setTimeout(() => {
+                switchTimer = null;
+                upright = vertical;
+                if (!upright) closeCamera();
+                else if (!autoBlocked && !dismissed) openCamera();
+            }, 240);
+        }
+    }
+
+    function closeCamera() {
+        opening = false;
+        cameraRequest++;
+        stream?.getTracks().forEach(track => track.stop());
+        stream = null;
+        cameraFeed.srcObject = null;
+        page.classList.remove('camera-on');
+        cameraToggle.setAttribute('aria-pressed', 'false');
+        cameraToggle.querySelector('span').textContent = 'Kamera modu';
+        cameraToggle.disabled = !sensorActive || !navigator.mediaDevices?.getUserMedia;
+        createMarks();
+    }
+
+    cameraToggle.onclick = () => {
+        if (stream || opening) {
+            dismissed = true;
+            closeCamera();
         } else {
-            try {
-                stream = await navigator.mediaDevices.getUserMedia({ 
-                    video: { facingMode: 'environment' } 
-                });
-                cameraFeed.srcObject = stream;
-                cameraFeed.style.display = 'block';
-                logDebug("Kamera açıldı.");
-            } catch (err) {
-                logDebug("Kamera hatası: " + err.message);
-                alert("Kamera erişimi sağlanamadı.");
-            }
+            autoBlocked = dismissed = false;
+            openCamera();
         }
     };
 
+    async function openCamera() {
+        if (opening || stream || document.hidden || !navigator.mediaDevices?.getUserMedia) return;
+        opening = true;
+        const request = ++cameraRequest;
+        cameraError.textContent = '';
+        cameraToggle.querySelector('span').textContent = 'Vazgeç';
+        try {
+            const feed = await navigator.mediaDevices.getUserMedia({
+                video: { facingMode: { exact: 'environment' } }, audio: false
+            });
+            if (request !== cameraRequest || document.hidden) {
+                feed.getTracks().forEach(track => track.stop());
+                return;
+            }
+            stream = feed;
+            feed.getVideoTracks()[0].onended = () => {
+                if (stream === feed) closeCamera();
+            };
+            cameraFeed.srcObject = feed;
+            await cameraFeed.play();
+            if (request !== cameraRequest) return;
+            opening = false;
+            page.classList.add('camera-on');
+            cameraToggle.setAttribute('aria-pressed', 'true');
+            cameraToggle.querySelector('span').textContent = 'Kamerayı kapat';
+        } catch (error) {
+            if (request !== cameraRequest) return;
+            autoBlocked = true;
+            closeCamera();
+            cameraError.textContent = error.name === 'NotAllowedError'
+                ? 'Kamera izni verilmedi. Pusulayı kullanmaya devam edebilirsiniz.'
+                : 'Arka kamera açılamadı. Pusula çalışmaya devam ediyor.';
+        }
+    };
+    function pauseCamera() {
+        clearTimeout(switchTimer);
+        switchTimer = null;
+        upright = false;
+        closeCamera();
+    }
+    document.addEventListener('visibilitychange', () => {
+        if (document.hidden) pauseCamera();
+    });
+    window.addEventListener('pagehide', pauseCamera);
+
     function createMarks() {
-        const dialRect = dial.getBoundingClientRect();
-        let originY = dialRect.height / 2;
+        let originY = dial.offsetHeight / 2;
         
         // Eğer henüz render edilmediyse fallback kullan
         if (originY === 0) {
@@ -748,15 +905,12 @@
     }
 
     function updateStatus(text, type) {
-        // Durum çubuğu kaldırıldı, sadece log tutuyoruz
-        logDebug(`Status: ${text} (${type})`);
+        const status = document.getElementById('compass-status');
+        status.textContent = text;
+        status.style.color = type === 'error' ? 'var(--primary)' : '';
     }
 
-    function initMap(lat, lon) {
-        // Harita kaldırıldı
-    }
-
-    // Initialize Page (Show Button)
+    // Initialize on first visible load
     function initPage() {
         // Cihaz tespiti: Masaüstü ise hiç başlatma
         const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
@@ -771,28 +925,34 @@
             return;
         }
 
-        // Show start button
-        permBtn.style.display = 'flex';
-        updateStatus("Başlatmak için butona basın.", "active");
+        if (document.hidden) {
+            document.addEventListener('visibilitychange', function onVisible() {
+                if (document.hidden) return;
+                document.removeEventListener('visibilitychange', onVisible);
+                startCompass(true);
+            });
+        } else {
+            startCompass(true);
+        }
     }
 
-    // Start Compass Process (Called by Button)
-    async function startCompass() {
+    async function startCompass(automatic = false) {
         permBtn.style.display = 'none';
-        
-        // 1. iOS Permission Request (Must be first)
-        if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
+        updateStatus("Pusula başlatılıyor…", "active");
+
+        // Keep this call before any other await for browsers requiring a tap.
+        if (typeof window.DeviceOrientationEvent?.requestPermission === 'function') {
             try {
                 const state = await DeviceOrientationEvent.requestPermission();
-                logDebug(`iOS İzin Durumu: ${state}`);
                 if (state !== 'granted') {
-                    updateStatus("Sensör izni reddedildi.", "error");
+                    updateStatus(automatic ? "Pusula izni için başlat düğmesine dokunun."
+                        : "Tarayıcınızın hareket ve yön iznini kontrol edin.", "error");
                     permBtn.style.display = 'flex';
                     return;
                 }
-            } catch (err) {
-                logDebug(`iOS Sensör Hatası: ${err}`);
-                updateStatus("Sensör hatası.", "error");
+            } catch {
+                updateStatus(automatic ? "Pusulayı başlatmak için dokunun."
+                    : "Pusula izni alınamadı. Tarayıcı izinlerini kontrol edin.", "error");
                 permBtn.style.display = 'flex';
                 return;
             }
@@ -802,27 +962,28 @@
         updateStatus("Konum isteniyor...", "");
         logDebug("Geolocation başlatılıyor...");
         
+        if (!navigator.geolocation) {
+            updateStatus("Bu tarayıcı konum erişimini desteklemiyor.", "error");
+            return;
+        }
         navigator.geolocation.getCurrentPosition(position => {
             userLat = position.coords.latitude;
             userLon = position.coords.longitude;
             
             qiblaAngle = calculateQibla(userLat, userLon);
-            magneticDeclination = calculateDeclination(userLat, userLon);
-            logDebug(`Manyetik Sapma: ${magneticDeclination}°`);
-            
             const distance = calculateDistance(userLat, userLon, KAABA[0], KAABA[1]);
             
-            qiblaVal.textContent = Math.round(qiblaAngle) + '°';
+            qiblaVal.textContent = Math.round(qiblaAngle) % 360 + '°';
             distanceVal.textContent = Math.round(distance).toLocaleString() + ' km';
             
-            qiblaPointer.style.display = 'block';
+
             updateStatus("Sensörler başlatılıyor...", "active");
-            logDebug(`Konum tamam: ${userLat.toFixed(2)},${userLon.toFixed(2)}`);
+
             
             // 3. Activate Sensors
             activateSensors();
         }, error => {
-            updateStatus("Konum alınamadı. Tekrar deneyin.", "error");
+            updateStatus("Konum alınamadı. Konum iznini kontrol edip tekrar deneyin.", "error");
             logDebug(`Konum Hatası: ${error.message}`);
             permBtn.style.display = 'flex';
         }, { 
@@ -837,8 +998,18 @@
         startCompass();
     });
 
-    let lastHeading = 0;
     let sensorActive = false;
+    let sensor = null;
+    let timeoutId;
+    let deviceHeading = null;
+
+    function stopSensors() {
+        clearTimeout(timeoutId);
+        if (sensor) sensor.stop();
+        sensor = null;
+        window.removeEventListener('deviceorientationabsolute', handleOrientation, true);
+        window.removeEventListener('deviceorientation', handleOrientation, true);
+    }
 
     function activateSensors() {
         sensorActive = false;
@@ -847,27 +1018,26 @@
         // Modern AbsoluteOrientationSensor API (Android Chrome için en sağlam yol)
         if ('AbsoluteOrientationSensor' in window) {
             try {
-                const sensor = new AbsoluteOrientationSensor({ frequency: 60, referenceFrame: 'device' });
+                sensor = new AbsoluteOrientationSensor({ frequency: 60, referenceFrame: 'device' });
                 sensor.addEventListener('reading', () => {
-                    if (!sensorActive) {
-                        sensorActive = true;
-                        logDebug("Modern Sensör: Veri akışı başladı.");
-                        updateStatus("Pusula aktif (Modern).", "active");
-                    }
-                    // Quaternions to Euler (heading)
-                    const q = sensor.quaternion;
-                    // Standard formula for heading from quaternions
-                    let heading = Math.atan2(2 * (q[0] * q[1] + q[2] * q[3]), 1 - 2 * (q[1] * q[1] + q[2] * q[2])) * (180 / Math.PI);
-                    
-                    // Modern API typically gives values where 0 is North.
-                    // Let's ensure it's in 0-360 and matches standard direction
-                    heading = (360 - heading) % 360; 
-                    processHeading(heading);
+                    const q = sensor?.quaternion;
+                    if (!q || !Array.from(q).every(Number.isFinite)) return;
+                    const [x,y,z,w] = q;
+                    const cosine = 1 - 2 * (x*x + y*y);
+                    const rotation = screenRotation() * Math.PI / 180;
+                    // Project the screen top or rear camera axis into east/north.
+                    const [east,north] = Math.abs(cosine) < 0.707
+                        ? [-2*(x*z + w*y), 2*(w*x - y*z)]
+                        : [Math.sin(rotation)*(1-2*(y*y+z*z)) + Math.cos(rotation)*2*(x*y-w*z),
+                           Math.sin(rotation)*2*(x*y+w*z) + Math.cos(rotation)*(1-2*(x*x+z*z))];
+                    processHeading(Math.atan2(east,north)*180/Math.PI - screenRotation());
+                    updateTilt(cosine);
                 });
                 sensor.addEventListener('error', e => {
                     logDebug("Modern Sensör Hatası: " + e.error.name);
                     fallbackToLegacySensors();
                 });
+                timeoutId = setTimeout(fallbackToLegacySensors, 3000);
                 sensor.start();
                 logDebug("Modern Sensör başlatıldı.");
             } catch (err) {
@@ -880,90 +1050,91 @@
     }
 
     function fallbackToLegacySensors() {
-        logDebug("Standart dinleyicilere geçiliyor...");
+        stopSensors();
         window.addEventListener('deviceorientationabsolute', handleOrientation, true);
         window.addEventListener('deviceorientation', handleOrientation, true);
         
-        // Veri akışı kontrolü
-        setTimeout(() => {
-            if (!sensorActive) {
-                logDebug("KRİTİK: Hiçbir sensörden veri gelmiyor.");
-                updateStatus("Sensör yanıt vermiyor. Lütfen sayfayı Chrome veya Safari ile açın.", "error");
-            }
+        timeoutId = setTimeout(() => {
+            if (sensorActive) return;
+            stopSensors();
+            updateStatus("Kuzey yönü alınamadı. Pusula izinlerini kontrol edin veya kıble açısını kullanın.", "error");
+            permBtn.style.display = 'flex';
         }, 5000);
     }
 
     function handleOrientation(event) {
-        if (!sensorActive) {
-            sensorActive = true;
-            updateStatus("Pusula aktif.", "active");
-            logDebug(`Veri geldi! Alpha: ${Math.round(event.alpha)}`);
-        }
-
-        let heading = null;
-        
-        // iOS ve modern cihazlarda manyetik Kuzey
-        if (event.webkitCompassHeading !== undefined && event.webkitCompassHeading !== null) {
-            heading = event.webkitCompassHeading;
-        } else if (event.alpha !== null) {
-            // Android'de alpha değeri saat yönünün tersine artar.
-            // Pusula standartı olan saat yönüne çevirmek için 360'tan çıkarıyoruz.
-            heading = (360 - event.alpha) % 360;
-            
-            // Eğer cihaz 'absolute' değilse manyetik sapmayı düzelt
-            if (!event.absolute) {
-                heading = (heading + magneticDeclination + 360) % 360;
-            }
-        }
-
-        if (heading !== null) {
+        const beta = event.beta * Math.PI / 180;
+        const gamma = event.gamma * Math.PI / 180;
+        const cosine = Number.isFinite(event.beta) && Number.isFinite(event.gamma)
+            ? Math.cos(beta) * Math.cos(gamma) : NaN;
+        const heading = event.webkitCompassHeading;
+        if (Number.isFinite(heading) && heading >= 0 && heading < 360 && event.webkitCompassAccuracy !== -1) {
             processHeading(heading);
+        } else if (event.absolute && Number.isFinite(event.alpha)) {
+            const correction = Math.abs(cosine) < 0.707
+                ? Math.atan2(-Math.sin(gamma), Math.sin(beta)*Math.cos(gamma))*180/Math.PI - screenRotation()
+                : 0;
+            processHeading(360 - event.alpha + correction);
+        } else {
+            return;
         }
+        updateTilt(cosine);
+    }
+
+    function screenRotation() {
+        return window.screen.orientation?.angle ?? window.orientation ?? 0;
     }
 
     let currentVisualHeading = null;
+    let frame = null;
+    function processHeading(heading) {
+        if (!Number.isFinite(heading)) return;
+        if (!sensorActive) {
+            clearTimeout(timeoutId);
+            sensorActive = true;
+            page.classList.toggle('tracking', !!navigator.mediaDevices?.getUserMedia);
+            cameraToggle.disabled = !navigator.mediaDevices?.getUserMedia;
+            qiblaPointer.style.display = 'block';
+            updateStatus("Yönünüzü okla hizalayın.", "active");
+        }
+        deviceHeading = heading;
+        if (frame === null) frame = requestAnimationFrame(drawHeading);
+    }
 
-    function processHeading(targetHeading) {
-        targetHeading = (targetHeading + 360) % 360;
-        
-        if (currentVisualHeading === null) {
-            currentVisualHeading = targetHeading;
+    window.addEventListener('resize', () => {
+        if (deviceHeading !== null) processHeading(deviceHeading);
+    });
+
+    function drawHeading() {
+        frame = null;
+        const rotation = screenRotation();
+        const target = (deviceHeading + rotation + 360) % 360;
+        if (currentVisualHeading === null) currentVisualHeading = target;
+        const diff = (target - currentVisualHeading + 540) % 360 - 180;
+        if (Math.abs(diff) < 0.2) {
+            currentVisualHeading = target;
+        } else {
+            currentVisualHeading = (currentVisualHeading + diff * 0.2 + 360) % 360;
+            frame = requestAnimationFrame(drawHeading);
         }
 
-        // Shortest path interpolation (360-0 geçiş sorunu çözümü)
-        let diff = targetHeading - currentVisualHeading;
-        if (diff > 180) diff -= 360;
-        if (diff < -180) diff += 360;
-        
-        // Çok küçük hareketleri yok say (titreme engelleme)
-        if (Math.abs(diff) < 0.1) return;
-
-        // Yumuşatma faktörü (0.1 = çok akıcı, 0.3 = daha hızlı)
-        currentVisualHeading += diff * 0.15;
-        currentVisualHeading = (currentVisualHeading + 360) % 360;
-
-        // UI Update
-        requestAnimationFrame(() => {
-            headingVal.textContent = Math.round(currentVisualHeading) + '°';
-            
-            // Pusula kadranını döndür
-            dial.style.transform = `rotate(${-currentVisualHeading}deg)`;
-            
-            // Kıble okunu döndür
-            const relativeQibla = (qiblaAngle - currentVisualHeading + 360) % 360;
-            qiblaPointer.style.transform = `translate(-50%, -50%) rotate(${relativeQibla}deg)`;
-
-            // Hizalanma kontrolü
-            const alignmentDiff = Math.min(Math.abs(relativeQibla), 360 - Math.abs(relativeQibla));
-            if (alignmentDiff < 3) {
-                if (!wrapper.classList.contains('is-aligned')) {
-                    wrapper.classList.add('is-aligned');
-                    if (navigator.vibrate) navigator.vibrate([40, 30, 40]);
-                }
-            } else {
-                wrapper.classList.remove('is-aligned');
-            }
-        });
+        headingVal.textContent = Math.round(currentVisualHeading) % 360 + '°';
+        dial.style.transform = `rotate(${-currentVisualHeading}deg)`;
+        const relative = (qiblaAngle - currentVisualHeading + 360) % 360;
+        qiblaPointer.style.transform = `translate(-50%, -50%) rotate(${relative}deg)`;
+        const aligned = Math.min(relative, 360 - relative) < 3;
+        const turn = relative > 180 ? relative - 360 : relative;
+        const degrees = Math.round(Math.abs(turn));
+        const advice = aligned ? '✓ Kıble yönündesiniz' :
+            turn > 0 ? degrees + '° sağa dönün →' : '← ' + degrees + '° sola dönün';
+        if (guide.textContent !== advice) guide.textContent = advice;
+        pin.style.left = (50 + Math.max(-45, Math.min(45, turn))) + '%';
+        if (aligned !== wrapper.classList.contains('is-aligned')) {
+            wrapper.classList.toggle('is-aligned', aligned);
+            page.classList.toggle('aligned', aligned);
+            updateStatus(aligned ? 'Kıbleyle hizalandınız.' : 'Yönünüzü okla hizalayın.', 'active');
+            if (aligned && navigator.vibrate) navigator.vibrate([40, 30, 40]);
+        }
     }
     const userAgent = navigator.userAgent.toLowerCase();
     const isAndroid = /android/i.test(userAgent);

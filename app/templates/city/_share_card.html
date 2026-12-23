@@ -1,0 +1,34 @@
+<dialog id="cv-share" aria-labelledby="share-title">
+    <header><strong id="share-title">Vakitleri paylaş</strong><button type="button" aria-label="Kapat" data-close>×</button></header>
+    <div class="share-preview">
+        <img alt="{{ get_display_name(sehir) }} namaz vakitleri" hidden>
+        <span role="status"></span>
+    </div>
+    <div class="share-options">
+        <button type="button" data-download>PNG indir</button>
+        <button type="button" data-send disabled>Paylaş</button>
+    </div>
+    <div data-alternative hidden>
+        <p role="status"></p>
+        <input readonly aria-label="Vakit sayfası bağlantısı">
+        <button type="button" data-copy>Bağlantıyı kopyala</button>
+    </div>
+</dialog>
+<style>
+#cv-share{box-sizing:border-box;width:min(94vw,460px);margin:auto;padding:18px;background:#102531;color:#f3f9fa;border:1px solid #385564;border-radius:22px;max-height:96dvh;overflow:auto}
+#cv-share::backdrop{background:#031019cf;backdrop-filter:blur(5px)}
+#cv-share :is(header,.share-options){display:flex;align-items:center;gap:8px;justify-content:space-between}
+#cv-share header{position:static;padding:0;background:transparent;height:auto;font-size:1.1rem}
+#cv-share button{font:600 .9rem Montserrat,sans-serif;flex:1;cursor:pointer;padding:12px 4px;border:1px solid #ffffff26;border-radius:13px;background:#172f3c;color:#eef6fa}
+#cv-share [data-close]{flex:none;width:38px;padding:3px;font-size:1.45rem}
+#cv-share .share-preview{margin:14px auto 0;aspect-ratio:9/16;max-width:100%;display:grid;place-items:center;height:min(68dvh,680px,145vw);background:#071720;border-radius:14px;overflow:hidden;text-align:center}
+#cv-share .share-preview>*{grid-area:1/1}
+#cv-share img{width:100%;height:min(68dvh,680px,145vw);object-fit:contain}
+#cv-share .share-options{margin-top:15px}
+#cv-share button:disabled{opacity:.5;cursor:wait}
+#cv-share [hidden]{display:none}
+#cv-share [data-alternative]{font-size:.87rem;margin-top:12px}
+#cv-share [data-alternative] :is(input,button){box-sizing:border-box;width:100%;padding:10px;margin-top:6px;border-radius:10px}
+#cv-share [data-send]{background:#ffd38a;color:#112531}
+#cv-share [data-download]{background:#172f3c;color:#eef6fa}
+</style>

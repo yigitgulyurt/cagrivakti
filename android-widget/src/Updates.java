@@ -2,7 +2,6 @@ package tr.com.cagrivakti.widget;
 
 import android.app.*;
 import android.content.*;
-import android.net.Uri;
 import android.widget.*;
 import android.view.View;
 import org.json.JSONObject;
@@ -80,12 +79,9 @@ final class Updates {
 
     static void show(Activity a,String version,String notes){
         new AlertDialog.Builder(a).setTitle("Çağrı Vakti "+version)
-            .setMessage(notes+"\n\nİndirme bitince APK dosyasını açıp Güncelle’ye dokunun. Mevcut uygulamayı kaldırmayın.")
+            .setMessage(notes+"\n\nAndroid’in güncelleme isteğini onaylayın. İndirilenler klasöründe dosya kalmaz.")
             .setNegativeButton("Daha sonra",(d,i)->defer(a,version))
-            .setPositiveButton("APK’yı indir",(d,i)->{
-                Uri url=Uri.parse(MainActivity.SITE+"/static/data/CagriVakti-"+version+".apk");
-                try { a.startActivity(new Intent(Intent.ACTION_VIEW,url)); }
-                catch(ActivityNotFoundException e){ Toast.makeText(a,"Tarayıcı bulunamadı",Toast.LENGTH_LONG).show(); }
-            }).show();
+            .setPositiveButton("Güncelle",(d,i)->a.startActivity(
+                new Intent(a,UpdateActivity.class).putExtra("version",version))).show();
     }
 }

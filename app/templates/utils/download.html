@@ -5,7 +5,7 @@
 <div class="container">
 <article class="downloads">
     <header>
-        <img src="/static/icons/android/android-launchericon-192-192.png" width="64" height="64" alt="">
+        <img src="/static/icons/cagri-vakti.svg" width="64" height="64" alt="">
         <h1>Çağrı Vakti’ni yükleyin</h1>
         <p>Cihazınıza uygun yükleme seçeneğini bulun.</p>
         <label for="device">Cihaz</label>
@@ -22,6 +22,11 @@
             <h2>Android uygulaması</h2>
             <p>Namaz vakitleri, günün içeriği, dini ve milli günler için kartlar ve kıble pusulası kısayolu.</p>
             <a class="btn btn-primary install-link" href="{{ url_for('static', filename='data/CagriVakti-' ~ config.ANDROID_RELEASE.version ~ '.apk') }}" download="CagriVakti-{{ config.ANDROID_RELEASE.version }}.apk">APK indir · {{ config.ANDROID_RELEASE.kb }} KB</a>
+            <details>
+                <summary>Vakit bildirimlerini nasıl açarım?</summary>
+                <p>Android uygulamasında Widget menüsünden konumunuzu seçin. Bildirim menüsünde vakitleri ve hatırlatma zamanını seçip kaydedin. Telefonunuz isterse bildirim izni verin.</p>
+                <p>Dakik uyarılar için Alarmlar ve hatırlatıcılar iznini açın. Denemeyi başlatıp ekranı kilitleyin. Pil kısıtlamaları uyarıyı geciktirebilir. Bildirimler yalnızca Android APK’da çalışır.</p>
+            </details>
             <details id="apk-guide">
                 <summary>APK nasıl indirilir ve kurulur?</summary>
                 <p>Görseller Chrome’da 1.7 sürümünü gösteriyor. Güncel sürüm {{ config.ANDROID_RELEASE.version }}. Ekranlar telefonunuza göre değişebilir. Görselleri büyütmek için üzerlerine dokunun.</p>
@@ -57,8 +62,9 @@
             </details>
             <details>
                 <summary>Uygulama nasıl güncellenir?</summary>
-                <p>APK’yı mevcut uygulamanın üzerine yükleyin. Uygulama açıldığında sürümü sessizce kontrol eder. Yeni sürüm varsa alt çubukta Güncelle’ye dokunun. 1.8 ve sonrasında Daha sonra seçeneği aynı sürümün hatırlatmasını 24 saat erteler.</p>
-                <p>Elle kontrol için Widget → Güncellemeleri kontrol et yolunu izleyin. İndirilen APK’yı açıp Android’in güncelleme ekranında onaylayın.</p>
+                <p><strong>1.14 veya daha eski bir sürüm kullanıyorsanız</strong> güncel APK’yı bir kez indirip mevcut uygulamanın üzerine kurun. Kurulumdan sonra indirdiğiniz dosyayı silebilirsiniz.</p>
+                <p><strong>1.15 ve sonrasında</strong> yeni sürüm çıktığında uygulamadaki Güncelle düğmesine dokunun. Android izin isterse Çağrı Vakti için yükleme iznini açıp uygulamaya dönün. Sistem ekranında Güncelle’yi seçin. İndirilenler klasörüne APK kaydedilmez.</p>
+                <p>Elle kontrol etmek için Widget → Güncellemeleri kontrol et yolunu izleyin. Daha sonra seçeneği aynı sürümün hatırlatmasını 24 saat erteler.</p>
             </details>
         </section>
         <section id="pwa" data-devices="ios web">

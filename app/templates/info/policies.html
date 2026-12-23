@@ -159,13 +159,13 @@
 {% block content %}
 <div class="policy-container fade-in">
     <a href="{{ url_for('views.index') }}" class="back-link">
-        <svg class="icon"><use xlink:href="{{ sprite_url }}#fa-arrow-left"></use></svg> Platforma Dön
+        <svg class="icon"><use xlink:href="{{ sprite_url }}#fa-arrow-left"></use></svg> Ana sayfa
     </a>
     
     <article class="policy-card">
-        <h1>İlkeler ve Kullanım Standartları</h1>
+        <header class="cv-subhero"><span>ÇAĞRI VAKTİ</span><h1>İlkeler ve kullanım koşulları</h1></header>
 
-        <nav class="policy-nav">
+        <nav class="policy-nav" aria-label="Sayfa bölümleri">
             <a href="#gizlilik"><svg class="icon"><use xlink:href="{{ sprite_url }}#fa-user-shield"></use></svg> Gizlilik</a>
             <a href="#kullanim"><svg class="icon"><use xlink:href="{{ sprite_url }}#fa-file-contract"></use></svg> Kullanım</a>
             <a href="#sorumluluk"><svg class="icon"><use xlink:href="{{ sprite_url }}#fa-info-circle"></use></svg> Sorumluluk</a>

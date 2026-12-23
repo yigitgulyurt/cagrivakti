@@ -50,7 +50,7 @@ body.light{background:#fff;color:#192b46}
 {% macro stamp(d) %}{{ d.day }} {{ months[d.month] }} {{ weekdays[d.weekday()] }}{% endmacro %}
 <main class="{{ kind }}">
 {% if kind == 'vakitler' %}
-<header><b>{% if preview_epoch %}Demo · {% endif %}{{ city }}</b><small>{% if fasting.day %}☾ Ramazan · {{ fasting.day }}/{{ fasting.total }}{% else %}{{ stamp(today) }}{% endif %}</small></header>
+<header><b><img src="/static/icons/cagri-vakti.svg" width="20" height="20" alt="" style="vertical-align:middle;width:1.2em;height:1.2em"> {% if preview_epoch %}Demo · {% endif %}{{ city }}</b><small>{% if fasting.day %}☾ Ramazan · {{ fasting.day }}/{{ fasting.total }}{% else %}{{ stamp(today) }}{% endif %}</small></header>
 {% if times %}
 <div class="center{% if fasting.day or fasting.tomorrow %} ramadan{% endif %}"><div id="label"></div><div id="timer"></div></div>
 <div class="slots">

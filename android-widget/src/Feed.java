@@ -8,7 +8,7 @@ final class Feed {
     static JSONObject get(String path) throws Exception {
         HttpURLConnection conn=(HttpURLConnection)new URL(MainActivity.SITE+"/api/"+path).openConnection();
         conn.setRequestProperty("Referer",MainActivity.SITE+"/");
-        conn.setRequestProperty("User-Agent","CagriVakti-Android/1.11");
+        conn.setRequestProperty("User-Agent","CagriVakti-Android/1.17");
         conn.setConnectTimeout(3000);
         conn.setReadTimeout(4000);
         conn.setUseCaches(false);

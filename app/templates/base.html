@@ -118,7 +118,7 @@
     </script>
 
     <link rel="icon" type="image/png" sizes="32x32" href="{{ favicon_uri }}">
-    <link rel="apple-touch-icon" sizes="180x180" href="/static/icons/ios/180.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="/static/icons/ios/180.png?v=3">
 
     {# Önbellekteki HTML farklı şehirlerde kullanılabilir. Bağlantıyı bir kez oluştur. #}
     <script>
@@ -136,7 +136,7 @@
     <noscript><link rel="manifest" href="/manifest.json" crossorigin="use-credentials"></noscript>
     <meta name="theme-color"                          content="#121212">
     <meta name="msapplication-TileColor"              content="#121212">
-    <meta name="msapplication-TileImage"              content="/static/icons/windows11/Square150x150Logo.scale-100.png">
+    <meta name="msapplication-TileImage"              content="/static/icons/windows11/Square150x150Logo.scale-100.png?v=2">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="mobile-web-app-capable"               content="yes">
     <meta name="apple-mobile-web-app-capable"         content="yes">
@@ -157,44 +157,14 @@
         window.addEventListener('load', () => {
             const APP_VERSION = "{{ app_version }}";
             
-            // Önce kayıtlı bir SW var mı kontrol et
-            navigator.serviceWorker.getRegistration().then(registration => {
-                if (registration) {
-                    console.log('[SW] Service worker already registered');
-                    return;
-                }
-                
-                // Kayıtlı değilse, kaydet
-                console.log('[SW] Registering service worker, app version:', APP_VERSION);
-                navigator.serviceWorker.register('/sw.js?v=' + APP_VERSION)
-                    .then(reg => {
-                        console.log('[SW] Registration successful, scope:', reg.scope);
-                        
-                        // Periodic Background Sync (where supported)
-                        if ('periodicSync' in reg) {
-                            reg.periodicSync.register('refresh-vakitler', {
-                                minInterval: 24 * 60 * 60 * 1000 // 24 hours
-                            }).catch(err => console.log('Periodic Sync failed', err));
-                        }
-                        
-                        // Update found - log it
-                        reg.addEventListener('updatefound', () => {
-                            console.log('[SW] New service worker found, installing...');
-                            const newWorker = reg.installing;
-                            newWorker.addEventListener('statechange', () => {
-                                console.log('[SW] Service worker state changed:', newWorker.state);
-                                if (newWorker.state === 'installed') {
-                                    if (navigator.serviceWorker.controller) {
-                                        console.log('[SW] New SW installed, will prompt for refresh');
-                                    } else {
-                                        console.log('[SW] First time SW installed');
-                                    }
-                                }
-                            });
-                        });
-                    })
-                    .catch(err => console.error('[SW] Registration failed:', err));
-            });
+            navigator.serviceWorker.register('/sw.js?v=' + APP_VERSION, {updateViaCache:'none'})
+                .then(reg => {
+                    if ('periodicSync' in reg) {
+                        reg.periodicSync.register('refresh-vakitler', {
+                            minInterval: 24 * 60 * 60 * 1000
+                        }).catch(() => {});
+                    }
+                }).catch(err => console.error('[SW] Registration failed:', err));
         });
     }
     </script>
@@ -261,7 +231,7 @@
        ================================================================ #}
     <nav class="navbar">
         <a href="{{ url_for('views.index') }}" class="nav-brand" title="Ana Sayfa" aria-label="Çağrı Vakti ana sayfa">
-            <svg class="icon" aria-hidden="true"><use xlink:href="{{ sprite_url }}#fa-mosque"/></svg>
+            <img src="/static/icons/cagri-vakti.svg" alt="" width="34" height="34" style="flex:none">
             <span>Çağrı Vakti</span>
         </a>
 
@@ -355,7 +325,7 @@
     <div id="pwaInstallBanner" class="pwa-install-banner" title="Çağrı Vakti'ni Yükle">
         <div class="pwa-content">
             <div class="pwa-icon">
-                <img src="/static/icons/android/android-launchericon-192-192.png"
+                <img src="/static/icons/cagri-vakti.svg"
                      alt="Çağrı Vakti Uygulama İkonu"
                      loading="lazy">
             </div>

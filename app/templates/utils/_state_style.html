@@ -1,0 +1,20 @@
+<style>
+.cv-state{width:min(92%,620px);margin:clamp(32px,7vh,90px) auto 72px;overflow-wrap:anywhere}
+.cv-state article{border-radius:26px;border:1px solid var(--line);background:var(--panel);overflow:hidden;box-shadow:var(--card-shadow)}
+.cv-state .scene{display:flex;align-items:end;min-height:160px;padding:28px;background:url("{{ url_for('static',filename='ui/horizon.svg') }}") right bottom / auto 100% no-repeat,linear-gradient(120deg,#153c44,#102b38)}
+.cv-state .scene>span{display:inline-flex;gap:8px;align-items:center;color:var(--mint);background:#081b26e6;border:1px solid var(--line);border-radius:24px;padding:8px 14px;font-size:13px;font-weight:650}
+.cv-state .scene svg{width:18px;height:18px;fill:currentColor}
+.cv-state .copy{padding:clamp(20px,4vw,32px)}
+.cv-state h1{font-size:clamp(24px,4vw,34px);line-height:1.2;letter-spacing:-.03em;margin:0 0 12px;color:var(--text)}
+.cv-state p,.cv-state li{color:#c5d5de;line-height:1.7}
+.cv-state ol{padding-left:20px;margin:20px 0}
+.cv-state li{margin-bottom:14px;padding-left:6px}
+.cv-state li::marker{color:var(--mint);font-weight:700}
+.cv-state .choices{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.cv-state .choices>*{flex:auto;justify-content:center;min-height:46px;padding:12px 18px;border:1px solid var(--line);border-radius:14px;background:#0a1b27;color:var(--text);font:600 15px Montserrat,sans-serif;cursor:pointer;text-align:center;text-decoration:none}
+.cv-state .choices>:first-child{background:var(--primary);color:#09151e}
+.cv-state .choices>*:hover{border-color:var(--primary);filter:brightness(1.08)}
+.cv-state blockquote{margin:22px 0 0;padding-top:18px;border-top:1px solid var(--line);font-size:14px;color:var(--gray)}
+.cv-state blockquote span{display:block;font:22px Amiri,serif;color:var(--mint)}
+@media(max-width:520px){.cv-state .scene{min-height:124px;padding:16px}.cv-state .choices>*{flex-basis:100%}}
+</style>

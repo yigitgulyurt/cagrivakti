@@ -81,6 +81,7 @@
 {% endblock %}
 
 {% block content %}
+{% include 'admin/_navigation.html' %}
 <div class="admin-container fade-in">
     <div class="header-actions">
         <h1>Rehber Yazıları</h1>
@@ -103,18 +104,18 @@
         <tbody>
             {% for guide in guides %}
             <tr>
-                <td>{{ guide.title }}</td>
-                <td>{{ guide.category }}</td>
-                <td><code>{{ guide.slug }}</code></td>
-                <td>
+                <td data-label="Başlık">{{ guide.title }}</td>
+                <td data-label="Kategori">{{ guide.category }}</td>
+                <td data-label="Slug"><code>{{ guide.slug }}</code></td>
+                <td data-label="Durum">
                     {% if guide.is_active %}
                     <span class="badge badge-success">Aktif</span>
                     {% else %}
                     <span class="badge badge-danger">Pasif</span>
                     {% endif %}
                 </td>
-                <td>{{ guide.updated_at.strftime('%d.%m.%Y %H:%M') }}</td>
-                <td class="actions">
+                <td data-label="Son Güncelleme">{{ guide.updated_at.strftime('%d.%m.%Y %H:%M') }}</td>
+                <td class="actions" data-label="İşlemler">
                     <a href="{{ url_for('views.admin_guide_edit', guide_id=guide.id) }}" class="btn-sm">
                         <i class="fas fa-edit"></i> Düzenle
                     </a>
@@ -122,6 +123,7 @@
                         <i class="fas fa-eye"></i> Görüntüle
                     </a>
                     <form action="{{ url_for('views.admin_guide_delete', guide_id=guide.id) }}" method="POST" style="display: inline;" onsubmit="return confirm('Bu rehberi silmek istediğinize emin misiniz?');">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                         <button type="submit" class="btn-sm" style="color: #dc3545; background: none; border: 1px solid rgba(220, 53, 69, 0.2); cursor: pointer;">
                             <i class="fas fa-trash"></i> Sil
                         </button>

@@ -13,12 +13,14 @@ const CSS_CACHE    = `cv-css-v${CACHE_VERSION}`;
 const SPRITE_URL = `/static/icons/sprite.svg?v=${CACHE_VERSION}`;
 const STATIC_ASSETS = [
     SPRITE_URL,
+    '/static/icons/cagri-vakti.svg',
+    '/static/icons/android/maskable-512.png?v=3',
     `/static/fonts/Amiri-Regular.woff2?v=${CACHE_VERSION}`,
-    '/static/icons/android/android-launchericon-96-96.png',
-    '/static/icons/ios/180.png',
-    '/static/icons/android/android-launchericon-192-192.png',
-    '/static/icons/android/android-launchericon-512-512.png',
-    '/static/icons/windows11/Square150x150Logo.scale-100.png',
+    '/static/icons/android/android-launchericon-96-96.png?v=2',
+    '/static/icons/ios/180.png?v=3',
+    '/static/icons/android/android-launchericon-192-192.png?v=3',
+    '/static/icons/android/android-launchericon-512-512.png?v=3',
+    '/static/icons/windows11/Square150x150Logo.scale-100.png?v=2',
 ];
 
 // ── Sayfa URL'leri ───────────────────────────────────────────────────────────
@@ -117,7 +119,13 @@ self.addEventListener('activate', (event) => {
             );
         }).then(() => {
             // console.log('[SW] Activate completed, claiming clients');
-            return self.clients.claim();
+            return self.clients.claim().then(async () => {
+                // Retire subscriptions created by earlier PWA versions.
+                if (self.registration.pushManager) {
+                    const sub = await self.registration.pushManager.getSubscription().catch(() => null);
+                    if (sub) await sub.unsubscribe().catch(() => {});
+                }
+            });
         })
     );
 });
@@ -151,7 +159,7 @@ self.addEventListener('fetch', (event) => {
     if (event.request.method !== 'GET') return;
 
     const url = new URL(event.request.url);
-    if (url.pathname.startsWith('/admin')) return;
+    if (url.pathname.startsWith('/admin') || url.pathname.endsWith('/imsakiye/ramazan.pdf')) return;
 
     if (url.origin === self.location.origin) {
         // Aynı simgenin her manifest okumasında yeniden doğrulanmasını önle.
@@ -164,9 +172,23 @@ self.addEventListener('fetch', (event) => {
             event.respondWith(loadVersionedAsset(event.request));
             return;
         }
-        const manifest = url.pathname === '/manifest.json' && url.searchParams.has('city');
+        if (url.pathname === '/manifest.json') {
+            event.respondWith((async () => {
+                const cache = await caches.open(STATIC_CACHE);
+                try {
+                    const response = await fetch(event.request, {cache:'no-cache'});
+                    if (response.ok) await cache.put(event.request, response.clone()).catch(() => {});
+                    return response;
+                } catch (error) {
+                    const fallback = await cache.match(event.request) || await cache.match('/manifest.json');
+                    if (fallback) return fallback;
+                    throw error;
+                }
+            })());
+            return;
+        }
         const font = url.pathname.startsWith('/static/fonts/') && url.pathname.endsWith('.woff2');
-        if ((manifest || font || url.pathname === '/static/icons/sprite.svg') &&
+        if ((font || url.pathname === '/static/icons/sprite.svg') &&
             url.searchParams.get('v') === CACHE_VERSION) {
             event.respondWith(loadVersionedAsset(event.request));
             return;

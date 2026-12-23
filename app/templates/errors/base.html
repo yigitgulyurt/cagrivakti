@@ -1,409 +1,59 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="tr">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block title %}Hata - Çağrı Vakti{% endblock %}</title>
-    
-    <link rel="icon" type="image/png" href="{{ favicon_uri }}">
-    
-    <style>
-        {% set page_fonts = ['Amiri'] %}
-        {% include '_fonts.css' %}
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
-        :root {
-            --primary: #ffc107;
-            --primary-hover: #ffd54f;
-            --dark: #121212;
-            --card-bg: #1e1e1e;
-            --text: #ffffff;
-            --gray: #94a3b8;
-            --hover-color: #2d2d2d;
-            --transition: all 0.3s ease;
-        }
-
-        body {
-            font-family: 'Montserrat', sans-serif;
-            background: var(--dark);
-            color: var(--text);
-            min-height: 100vh;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 20px;
-            position: relative;
-            overflow: hidden;
-        }
-
-        .error-bg {
-            position: fixed;
-            top: 0;
-            left: 0;
-            right: 0;
-            bottom: 0;
-            z-index: 0;
-            pointer-events: none;
-        }
-
-        .error-bg-code {
-            position: absolute;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%);
-            font-size: min(40vw, 400px);
-            font-weight: 900;
-            letter-spacing: -0.05em;
-            color: rgba(255, 193, 7, 0.03);
-            user-select: none;
-            white-space: nowrap;
-        }
-
-        .error-bg-pattern {
-            position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            bottom: 0;
-            background-image: radial-gradient(circle at 20% 80%, rgba(255, 193, 7, 0.05) 0%, transparent 50%),
-                              radial-gradient(circle at 80% 20%, rgba(255, 193, 7, 0.05) 0%, transparent 50%);
-        }
-
-        .error-wrapper {
-            position: relative;
-            z-index: 1;
-            width: 100%;
-            max-width: 520px;
-        }
-
-        .error-container {
-            background: var(--card-bg);
-            padding: 56px 48px;
-            border-radius: 28px;
-            width: 100%;
-            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.5);
-            text-align: center;
-            border: 1px solid rgba(255, 193, 7, 0.12);
-            position: relative;
-            backdrop-filter: blur(10px);
-        }
-
-        .error-container-code {
-            position: absolute;
-            top: -10px;
-            right: -10px;
-            font-size: 120px;
-            font-weight: 900;
-            color: rgba(255, 193, 7, 0.03);
-            user-select: none;
-            z-index: 0;
-            line-height: 1;
-        }
-
-        .error-container::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            height: 3px;
-            background: linear-gradient(90deg, transparent 0%, var(--primary) 50%, transparent 100%);
-            border-radius: 28px 28px 0 0;
-        }
-
-        .error-icon {
-            font-size: 4.5rem;
-            margin-bottom: 28px;
-            position: relative;
-            z-index: 1;
-        }
-
-        .error-icon.float {
-            animation: float 3.5s ease-in-out infinite;
-        }
-
-        .error-icon.glitch {
-            animation: glitch 1.2s linear infinite;
-        }
-
-        .error-icon.pulse {
-            animation: pulse-error 2s ease-in-out infinite;
-        }
-
-        .error-icon.shake {
-            animation: shake 0.5s ease-in-out infinite;
-        }
-
-        @keyframes float {
-            0%, 100% { transform: translateY(0); }
-            50% { transform: translateY(-14px); }
-        }
-
-        @keyframes glitch {
-            0% { transform: translate(0); }
-            20% { transform: translate(-3px, 3px); }
-            40% { transform: translate(-3px, -3px); }
-            60% { transform: translate(3px, 3px); }
-            80% { transform: translate(3px, -3px); }
-            100% { transform: translate(0); }
-        }
-
-        @keyframes pulse-error {
-            0%, 100% { transform: scale(1); }
-            50% { transform: scale(1.08); }
-        }
-
-        @keyframes shake {
-            0%, 100% { transform: translateX(0); }
-            25% { transform: translateX(-5px); }
-            75% { transform: translateX(5px); }
-        }
-
-        h1 {
-            font-size: 2.25rem;
-            color: var(--text);
-            margin-bottom: 14px;
-            font-weight: 800;
-            position: relative;
-            z-index: 1;
-            letter-spacing: -0.02em;
-        }
-
-        p {
-            font-size: 1.05rem;
-            color: var(--gray);
-            margin-bottom: 32px;
-            line-height: 1.7;
-            position: relative;
-            z-index: 1;
-        }
-
-        .arabic-quote {
-            background: rgba(255, 193, 7, 0.06);
-            padding: 24px 20px;
-            border-radius: 18px;
-            margin-bottom: 32px;
-            position: relative;
-            z-index: 1;
-            border-left: 4px solid var(--primary);
-        }
-
-        .arabic-text {
-            font-family: 'Amiri', serif;
-            font-size: 1.45rem;
-            margin-bottom: 10px;
-            color: var(--primary);
-            font-weight: 600;
-        }
-
-        .arabic-meaning {
-            font-size: 0.9rem;
-            color: var(--gray);
-            font-style: italic;
-        }
-
-        .error-actions {
-            display: flex;
-            gap: 14px;
-            justify-content: center;
-            flex-wrap: wrap;
-            position: relative;
-            z-index: 1;
-        }
-
-        .btn {
-            display: inline-flex;
-            align-items: center;
-            gap: 10px;
-            padding: 14px 28px;
-            border-radius: 14px;
-            font-weight: 600;
-            text-decoration: none;
-            cursor: pointer;
-            border: none;
-            font-size: 0.95rem;
-            transition: var(--transition);
-            font-family: 'Montserrat', sans-serif;
-        }
-
-        .btn-primary {
-            background-color: var(--primary);
-            color: var(--dark);
-        }
-
-        .btn-primary:hover {
-            background-color: var(--primary-hover);
-            transform: translateY(-2px);
-            box-shadow: 0 8px 20px rgba(255, 193, 7, 0.3);
-        }
-
-        .btn-secondary {
-            background-color: rgba(255, 255, 255, 0.06);
-            color: var(--text);
-            border: 1px solid rgba(255, 255, 255, 0.1);
-        }
-
-        .btn-secondary:hover {
-            background-color: rgba(255, 255, 255, 0.1);
-            transform: translateY(-2px);
-        }
-
-        .icon {
-            display: inline-block;
-            width: 1em;
-            height: 1em;
-            stroke-width: 0;
-            stroke: currentColor;
-            fill: currentColor;
-            vertical-align: middle;
-            margin-top: -2px;
-        }
-
-        .error-info {
-            background: rgba(0, 0, 0, 0.3);
-            padding: 18px 20px;
-            border-radius: 14px;
-            margin-top: 32px;
-            text-align: left;
-            position: relative;
-            z-index: 1;
-            border: 1px solid rgba(255, 255, 255, 0.05);
-        }
-        .error-info-label {
-            font-size: 0.8rem;
-            color: var(--gray);
-            text-transform: uppercase;
-            letter-spacing: 0.08em;
-            margin-bottom: 10px;
-            font-weight: 600;
-        }
-        .error-info-grid {
-            display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 10px 14px;
-        }
-        .error-info-item {
-            font-size: 0.85rem;
-            color: var(--text);
-        }
-        .error-info-item span {
-            display: block;
-            color: var(--gray);
-            font-size: 0.75rem;
-            margin-bottom: 2px;
-        }
-        @media (max-width: 400px) {
-            .error-info-grid {
-                grid-template-columns: 1fr;
-            }
-        }
-
-        .fade-in {
-            animation: fadeIn 0.6s ease-out;
-        }
-
-        @keyframes fadeIn {
-            from {
-                opacity: 0;
-                transform: translateY(20px);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
-
-        @media (max-width: 520px) {
-            body {
-                padding: 16px;
-            }
-
-            .error-container {
-                padding: 44px 28px;
-                border-radius: 22px;
-            }
-
-            h1 {
-                font-size: 1.8rem;
-            }
-
-            p {
-                font-size: 1rem;
-            }
-
-            .error-icon {
-                font-size: 3.75rem;
-            }
-
-            .error-actions .btn {
-                width: 100%;
-                justify-content: center;
-            }
-        }
-    </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>{{ code }} · {{ heading }} | Çağrı Vakti</title>
+<link rel="icon" href="{{ favicon_uri }}">
+<style>
+{% set page_fonts = ['Amiri'] %}
+{% include '_fonts.css' %}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at top,#153a45,transparent 68%),#09151e;color:#f4f7f9;font:16px/1.6 Montserrat,sans-serif;min-height:100svh;display:grid;place-items:center;padding:20px}
+main{width:min(100%,660px);background:#10212d;border:1px solid #90dbd532;border-radius:26px;overflow:hidden;box-shadow:0 24px 80px #0003}
+header{padding:clamp(20px,5vw,38px);background:url("{{url_for('static',filename='ui/horizon.svg')}}") right bottom/auto 95% no-repeat,linear-gradient(125deg,#18404a,#0e2938)}
+header a{font-size:18px;display:flex;align-items:center;gap:9px;width:fit-content}
+svg{width:27px;height:24px;fill:#ffd18a}
+strong{display:block;font-size:clamp(52px,12vw,92px);line-height:1;color:#ffd18a;margin-top:32px;letter-spacing:-.05em}
+section{padding:clamp(20px,5vw,38px)}
+h1,p{margin:0}h1{font-size:clamp(24px,4vw,34px);line-height:1.25;letter-spacing:-.025em}
+p{color:#c2d3dd;margin:12px 0 24px}
+a{font-weight:700;color:inherit;text-decoration:none}
+nav{display:flex;gap:10px;flex-wrap:wrap}
+nav a,button{border:1px solid #ffffff36;border-radius:14px;padding:12px 20px;text-align:center;font:600 15px/1.5 Montserrat,sans-serif;background:transparent;color:inherit;cursor:pointer}
+nav>:first-child{background:#ffd18a;color:#112531;border-color:transparent}
+nav>*:hover{filter:brightness(1.12);border-color:#ffd18a}
+:focus-visible{outline:3px solid #8adecb;outline-offset:3px}
+footer{border-top:1px solid #ffffff20;padding-top:18px;margin-top:26px;font-size:13px;color:#afc1cb}
+footer em{font:21px Amiri,serif;display:block;color:#91dfcd}
+@media(max-width:500px){header{background-size:74% auto,cover}nav>*{width:100%}body{padding:14px}}
+</style>
 </head>
 <body>
-    <div class="error-wrapper fade-in">
-        <div class="error-container">
-            <div class="error-container-code">{% block error_code %}{% endblock %}</div>
-            
-            {% block error_icon %}{% endblock %}
-            
-            <h1>{% block error_title %}{% endblock %}</h1>
-            
-            <p>{% block error_message %}{% endblock %}</p>
-            
-            {% block arabic_quote %}
-            <div class="arabic-quote">
-                <div class="arabic-text">"İnnallâhe me’as-sâbirîn"</div>
-                <div class="arabic-meaning">(Şüphesiz Allah sabredenlerle birliktedir)</div>
-            </div>
-            {% endblock %}
-            
-            <div class="error-actions">
-                {% block error_actions %}
-                <a href="{{ url_for('views.index') }}" class="btn btn-primary">
-                    <svg class="icon"><use xlink:href="{{ sprite_url }}#fa-home"></use></svg> Ana Sayfaya Dön
-                </a>
-                <a href="javascript:history.back()" class="btn btn-secondary">
-                    <svg class="icon"><use xlink:href="{{ sprite_url }}#fa-arrow-left"></use></svg> Geri Git
-                </a>
-                {% endblock %}
-            </div>
-            
-            {% block error_info %}
-            <div class="error-info">
-                <div class="error-info-label">Hata Bilgileri</div>
-                <div class="error-info-grid">
-                    {% if g.request_id %}
-                    <div class="error-info-item">
-                        <span>RID</span>
-                        {{ g.request_id }}
-                    </div>
-                    {% endif %}
-                    {% if g.user_uid %}
-                    <div class="error-info-item">
-                        <span>UID</span>
-                        {{ g.user_uid }}
-                    </div>
-                    {% endif %}
-                    <div class="error-info-item">
-                        <span>IP</span>
-                        {{ request.remote_addr }}
-                    </div>
-                    <div class="error-info-item">
-                        <span>Tarih</span>
-                        {{ now().strftime('%d.%m.%Y %H:%M:%S') }}
-                    </div>
-                </div>
-            </div>
-            {% endblock %}
-        </div>
-    </div>
-
+<main>
+<header>
+<a href="/"><img src="/static/icons/cagri-vakti.svg" alt="" width="30" height="30" style="flex:none">Çağrı Vakti</a>
+<strong>{{code}}</strong>
+</header>
+<section>
+<h1>{{heading}}</h1>
+<p>{{message}}</p>
+<nav aria-label="Devam seçenekleri">
+{% if code in [429,500,502,503] and request.method == 'GET' %}
+<button type="button" onclick="location.reload()">Tekrar dene</button>
+<a href="/">Ana sayfa</a>
+{% else %}
+<a href="/">Ana sayfaya dön</a>
+{% if code == 404 %}<a href="/sehir">Şehrini seç</a>
+{% else %}<button type="button" onclick="history.back()" id="previous" hidden>Geri dön</button>
+<script>if(history.length>1)document.getElementById('previous').hidden=false;</script>{% endif %}
+{% endif %}
+</nav>
+{% if code in [403,404,405,429,502,503] %}
+<footer><em>İnnallâhe me’as-sâbirîn</em>Şüphesiz Allah sabredenlerle birliktedir.</footer>
+{% endif %}
+</section>
+</main>
 </body>
 </html>

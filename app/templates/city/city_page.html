@@ -88,10 +88,13 @@
             <div id="cv-city-date"></div>
         </div>
         <div class="header-buttons">
-            <button class="btn btn-secondary btn-share"
-                    id="btn-share-vakit"
+            <button type="button" class="btn btn-secondary"
+                    id="cv-vakit-gorseli"
                     aria-label="Vakitleri paylaş" title="Bugünkü vakitleri görsel olarak paylaş">
-                <svg class="icon" aria-hidden="true"><use xlink:href="{{ sprite_url }}#fa-share-solid-full"></use></svg>
+                <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M9 10.5 15 7M9 13.5 15 17"/>
+                    <circle cx="6" cy="12" r="3"/><circle cx="18" cy="5" r="3"/><circle cx="18" cy="19" r="3"/>
+                </svg>
                 <span>Paylaş</span>
             </button>
             <a href="{{ location_url(sehir, country_code, calendar=True) }}"
@@ -148,6 +151,7 @@
             {% endfor %}
 
         </div>
+        <p id="night-prayer-note" hidden style="text-align:center;color:var(--primary);margin-top:1rem">Yatsı vakti imsaka kadar devam ediyor.</p>
     </section>{# /vakitler-container #}
 
     {# ---- Daily content card ---- #}
@@ -187,6 +191,7 @@
    EXTRA CSS
    ============================================================ #}
 {% block extra_css %}
+{% include 'city/_share_card.html' %}
 {% include 'city/_district_transition.html' %}
 <style>
 
@@ -364,6 +369,8 @@
     .header-buttons { width: auto; display: flex; gap: 8px; }
     .header-buttons .btn      { justify-content: center; width: auto; padding: 8px 12px; font-size: 0.85rem; height: 36px; }
     .header-buttons .btn span { display: none; }   /* hide text labels on mobile */
+    #cv-vakit-gorseli { display:inline-flex; align-items:center; gap:6px; flex:none; }
+    #cv-vakit-gorseli span { display:inline; }
     .header-buttons .btn svg  { margin: 0; font-size: 1.1rem; }
 
     /* Kadir Gecesi */
@@ -616,20 +623,23 @@ function updateCountdowns() {
     let nextVakitTime = null;
     let minDiff       = Infinity;
 
-    // --- Process each prayer time ---
-    VAKIT_IDS.forEach(vakit => {
-        const timeStr     = ezanVakitleri[vakit];
+    const starts = VAKIT_IDS.map(id => {
+        const value = ezanVakitleri[id];
+        if (!/^([01]?\d|2[0-3]):[0-5]\d$/.test(value)) return NaN;
+        const [hour, minute] = value.split(':').map(Number);
+        const date = new Date(cityNow);
+        return date.setHours(hour, minute, 0, 0);
+    });
+    // Today's Yatsı card refers to tonight, not the ongoing prayer before dawn.
+    document.getElementById('night-prayer-note').hidden = !(cityNow < starts[0]);
+
+    VAKIT_IDS.forEach((vakit, index) => {
+        const timeStr = ezanVakitleri[vakit];
         const countdownEl = document.getElementById(`${vakit}-countdown`);
-        const cardEl      = document.getElementById(`card-${vakit}`);
-
-        // Remove previous "active" highlight on every tick
+        const cardEl = document.getElementById(`card-${vakit}`);
         cardEl?.classList.remove('active-vakit-card');
-
-        if (!timeStr || timeStr === '--:--' || timeStr.includes('skeleton')) return;
-
-        const [h, m]    = timeStr.split(':').map(Number);
-        const vakitDate = new Date(cityNow);
-        vakitDate.setHours(h, m, 0, 0);
+        const vakitDate = starts[index];
+        if (!Number.isFinite(vakitDate)) return;
 
         // Track the nearest upcoming prayer for the navbar
         const diff = vakitDate - cityNow;
@@ -641,31 +651,21 @@ function updateCountdowns() {
 
         if (!countdownEl) return;
 
-        if (vakitDate < cityNow) {
-            // Prayer has already passed
-            const minutesPassed = (cityNow - vakitDate) / 60_000;
-            if (minutesPassed < 45) {
-                countdownEl.textContent          = 'Vakit geldi';
-                countdownEl.style.color           = '#10b981';
-                countdownEl.style.backgroundColor = 'rgba(16, 185, 129, 0.1)';
-                countdownEl.style.border          = '1px solid #10b981';
-            } else {
-                countdownEl.textContent          = 'Vakit geçti';
-                countdownEl.style.color           = '';
-                countdownEl.style.border = '';
-                countdownEl.style.backgroundColor = '';
-            }
-        } else {
-            // Prayer is upcoming — show countdown
-            countdownEl.style.border = '';
-            countdownEl.textContent          = msToHMS(diff);
-            countdownEl.style.color           = '';
-            countdownEl.style.backgroundColor = '';
-        }
+        const end = starts[index + 1];
+        const ongoing = diff <= 0 && vakit !== 'gunes' &&
+            (vakit === 'yatsi' || cityNow < end);
+        countdownEl.style.color = ongoing ? '#10b981' : '';
+        countdownEl.style.backgroundColor = ongoing ? 'rgba(16, 185, 129, 0.1)' : '';
+        countdownEl.style.border = ongoing ? '1px solid #10b981' : '';
+
+        if (diff > 0) countdownEl.textContent = msToHMS(diff);
+        else if (vakit === 'gunes') countdownEl.textContent = 'Güneş doğdu';
+        else if (ongoing) countdownEl.textContent = vakit === 'imsak' ? 'Sabah vakti' : 'Vakit girdi';
+        else countdownEl.textContent = Number.isFinite(end) ? 'Vakit geçti' : '—';
     });
 
-    // --- Handle post-Isha period (all today's prayers have passed) ---
-    if (minDiff === Infinity) {
+    // After Yatsı the next start is tomorrow's İmsak.
+    if (minDiff === Infinity && cityNow >= starts[5]) {
         const imsakEl     = document.getElementById('imsak');
         const imsakCdEl   = document.getElementById('imsak-countdown');
         const imsakCardEl = document.getElementById('card-imsak');
@@ -782,76 +782,111 @@ document.addEventListener('DOMContentLoaded', async function () {
         }, 60_000);
     } catch (e) { /* sessionStorage not available */ }
 
-    // Görsel Paylaş Butonu Mantığı
-    const shareBtn = document.getElementById('btn-share-vakit');
-    if (shareBtn) {
-        shareBtn.addEventListener('click', async function() {
-            if (!ezanVakitleri) return;
+    const shareDialog = document.getElementById('cv-share');
+    const preview = shareDialog.querySelector('img');
+    const message = shareDialog.querySelector('[role=status]');
+    const download = shareDialog.querySelector('[data-download]');
+    const send = shareDialog.querySelector('[data-send]');
+    const alternative = shareDialog.querySelector('[data-alternative]');
+    const linkField = alternative.querySelector('input');
+    const hint = alternative.querySelector('p');
+    linkField.value = location.origin+location.pathname;
+    alternative.querySelector('[data-copy]').onclick=async()=>{
+        try {
+            await navigator.clipboard.writeText(linkField.value);
+            hint.textContent='Sayfa bağlantısı kopyalandı.';
+        } catch {
+            linkField.select();
+            hint.textContent='Seçili bağlantıyı basılı tutarak kopyalayabilirsiniz.';
+        }
+    };
+    const place = {{ get_display_name(sehir)|tojson }};
+    let request, file, imageUrl, shareTitle;
 
-            const originalContent = shareBtn.innerHTML;
-            shareBtn.disabled = true;
-            shareBtn.innerHTML = `<svg class="icon spin"><use xlink:href="{{ sprite_url }}#fa-sync"></use></svg> <span>Hazırlanıyor...</span>`;
-
-            try {
-                const sehirAdi = "{{ get_display_name(sehir) }}";
-                const sehirCanonical = "{{ sehir }}";
-                const footerLink = `cagrivakti.com.tr{{ request.path }}`;
-                const imsak    = ezanVakitleri.imsak;
-                const gunes    = ezanVakitleri.gunes;
-                const ogle     = ezanVakitleri.ogle;
-                const ikindi   = ezanVakitleri.ikindi;
-                const aksam    = ezanVakitleri.aksam;
-                const yatsi    = ezanVakitleri.yatsi;
-
-                // Bugünün tarihini al
-                const options = { day: 'numeric', month: 'long', year: 'numeric' };
-                const todayStr = new Date().toLocaleDateString('tr-TR', options);
-                
-                const vakitParam = [
-                    `imsak:${imsak}`, `gunes:${gunes}`, `ogle:${ogle}`,
-                    `ikindi:${ikindi}`, `aksam:${aksam}`, `yatsi:${yatsi}`
-                ].join(',');
-
-                const shareUrl = new URL('/paylas/vakit', window.location.origin);
-                shareUrl.searchParams.set('sehir', sehirCanonical);
-                shareUrl.searchParams.set('tarih', todayStr);
-                shareUrl.searchParams.set('vakitler', vakitParam);
-                shareUrl.searchParams.set('_t', Date.now().toString());
-
-                // 1. Görseli Blob olarak çek
-                const response = await fetch(shareUrl.toString(), { cache: 'no-store' });
-                const blob = await response.blob();
-                
-                // Dosya adını tarihli yap (örn: ankara-namaz-vakitleri-5-mayis-2026.png)
-                const safeDateStr = todayStr.toLowerCase().replace(/ /g, '-');
-                const fileName = `${sehirAdi.toLowerCase()}-namaz-vakitleri-${safeDateStr}.png`;
-                const file = new File([blob], fileName, { type: 'image/png' });
-
-                // 2. Web Share API desteği kontrolü (Dosya paylaşımı için)
-                if (navigator.canShare && navigator.canShare({ files: [file] })) {
-                    await navigator.share({
-                        files: [file],
-                        title: `${sehirAdi} Namaz Vakitleri - ${todayStr}`,
-                        text: `${sehirAdi} için ${todayStr} tarihli namaz vakitleri.\n${footerLink}`
-                    });
-                } else {
-                    // 3. Fallback: İndirme işlemi
-                    const downloadLink = document.createElement('a');
-                    downloadLink.href = URL.createObjectURL(blob);
-                    downloadLink.download = fileName;
-                    document.body.appendChild(downloadLink);
-                    downloadLink.click();
-                    document.body.removeChild(downloadLink);
-                }
-            } catch (err) {
-                console.error('Paylaşım hatası:', err);
-                alert('Görsel hazırlanırken bir hata oluştu.');
-            } finally {
-                shareBtn.disabled = false;
-                shareBtn.innerHTML = originalContent;
-            }
-        });
+    function clearShare() {
+        request?.abort();
+        if (imageUrl) URL.revokeObjectURL(imageUrl);
+        imageUrl = file = null;
+        alternative.hidden = true;
+        preview.hidden = true;
+        preview.removeAttribute('src');
+        download.disabled = send.disabled = true;
     }
+
+    async function showCard() {
+        clearShare();
+        request = new AbortController();
+        const {signal} = request;
+        message.textContent = 'Görsel hazırlanıyor…';
+        const timer = setTimeout(()=>request.abort(),15000);
+        try {
+            const date = new Date().toLocaleDateString('tr-TR', {
+                timeZone:_tz, day:'numeric',month:'long',year:'numeric',weekday:'long'
+            });
+            if (!VAKIT_IDS.every(k=>/^\d{1,2}:\d{2}$/.test(ezanVakitleri?.[k]))) {
+                message.textContent = 'Vakitler yüklenince tekrar deneyin.';
+                return;
+            }
+            const params = new URLSearchParams({
+                sehir:mevcutSehir, tarih:date,
+                vakitler:VAKIT_IDS.map(k=>k+':'+ezanVakitleri[k]).join(',')
+            });
+            const response = await fetch('/paylas/vakit?'+params,{signal,cache:'no-store'});
+            if (!response.ok || !response.headers.get('content-type')?.startsWith('image/png')) throw Error();
+            const blob = await response.blob();
+            if (signal.aborted) return;
+            file = new File([blob],mevcutSehir+'-'+getCityDateStr(_tz)+'-vakitler.png',{type:'image/png'});
+            shareTitle = place+' · '+date+' namaz vakitleri';
+            imageUrl = URL.createObjectURL(blob);
+            const reader = new FileReader();
+            const dataUrl = await new Promise((resolve,reject)=>{
+                reader.onload=()=>resolve(reader.result);
+                reader.onerror=reject;
+                reader.readAsDataURL(blob);
+            });
+            if (signal.aborted) return;
+            preview.src = dataUrl;
+            await preview.decode();
+            if (signal.aborted) return;
+            preview.hidden = false;
+            message.textContent = '';
+            download.disabled = send.disabled = false;
+        } catch {
+            if (request.signal === signal && shareDialog.open)
+                message.textContent = 'Görsel hazırlanamadı. Pencereyi kapatıp tekrar deneyin.';
+        } finally { clearTimeout(timer); }
+    }
+    document.getElementById('cv-vakit-gorseli').onclick = () => {
+        shareDialog.showModal();
+        showCard();
+    };
+    shareDialog.querySelector('[data-close]').onclick=()=>shareDialog.close();
+    shareDialog.addEventListener('close',clearShare);
+    download.onclick=()=>{
+        const link=document.createElement('a');
+        link.href=imageUrl;
+        link.download=file.name;
+        link.click();
+    };
+    send.onclick=async()=>{
+        alternative.hidden=true;
+        if (typeof navigator.share==='function') {
+            try {
+                if (navigator.canShare?.({files:[file]})) {
+                    await navigator.share({files:[file],title:shareTitle});
+                    return;
+                }
+                await navigator.share({title:shareTitle,url:linkField.value});
+                return;
+            } catch(error) {
+                if (error.name==='AbortError') return;
+            }
+        }
+        hint.textContent='Görseli paylaşmak için PNG indir seçeneğini kullanın veya sayfa bağlantısını kopyalayın.';
+        alternative.hidden=false;
+        alternative.scrollIntoView({block:'nearest'});
+    };
+
 });
 
 

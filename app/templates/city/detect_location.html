@@ -2,83 +2,23 @@
 
 {% block title %}Konum Bulunuyor | Çağrı Vakti{% endblock %}
 
+{% block extra_css %}{% include 'utils/_state_style.html' %}{% endblock %}
 {% block content %}
-<div class="location-wrapper fade-in" data-city-url="{{ url_for('views.sehir_sayfasi', sehir='PLACEHOLDER') }}">
-    <div class="container">
-        <div class="location-card">
-            <div id="status-icon" class="status-icon">
-                <svg class="icon fa-spin"><use xlink:href="{{ sprite_url }}#fa-spinner"></use></svg>
+<div class="cv-state location-wrapper" data-city-url="{{ url_for('views.sehir_sayfasi', sehir='PLACEHOLDER') }}">
+    <article>
+        <div class="scene"><span><span id="status-icon"><svg class="icon fa-spin"><use href="{{ sprite_url }}#fa-spinner"/></svg></span>Konum</span></div>
+        <div class="copy">
+            <div role="status">
+                <h1 id="status-title">Konumunuz alınıyor</h1>
+                <p id="status-text">En yakın şehri bulmak için konum izni verin.</p>
             </div>
-            <h1 id="status-title">Konumunuz Alınıyor</h1>
-            <p id="status-text">Size en yakın şehri bulmak için cihazınızın konum bilgisi kullanılıyor...</p>
-            
-            <div id="error-actions" class="error-actions" style="display: none;">
-                <a href="{{ url_for('views.sehir_secimi') }}" class="btn btn-primary">Elle Şehir Seç</a>
-                <button onclick="getLocation()" class="btn btn-secondary">Tekrar Dene</button>
+            <div class="choices">
+                <a href="{{ url_for('views.sehir_secimi') }}">Şehri kendim seçeyim</a>
+                <button id="error-actions" type="button" onclick="getLocation()" style="display:none">Tekrar dene</button>
             </div>
         </div>
-    </div>
+    </article>
 </div>
-{% endblock %}
-
-{% block extra_css %}
-<style>
-.location-wrapper {
-    min-height: calc(100vh - 70px);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 20px;
-}
-
-.location-card {
-    background: var(--card-bg);
-    padding: 60px 40px;
-    border-radius: 32px;
-    text-align: center;
-    max-width: 500px;
-    width: 100%;
-    border: 1px solid rgba(255, 255, 255, 0.05);
-    box-shadow: 0 20px 40px rgba(0,0,0,0.3);
-}
-
-.status-icon {
-    font-size: 4rem;
-    color: var(--primary);
-    margin-bottom: 24px;
-}
-
-.location-card h1 {
-    font-size: 1.8rem;
-    margin-bottom: 16px;
-    color: var(--text);
-}
-
-.location-card p {
-    color: var(--gray);
-    margin-bottom: 32px;
-}
-
-.error-actions {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-}
-
-.error-actions .btn {
-    width: 100%;
-    justify-content: center;
-}
-
-@media (max-width: 480px) {
-    .location-card {
-        padding: 40px 20px;
-    }
-    .location-card h1 {
-        font-size: 1.5rem;
-    }
-}
-</style>
 {% endblock %}
 
 {% block extra_js %}
@@ -127,7 +67,7 @@ function getLatinName(turkishName) {
     try { savedCity = localStorage.getItem('user_city'); } catch { /* Depolama kapalı. */ }
     if (savedCity) {
         statusIcon.innerHTML = '<svg class="icon"><use xlink:href="{{ sprite_url }}#fa-check-circle"></use></svg>';
-        statusTitle.textContent = "Kayıtlı Şehir Yükleniyor";
+        statusTitle.textContent = "Kayıtlı şehir yükleniyor";
         statusText.textContent = `${getDisplayName(savedCity)} için yönlendiriliyorsunuz...`;
         
         setTimeout(() => {
@@ -137,7 +77,7 @@ function getLatinName(turkishName) {
     }
 
     statusIcon.innerHTML = '<svg class="icon fa-spin"><use xlink:href="{{ sprite_url }}#fa-spinner"></use></svg>';
-    statusTitle.textContent = "Konumunuz Alınıyor";
+    statusTitle.textContent = "Konumunuz alınıyor";
     statusText.textContent = "Size en yakın şehri bulmak için cihazınızın konum bilgisi kullanılıyor...";
     errorActions.style.display = 'none';
 
@@ -151,7 +91,7 @@ function getLatinName(turkishName) {
             const lat = position.coords.latitude;
             const lon = position.coords.longitude;
             
-            statusTitle.textContent = "Şehir Belirleniyor";
+            statusTitle.textContent = "Şehir belirleniyor";
             statusText.textContent = "Koordinatlar başarıyla alındı, şehir ismi sorgulanıyor...";
 
             try {
@@ -174,7 +114,7 @@ function getLatinName(turkishName) {
                         document.cookie = `user_city=${latinCityName}; path=/; max-age=31536000; SameSite=Lax`;
                         
                         statusIcon.innerHTML = '<svg class="icon"><use xlink:href="{{ sprite_url }}#fa-check-circle"></use></svg>';
-                        statusTitle.textContent = "Şehir Bulundu!";
+                        statusTitle.textContent = "Şehir bulundu";
                         statusText.textContent = `${originalCityName} olarak kaydedildi ve yönlendiriliyorsunuz...`;
                         
                         setTimeout(() => {
@@ -195,7 +135,7 @@ function getLatinName(turkishName) {
             console.error("Geolocation error:", error);
             let msg = "Konum izni reddedildi veya konum alınamadı.";
             if (error.code === error.PERMISSION_DENIED) {
-                msg = "Konum izni verilmedi. Lütfen tarayıcı ayarlarından izin verin.";
+                msg = "Şehrinizi seçebilir veya tarayıcıdan konum izni verip tekrar deneyebilirsiniz.";
             } else if (error.code === error.TIMEOUT) {
                 msg = "Konum alma işlemi zaman aşımına uğradı. Lütfen tekrar deneyin.";
             }
@@ -216,7 +156,7 @@ function showError(message) {
     const errorActions = document.getElementById('error-actions');
 
     statusIcon.innerHTML = '<svg class="icon" style="color: #ef4444;"><use xlink:href="{{ sprite_url }}#fa-exclamation-circle"></use></svg>';
-    statusTitle.textContent = "Hata Oluştu";
+    statusTitle.textContent = "Konum belirlenemedi";
     statusText.textContent = message;
     errorActions.style.display = 'flex';
 }

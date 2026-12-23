@@ -16,6 +16,18 @@
             <p class="subtitle">Haftalık, aylık ve yıllık namaz vakitleri</p>
         </header>
 
+        {% if printable %}
+        <aside class="ramadan-print">
+            <div>
+                <strong>{{ printable.year }} Ramazan İmsakiyesi</strong>
+                <small>{{ get_display_name(sehir) }} · {{ printable.dates }} · Tek sayfa A4</small>
+            </div>
+            <a href="{{ printable.url }}" download>
+                <svg class="icon" aria-hidden="true"><use xlink:href="{{ sprite_url }}#fa-download-solid-full"></use></svg>
+                PDF indir
+            </a>
+        </aside>
+        {% endif %}
         <div class="imsakiye-tabs">
             <button class="tab-btn active" aria-pressed="true" data-tab="haftalik">Haftalık</button>
             <button class="tab-btn" aria-pressed="false" data-tab="aylik">Aylık</button>
@@ -95,6 +107,18 @@
 {% block extra_css %}
 {% include 'city/_district_transition.html' %}
 <style>
+.ramadan-print {
+    display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:14px;
+    background:linear-gradient(105deg,#103338e8,#0c2433a8),url("{{ url_for('static', filename='ui/horizon.svg') }}") center right / auto 100% no-repeat;
+    border:1px solid #86dac448; padding:18px 22px; border-radius:18px; margin:0 0 20px; text-align:left;
+}
+.ramadan-print strong {font-size:1.15rem;color:#fff4df}
+.ramadan-print small {display:block;margin-top:4px;color:#cee3e4}
+.ramadan-print a {padding:12px 21px;border-radius:26px;background:#ffd18a;color:#10212d;font-weight:700;text-decoration:none;display:flex;align-items:center;justify-content:center;gap:9px}
+.ramadan-print a:hover {background:#ffe3ae}
+@media(max-width:540px){.ramadan-print a{width:100%}}
+@media print {.ramadan-print{display:none}}
+
 .imsakiye-wrapper {
     --imsakiye-primary: var(--primary);
     --imsakiye-bg: #0f0f0f;

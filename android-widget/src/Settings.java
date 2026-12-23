@@ -109,6 +109,7 @@ public class Settings extends Activity {
         getSharedPreferences("prefs",0).edit().putString("city",row).apply();
         selected.setText("Seçili konum · "+row.split("\\|")[2]);
         sendBroadcast(new Intent(this,Widget.class).setAction("city"));
+        Reminders.refresh(this);
         Toast.makeText(this,"Konum kaydedildi",Toast.LENGTH_SHORT).show();
     }
     String normalize(String s){

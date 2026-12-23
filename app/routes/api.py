@@ -1,9 +1,12 @@
+from app.services.imsakiye import complete_schedule
 from app.services.locations import CITY_ALIAS_MAPPING
 from flask import Blueprint, jsonify, request, current_app, abort, render_template
 import logging
+import hashlib
+from pathlib import Path
 
 from app.services import RamadanService, UserService, PrayerService, get_daily_content, get_country_for_city, get_timezone_for_city, CITY_DISPLAY_NAME_MAPPING, COUNTRY_NAME_MAPPING
-from app.extensions import cache, limiter, db, csrf
+from app.extensions import cache, db
 from datetime import datetime, date, timedelta
 from zoneinfo import ZoneInfo
 from functools import wraps
@@ -287,7 +290,12 @@ def rainmeter_release():
 
 @api_bp.route('/android-release')
 def android_release():
-    response = jsonify(current_app.config["ANDROID_RELEASE"])
+    release = current_app.config["ANDROID_RELEASE"]
+    apk = Path(current_app.static_folder) / "data" / f"CagriVakti-{release['version']}.apk"
+    if not apk.is_file():
+        abort(503)
+    payload = apk.read_bytes()
+    response = jsonify(**release, bytes=len(payload), sha256=hashlib.sha256(payload).hexdigest())
     response.cache_control.no_store = True
     return response
 
@@ -346,13 +354,7 @@ def public_api_vakitler():
                 return jsonify(durum='hata', mesaj='Geçersiz yıl.'), 400
             start_date, end_date = RamadanService.ramadan_for_year(int(yil))
             vakitler_list = PrayerService.get_vakitler_range(sehir, country_code, start_date, end_date)
-            expected = (end_date - start_date).days + 1
-            if len(vakitler_list) != expected or any(
-                row.get('tarih') != (start_date + timedelta(days=i)).isoformat() or
-                not all(re.fullmatch(r'(?:[01]\d|2[0-3]):[0-5]\d', row.get(key) or '')
-                        for key in ('imsak','gunes','ogle','ikindi','aksam','yatsi'))
-                for i, row in enumerate(vakitler_list)
-            ):
+            if not complete_schedule(vakitler_list, start_date, end_date):
                 return jsonify(durum='hata', mesaj='Bu şehir ve yıl için Ramazan vakitleri eksik.'), 404
             return jsonify({
                 'durum': 'basarili',

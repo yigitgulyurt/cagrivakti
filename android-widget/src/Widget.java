@@ -67,7 +67,7 @@ public class Widget extends AppWidgetProvider {
                 }
                 if(days.has(d.toString())){
                     stored=days.toString();
-                    cache.edit().clear().putString(key,stored).apply();
+                    cache.edit().putString(key,stored).apply();
                 }
             } catch(Exception e){ if(stored==null) throw e; }
             finally {conn.disconnect();}

@@ -1,3 +1,4 @@
+from app.services.imsakiye import complete_schedule, download_period, date_label
 from flask import Blueprint, render_template, request, redirect, url_for, session, make_response, send_from_directory, current_app, abort, flash, jsonify
 from functools import wraps
 from app.services import RamadanService, UserService, PrayerService, get_timezone_for_city, get_daily_content, get_guide_summaries, get_guide_by_slug, get_country_for_city, CITY_DISPLAY_NAME_MAPPING, normalize_city_name
@@ -282,6 +283,43 @@ def imsakiye_secimi():
     return render_template('imsakiye/imsakiye_selection.html', **city_groups(), og_image_url=og_image_url, seo_title=title, seo_description=description)
 
 
+def printable_period(city, country):
+    zone = ZoneInfo(get_timezone_for_city(city, country) or 'Europe/Istanbul')
+    period = download_period(datetime.now(zone).date())
+    if not period:
+        return None
+    rows = PrayerService.get_vakitler_range(city, country, *period)
+    if complete_schedule(rows, *period):
+        return (*period, rows)
+
+
+@views_bp.route('/sehir/<sehir>/imsakiye/ramazan.pdf')
+@views_bp.route('/ilce/<il>/<sehir>/imsakiye/ramazan.pdf')
+def ramadan_pdf(sehir, il=None):
+    if sehir not in ALL_CANONICAL_CITIES or DISTRICT_PARENT.get(sehir) != il:
+        abort(404)
+    country = get_country_for_city(sehir)
+    period = printable_period(sehir, country)
+    if not period:
+        abort(404)
+    start, end, rows = period
+    place = CITY_DISPLAY_NAME_MAPPING.get(sehir, sehir.replace('-', ' '))
+    if il:
+        place = CITY_DISPLAY_NAME_MAPPING.get(il, il) + ' / ' + place
+    source = ('Diyanet takvimi • Yerel saatler' if country == 'TR'
+              else 'AlAdhan • Yöntem 13 • Yerel takvimle farklılık gösterebilir.')
+    if sehir in PROVINCE_CALENDAR:
+        source += f' • {CITY_DISPLAY_NAME_MAPPING.get(il, il)} merkez vakitleri kullanılmıştır.'
+    link = 'https://cagrivakti.com.tr' + location_url(sehir, country, calendar=True)
+    from app.services.imsakiye_pdf import make_pdf
+    from flask import Response
+    pdf = make_pdf(place, start, end, rows, source, link, RamadanService.gregorian_to_hijri(start)[0])
+    response = Response(pdf, mimetype='application/pdf')
+    response.headers['Content-Disposition'] = f'attachment; filename="{sehir}-Ramazan-{start.year}.pdf"'
+    response.headers['Cache-Control'] = 'no-store'
+    return response
+
+
 @views_bp.route('/imsakiye/<sehir>', endpoint='legacy_imsakiye')
 @views_bp.route('/sehir/<sehir>/imsakiye')
 @views_bp.route('/ilce/<il>/<sehir>/imsakiye', endpoint='ilce_imsakiye')
@@ -330,7 +368,13 @@ def imsakiye_detay(sehir, il=None):
 
     title       = f"{sehir_adi} {secilen_yil} İmsakiyesi — Çağrı Vakti"
     description = f"{sehir_adi} için {secilen_yil} yılı Ramazan imsakiyesi. İftar ve sahur vakitleri."
-    return render_template('imsakiye/imsakiye_detail.html',
+    period = printable_period(canonical_sehir, get_country_for_city(canonical_sehir))
+    printable = None
+    if period:
+        start, end, _ = period
+        printable = dict(year=start.year, dates=f'{date_label(start)} – {date_label(end)}',
+                         url=url_for('views.ramadan_pdf', il=il, sehir=canonical_sehir))
+    return render_template('imsakiye/imsakiye_detail.html', printable=printable,
                            parent=DISTRICT_PARENT.get(canonical_sehir), districts=DISTRICTS, calendar=True,
                            sehir=canonical_sehir,
                            country_code=country_code,
@@ -1182,7 +1226,7 @@ def serve_manifest():
                         shortcut['name']      = f"{display_name} Vakitleri"
                         shortcut['short_name'] = display_name
                         shortcut['url']       = f"/sehir/{user_city}"
-                        shortcut['icons']     = [{'src': '/static/icons/android/android-launchericon-96-96.png',
+                        shortcut['icons']     = [{'src': '/static/icons/android/android-launchericon-96-96.png?v=2',
                                                    'sizes': '96x96', 'type': 'image/png'}]
                     break
 
@@ -1192,17 +1236,15 @@ def serve_manifest():
                     'name':       f"{display_name} Vakitleri",
                     'short_name': display_name,
                     'url':        f"/sehir/{user_city}",
-                    'icons':      [{'src': '/static/icons/android/android-launchericon-96-96.png',
+                    'icons':      [{'src': '/static/icons/android/android-launchericon-96-96.png?v=2',
                                     'sizes': '96x96', 'type': 'image/png'}],
                 }
                 manifest_data['shortcuts'].insert(0, new_shortcut)
 
         response = jsonify(manifest_data)
         response.mimetype = "application/manifest+json"
-        if explicit_city and request.args.get("v") == current_app.config["APP_VERSION"]:
-            response.headers["Cache-Control"] = "private, max-age=86400"
-        else:
-            response.headers["Cache-Control"] = "private, max-age=300"
+        response.headers["Cache-Control"] = "private, no-cache"
+        if not explicit_city:
             response.vary.add("Cookie")
         response.add_etag()
         return response.make_conditional(request)

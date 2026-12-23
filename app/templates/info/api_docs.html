@@ -402,9 +402,9 @@
 {% endblock %}
 
 {% block content %}
-<main class="container fade-in">
-    <header class="api-hero">
-        <h1>Geleceğin Çağrı API'si</h1>
+<div class="container fade-in cv-docs">
+    <header class="api-hero cv-subhero">
+        <h1>Çağrı Vakti API</h1>
         <p>Geliştiriciler için yüksek performanslı, ücretsiz ve Diyanet uyumlu vakit servisleri.</p>
     </header>
 
@@ -612,7 +612,7 @@ $data = <span class="code-function">json_decode</span>($response, <span class="c
         <!-- Sidebar Playground -->
         <aside class="api-sidebar">
             <div class="playground-card">
-                <h3 style="margin-top: 0; color: #fff; margin-bottom: 20px;">API Playground</h3>
+                <h3 style="margin-top: 0; color: #fff; margin-bottom: 20px;">İstek denemesi</h3>
                 
                 <div class="playground-form-row">
                     <div class="form-group">
@@ -691,7 +691,7 @@ $data = <span class="code-function">json_decode</span>($response, <span class="c
     <footer style="text-align: center; margin-top: 60px; color: var(--api-text-muted);">
         <p>&copy; {{ current_year }} Çağrı Vakti API. <a href="{{ url_for('views.index') }}" style="color: var(--api-primary);">Geri Dön</a></p>
     </footer>
-</main>
+</div>
 {% endblock %}
 
 {% block footer_js %}

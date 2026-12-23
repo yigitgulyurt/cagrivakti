@@ -86,9 +86,12 @@
 {% endblock %}
 
 {% block content %}
+{% include 'admin/_navigation.html' %}
 <div class="admin-container fade-in">
     <div class="form-card">
+        <h1>{{ "Rehberi düzenle" if guide else "Yeni rehber" }}</h1>
         <form method="POST">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
             <div class="form-group">
                 <label for="title">Başlık</label>
                 <input type="text" id="title" name="title" class="form-control" value="{{ guide.title if guide else '' }}" required>

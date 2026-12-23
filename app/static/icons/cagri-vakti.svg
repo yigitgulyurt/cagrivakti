@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024" role="img" aria-labelledby="title">
+  <title id="title">Çağrı Vakti — Selçuklu yıldızlı saat</title>
+  <defs>
+    <linearGradient id="night" x1="0" y1="0" x2=".72" y2="1">
+      <stop stop-color="#215365"/>
+      <stop offset=".56" stop-color="#123344"/>
+      <stop offset="1" stop-color="#091B2B"/>
+    </linearGradient>
+    <linearGradient id="moon" x1=".12" y1=".35" x2=".68" y2="1">
+      <stop stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#D9EEF1"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2=".4" y2="1">
+      <stop stop-color="#FFE6AD"/>
+      <stop offset="1" stop-color="#FFBE63"/>
+    </linearGradient>
+  </defs>
+  <circle cx="512" cy="512" r="496" fill="url(#night)"/>
+  <path d="M512 46 A466 466 0 1 0 978 512 A397.58 397.58 0 1 1 512 46Z" fill="url(#moon)"/>
+  <g transform="translate(590 434)" stroke-linecap="round" fill="none">
+    <path d="M0 -338v43 M338 0h-43 M0 338v-43 M-338 0h43" stroke="#FFD18A" stroke-width="36"/>
+    <g transform="rotate(-55)">
+      <path fill="url(#gold)" d="M-20 0 L-30 -138 L0 -193 L30 -138 L20 0Z"/>
+      <path fill="#B46A20" opacity=".32" d="M0 0V-193 L30 -138 L20 0Z"/>
+    </g>
+    <g transform="rotate(60)">
+      <path fill="url(#gold)" d="M-15 0 L-16 -215 L0 -277 L16 -215 L15 0Z"/>
+      <path fill="#B46A20" opacity=".32" d="M0 0V-277 L16 -215 L15 0Z"/>
+    </g>
+    <path fill="#FFD18A" stroke="#123344" stroke-width="9" stroke-linejoin="round" d="M0 -57 17 -40 40 -40 40 -17 57 0 40 17 40 40 17 40 0 57 -17 40 -40 40 -40 17 -57 0 -40 -17 -40 -40 -17 -40Z"/>
+    <circle r="15" fill="#123344"/>
+  </g>
+</svg>

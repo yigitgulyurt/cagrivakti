@@ -43,6 +43,7 @@
 {% endblock %}
 
 {% block content %}
+{% include 'admin/_navigation.html' %}
 <div class="admin-container fade-in">
     <h1>Gelen Mesajlar</h1>
     
@@ -59,19 +60,20 @@
         <tbody>
             {% for msg in messages %}
             <tr class="{{ 'unread' if not msg.is_read else '' }}">
-                <td>{{ msg.created_at.strftime('%d.%m.%Y %H:%M') }}</td>
-                <td>{{ msg.name }} ({{ msg.email }})</td>
-                <td>{{ msg.subject }}</td>
-                <td>
+                <td data-label="Tarih">{{ msg.created_at.strftime('%d.%m.%Y %H:%M') }}</td>
+                <td data-label="Gönderen">{{ msg.name }} ({{ msg.email }})</td>
+                <td data-label="Konu">{{ msg.subject }}</td>
+                <td data-label="Durum">
                     {% if not msg.is_read %}
                     <span class="badge badge-new">YENİ</span>
                     {% else %}
                     Okundu
                     {% endif %}
                 </td>
-                <td>
+                <td data-label="İşlem">
                     <a href="{{ url_for('views.admin_message_read', message_id=msg.id) }}" class="btn-sm" style="margin-right: 5px;">Oku</a>
                     <form action="{{ url_for('views.admin_message_delete', message_id=msg.id) }}" method="POST" style="display: inline;" onsubmit="return confirm('Bu mesajı silmek istediğinize emin misiniz?');">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                         <button type="submit" class="btn-sm" style="color: #dc3545; background: none; border: 1px solid rgba(220, 53, 69, 0.2); cursor: pointer;">Sil</button>
                     </form>
                 </td>

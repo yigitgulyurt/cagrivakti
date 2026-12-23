@@ -66,7 +66,7 @@ The project is built on a modern technology stack focused on high performance an
 
 ### 🚀 Future Plans
 - **Content Expansion:** Increasing the number of guides and articles in the Info Corner to transform it into a more comprehensive encyclopedia.
-- **Advanced Notifications:** Customizable prayer time reminders via browsers and social bots.
+- **Advanced Notifications:** Configurable local prayer reminders in the Android app.
 - **Mobile Experience:** Further enhancing the PWA experience to add new features with the smoothness of a native application.
 - **Community Tools:** Developing interactive sections where users can participate in events and sharing.
 
