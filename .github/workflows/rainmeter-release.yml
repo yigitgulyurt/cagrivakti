@@ -1,0 +1,32 @@
+name: Rainmeter RMSKIN yayını
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'app/static/data/CagriVakti-Rainmeter-*.rmskin'
+      - 'rainmeter/release.py'
+      - '.github/workflows/rainmeter-release.yml'
+      - '.github/scripts/rainmeter_release.py'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Rainmeter paketini ve WebView eklentilerini doğrula
+        run: python3 .github/scripts/rainmeter_release.py
+      - name: GitHub Releases üzerinde yayımla
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/releases?per_page=100" > "$RUNNER_TEMP/releases.json"
+          python3 .github/scripts/rainmeter_release.py --publish
