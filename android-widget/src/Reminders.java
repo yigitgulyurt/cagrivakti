@@ -33,6 +33,24 @@ public class Reminders extends BroadcastReceiver {
             catch(ActivityNotFoundException e){Toast.makeText(a,"Android ayarlarından uygulama bildirimlerini açın.",Toast.LENGTH_LONG).show();}
         });
         box.addView(permission);
+        CheckBox lock=new CheckBox(a);
+        lock.setText("Kilit ekranında sıradaki vakti göster");
+        lock.setChecked(prefs.getBoolean(LockScreen.KEY,false));
+        box.addView(lock);
+        TextView hint=new TextView(a);
+        hint.setText("Saat ve geri sayım kilit ekranında ve bildirim panelinde sessizce görünür. Şehir adı gizlenir. Android kilit ekranı ayarları geçerlidir.");
+        box.addView(hint);
+        Button lockSettings=new Button(a);
+        lockSettings.setText("Kilit ekranı bildirim ayarları");
+        lockSettings.setOnClickListener(v->{
+            LockScreen.channel(nm);
+            try {
+                a.startActivity(new Intent(android.provider.Settings.ACTION_CHANNEL_NOTIFICATION_SETTINGS)
+                    .putExtra(android.provider.Settings.EXTRA_APP_PACKAGE,a.getPackageName())
+                    .putExtra(android.provider.Settings.EXTRA_CHANNEL_ID,LockScreen.CHANNEL));
+            } catch(ActivityNotFoundException e){permission.performClick();}
+        });
+        box.addView(lockSettings);
         CheckBox[] checks=new CheckBox[6];
         for(int i=0;i<6;i++){
             checks[i]=new CheckBox(a);
@@ -83,16 +101,19 @@ public class Reminders extends BroadcastReceiver {
             .setView(scroll).setNegativeButton("Vazgeç",null).setPositiveButton("Kaydet",(dialog,which)->{
                 int mask=0;
                 for(int i=0;i<6;i++) if(checks[i].isChecked()) mask|=1<<i;
-                prefs.edit().remove("plan").putInt("mask",mask).putInt("leadIndex",lead.getSelectedItemPosition()).apply();
+                prefs.edit().putBoolean(LockScreen.KEY,lock.isChecked()).remove("plan").putInt("mask",mask).putInt("leadIndex",lead.getSelectedItemPosition()).apply();
                 refresh(a);
-                if(mask!=0 && Build.VERSION.SDK_INT>=33 && a.checkSelfPermission("android.permission.POST_NOTIFICATIONS")!=0)
+                if((mask!=0 || lock.isChecked()) && Build.VERSION.SDK_INT>=33 && a.checkSelfPermission("android.permission.POST_NOTIFICATIONS")!=0)
                     a.requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"},3);
-                else Toast.makeText(a,mask==0?"Bildirimler kapalı":"Seçimler kaydedildi",Toast.LENGTH_SHORT).show();
+                else Toast.makeText(a,mask==0 && !lock.isChecked()?"Bildirimler kapalı":"Seçimler kaydedildi",Toast.LENGTH_SHORT).show();
             }).show();
         Runnable update=()->{
             boolean exact=Build.VERSION.SDK_INT<31 || a.getSystemService(AlarmManager.class).canScheduleExactAlarms();
-            String state=!enabled(nm)?"Bildirim izni veya Vakitler kanalı kapalı":
-                prefs.getInt("mask",0)==0?"Hatırlatmalar kapalı":prefs.getString("plan","Plan hazırlanıyor…");
+            String state=prefs.getInt("mask",0)==0?"Hatırlatmalar kapalı":!enabled(nm)?"Bildirim izni veya Vakitler kanalı kapalı":
+                prefs.getString("plan","Plan hazırlanıyor…");
+            if(prefs.getBoolean(LockScreen.KEY,false))
+                state+=nm.areNotificationsEnabled() && LockScreen.channel(nm).getImportance()!=NotificationManager.IMPORTANCE_NONE
+                    ? "\nKilit ekranı seçili" : "\nKilit ekranı için bildirim izni gerekli";
             status.setText(state+"\n"+(exact?"Dakik alarm izni açık":"Yaklaşık zamanlama · Gecikme olabilir")
                 +"\n"+prefs.getString("history","Henüz bildirim yok"));
         };
@@ -191,6 +212,7 @@ public class Reminders extends BroadcastReceiver {
             prefs.edit().putString("configured",config).remove("plan").apply();
         }
         alarms.cancel(retry);
+        LockScreen.update(c);
         if(mask==0){alarms.cancel(repair);return;}
         long now=System.currentTimeMillis();
         alarms.setInexactRepeating(AlarmManager.RTC,now+21600000,21600000,repair);

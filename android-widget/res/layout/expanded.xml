@@ -4,14 +4,19 @@
         android:visibility="gone" android:gravity="center" android:singleLine="true" android:textSize="11sp"
         android:letterSpacing=".08" android:textStyle="bold" android:textColor="#FFE599"
         android:shadowColor="#E59630" android:shadowRadius="4" android:background="@drawable/mahya"/>
-    <LinearLayout android:layout_width="match_parent" android:layout_height="0dp"
-        android:background="@drawable/sky" android:layout_weight="1" android:gravity="center" android:orientation="vertical">
+    <FrameLayout android:layout_width="match_parent" android:layout_height="0dp"
+        android:background="@drawable/sky" android:layout_weight="1">
+        <ImageView android:id="@+id/landmark" android:layout_width="46dp" android:layout_height="match_parent"
+            android:layout_gravity="start" android:scaleType="fitEnd" android:importantForAccessibility="no"/>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent"
+            android:gravity="center" android:orientation="vertical">
         <TextView android:id="@+id/next" android:layout_width="match_parent" android:layout_height="wrap_content"
             android:gravity="center" android:textColor="#FFCD63" android:letterSpacing="0.015" android:singleLine="true"/>
         <Chronometer android:id="@+id/timer" android:layout_width="match_parent" android:layout_height="wrap_content"
             android:gravity="center" android:countDown="true" android:singleLine="true" android:includeFontPadding="false"
             android:textColor="#FFFFFF" android:fontFamily="sans-serif-medium" android:fontFeatureSettings="tnum"/>
-    </LinearLayout>
+        </LinearLayout>
+    </FrameLayout>
     <LinearLayout android:layout_marginTop="4dp" android:id="@+id/row" android:layout_width="match_parent" android:layout_height="wrap_content">
         <TextView android:id="@+id/t0" style="@style/PrayerTime"/>
         <TextView android:id="@+id/t1" style="@style/PrayerTime"/>

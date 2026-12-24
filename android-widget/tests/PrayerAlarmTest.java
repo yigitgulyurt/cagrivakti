@@ -12,6 +12,13 @@ public class PrayerAlarmTest {
             for(int i=0;i<6;i++) assert slots.add(PrayerAlarm.slot(date.plusDays(d),i));
         long due=PrayerAlarm.due(date,"17:34",zone,5);
         assert Instant.ofEpochMilli(due).atZone(zone).toLocalTime().equals(LocalTime.of(17,29));
+        String[] times={"06:30","08:00","12:52","15:14","17:34","19:00"};
+        for(int i=0;i<6;i++){
+            long at=PrayerAlarm.due(date,times[i],zone,0);
+            assert PrayerAlarm.nextIndex(date,times,zone,at-1)==i;
+            assert PrayerAlarm.nextIndex(date,times,zone,at)==i+1;
+        }
+        assert PrayerAlarm.nextIndex(date.plusDays(1),times,zone,PrayerAlarm.due(date.plusDays(1),"00:00",zone,0))==0;
         long prayer=due+300000;
         assert !PrayerAlarm.eligible(due-1,due,5,0);
         assert PrayerAlarm.eligible(due,due,5,0);

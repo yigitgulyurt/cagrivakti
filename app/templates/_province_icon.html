@@ -1,0 +1,6 @@
+{% macro icon(city, country, size) -%}
+{% if city and country == 'TR' and city.isascii() and city.isalpha() %}
+{# Crop the 270 × 270 area at (104, 182) in the 720 × 520 panorama. #}
+<span class="cv-province" aria-hidden="true" style="display:inline-block;flex:none;width:{{ size }};aspect-ratio:1;background:url('/static/ui/provinces.svg?v=2#{{ city }}') 23.11% 72.8%/266.667% auto no-repeat;pointer-events:none"></span>
+{% endif %}
+{%- endmacro %}

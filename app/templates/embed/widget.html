@@ -332,12 +332,16 @@
                 font-size: clamp(14px, 8.5vw, 22px);
             }
         }
-    </style>
+
+@media(max-width:299px),(max-height:135px){.header-left .cv-province{display:none!important}}
+.header-left .cv-province {filter:drop-shadow(0 1px 2px #0003)}
+</style>
 </head>
 <body data-theme="{{ theme }}">
     <div class="widget-container">
         <div class="header">
             <div class="header-left">
+                {% from '_province_icon.html' import icon %}{{ icon(province, country_code, 'clamp(22px, 10vmin, 44px)') }}
                 <a href="https://cagrivakti.com.tr{{ location_url(sehir, country_code) }}" target="_blank" class="city-link">
                     <span class="city-name">{{ display_name }}</span>
                 </a>

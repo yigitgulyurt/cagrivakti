@@ -11,6 +11,7 @@
         {% include 'city/_districts.html' %}
         <header class="imsakiye-header">
             <div class="header-main">
+                {% from '_province_icon.html' import icon %}{{ icon(parent or sehir, country_code, 'clamp(52px, 8vw, 90px)') }}
                 <h1>{{ get_display_name(sehir) }} <span class="year-badge">{{ current_year }}</span></h1>
             </div>
             <p class="subtitle">Haftalık, aylık ve yıllık namaz vakitleri</p>
@@ -490,6 +491,10 @@
     .imsakiye-table td { color: #000 !important; border-bottom: 1px solid #ccc; }
     .imsakiye-primary { color: #000 !important; }
 }
+
+.imsakiye-header .cv-province {filter:drop-shadow(0 0 12px #ffd38a38)}
+@media(max-width:540px){.imsakiye-header .header-main{flex-direction:column;gap:4px}}
+@media print{.imsakiye-header .cv-province{display:none!important}}
 </style>
 {% endblock %}
 

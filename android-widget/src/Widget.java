@@ -1,6 +1,9 @@
 package tr.com.cagrivakti.widget;
 
 import android.app.*;
+import android.graphics.Bitmap;
+import android.graphics.BitmapRegionDecoder;
+import android.graphics.Rect;
 import android.appwidget.*;
 import android.content.*;
 import android.os.SystemClock;
@@ -123,20 +126,45 @@ public class Widget extends AppWidgetProvider {
         }catch(Exception e){
             label=null;
         }
+        Bitmap landmark="TR".equals(f[1]) ? provinceIcon(c,f[0]) : null;
         for(int id:mgr.getAppWidgetIds(provider)){
             android.os.Bundle options=mgr.getAppWidgetOptions(id);
             int width=options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH,250);
             int height=options.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT,110);
-            RemoteViews portrait=layout(c,width,height,f[2],date,times,label,next,target,mahya);
+            RemoteViews portrait=layout(c,width,height,f[2],date,times,label,next,target,mahya,landmark);
             RemoteViews landscape=layout(c,options.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH,width),
-                options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT,height),f[2],date,times,label,next,target,mahya);
+                options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT,height),f[2],date,times,label,next,target,mahya,landmark);
             mgr.updateAppWidget(id,new RemoteViews(landscape,portrait));
         }
         alarms.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP,update,tick);
     }
 
+    // The atlas contains nine columns. Decode only this province's tile.
+    private static Bitmap provinceIcon(Context c, String key) {
+        Properties index=new Properties();
+        try (InputStream file=c.getAssets().open("provinces.txt")) {
+            index.load(file);
+            int tile=Integer.parseInt(index.getProperty(key,"-1"));
+            if (tile<0 || tile>=81) return null;
+            try (InputStream atlas=c.getAssets().open("provinces.webp")) {
+                BitmapRegionDecoder decoder=BitmapRegionDecoder.newInstance(atlas,false);
+                if (decoder==null) return null;
+                try {
+                    int side=decoder.getWidth()/9;
+                    int x=(tile%9)*side, y=(tile/9)*side;
+                    return decoder.decodeRegion(new Rect(x,y,x+side,y+side),null);
+                } finally {
+                    decoder.recycle();
+                }
+            }
+        } catch (IOException | IllegalArgumentException e) {
+            android.util.Log.w("Widget","İl görseli yüklenemedi",e);
+            return null;
+        }
+    }
+
     static RemoteViews layout(Context c,int width,int height,String city,LocalDate date,
-                              String[] times,String label,int next,long target,String mahya){
+                              String[] times,String label,int next,long target,String mahya,Bitmap landmark){
         boolean slim=height<85;
         boolean compact=width<235 && !slim;
         boolean full=!compact && height>=105;
@@ -146,7 +174,11 @@ public class Widget extends AppWidgetProvider {
         v.setOnClickPendingIntent(R.id.panel,PendingIntent.getActivity(c,0,new Intent(c,Settings.class),PendingIntent.FLAG_IMMUTABLE));
         v.setOnClickPendingIntent(R.id.refresh,action(c,"refresh"));
         v.setViewVisibility(R.id.header,slim?View.GONE:View.VISIBLE);
-        v.setTextViewText(R.id.city,large?city:"☾  "+city);
+        boolean inHeader=!large && !slim && width>=265 && landmark!=null;
+        v.setViewVisibility(R.id.header_landmark,inHeader?View.VISIBLE:View.GONE);
+        if(inHeader) v.setImageViewBitmap(R.id.header_landmark,landmark);
+        if(large) v.setImageViewBitmap(R.id.landmark,landmark);
+        v.setTextViewText(R.id.city,large || inHeader ? city : "☾  "+city);
         v.setViewVisibility(R.id.date,compact?View.GONE:View.VISIBLE);
         if(date!=null) v.setTextViewText(R.id.date,date.format(DateTimeFormatter.ofPattern(
             large && width>=300?"d MMMM EEEE":"d MMM",new Locale("tr"))));

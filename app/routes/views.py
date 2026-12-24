@@ -577,6 +577,7 @@ def embed_widget(sehir):
         return "", 304
 
     response = make_response(render_template('embed/widget.html',
+                                             province=DISTRICT_PARENT.get(canonical_sehir, canonical_sehir),
                                              sehir=canonical_sehir,
                                              display_name=display_name,
                                              country_code=country_code,
@@ -1003,6 +1004,7 @@ def desktop_card(kind, embedded=False, location=None):
             abort(400)
         zone = ZoneInfo(get_timezone_for_city(city, country) or 'Europe/Istanbul')
         context['city'] = CITY_DISPLAY_NAME_MAPPING.get(city, city)
+        context.update(province=DISTRICT_PARENT.get(city, city), country_code=country)
     today = datetime.now(zone).date()
     if embedded and kind == 'vakitler' and city == 'Ankara' and country == 'TR' and 'demo' in request.args:
         demo = preview_time(request.args['demo'])

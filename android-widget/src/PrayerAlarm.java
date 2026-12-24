@@ -7,6 +7,11 @@ final class PrayerAlarm {
     static long due(LocalDate day,String time,ZoneId zone,int lead){
         return day.atTime(LocalTime.parse(time)).atZone(zone).minusMinutes(lead).toInstant().toEpochMilli();
     }
+    static int nextIndex(LocalDate date,String[] times,ZoneId zone,long now){
+        for(int i=0;i<times.length;i++)
+            if(due(date,times[i],zone,0)>now) return i;
+        return times.length;
+    }
     static int slot(LocalDate day,int index){
         // Keep yesterday's slots distinct even when an alarm arrives after midnight.
         return 100+6*Math.floorMod((int)day.toEpochDay(),DAYS+1)+index;

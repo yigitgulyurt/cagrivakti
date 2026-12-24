@@ -3,10 +3,10 @@ from . import Config
 
 
 class ReleaseConfig(Config):
-    APP_VERSION = "8.80"
+    APP_VERSION = "8.82"
     RAINMETER_RELEASE = {"filename": FILENAME, "version": VERSION, "code": CODE}
     ANDROID_RELEASE = {
-        "version": "1.18", "code": 19, "kb": 127,
-        "notes": "Ana sayfa, Şehirler, İmsakiye ve Kıble tek çubukta. Widget, Bildirim ve Yenile için Diğer menüsüne dokunun."
+        "version": "1.19", "code": 20, "kb": 371,
+        "notes": "81 ilin silüetleri ana ekran widget’ına eklendi. İlçeler bağlı oldukları ilin manzarasını gösterir."
     }
     CACHE_KEY_PREFIX = f"cv:{APP_VERSION}:"

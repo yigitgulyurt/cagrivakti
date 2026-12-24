@@ -43,6 +43,10 @@ body.light{background:#fff;color:#192b46}
 .light #label{color:#ffda88}
 @media(max-width:340px){.middle h1{font-size:5.6vw}footer{font-size:.88em}}
 .center.ramadan{background-image:var(--mahya, url('/static/ui/mahya-v2.svg#welcome')),url('/static/ui/horizon.svg'),url('/static/ui/ramazan.svg');background-size:auto 100%,auto 100%,auto 75%;background-position:right bottom,right bottom,left top}
+
+.center {position:relative}
+.center .cv-province {position:absolute;left:1%;bottom:6%;max-width:23%;max-height:93%;height:auto;filter:drop-shadow(0 0 6px #ffcd7638)}
+.center.ramadan .cv-province {max-height:70%}
 </style>
 <body class="{{ 'light' if light else 'dark' }}">
 {% set months = ['','Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'] %}
@@ -52,7 +56,7 @@ body.light{background:#fff;color:#192b46}
 {% if kind == 'vakitler' %}
 <header><b><img src="/static/icons/cagri-vakti.svg" width="20" height="20" alt="" style="vertical-align:middle;width:1.2em;height:1.2em"> {% if preview_epoch %}Demo · {% endif %}{{ city }}</b><small>{% if fasting.day %}☾ Ramazan · {{ fasting.day }}/{{ fasting.total }}{% else %}{{ stamp(today) }}{% endif %}</small></header>
 {% if times %}
-<div class="center{% if fasting.day or fasting.tomorrow %} ramadan{% endif %}"><div id="label"></div><div id="timer"></div></div>
+<div class="center{% if fasting.day or fasting.tomorrow %} ramadan{% endif %}">{% from '_province_icon.html' import icon %}{{ icon(province, country_code, 'min(21vw, 32vh)') }}<div id="label"></div><div id="timer"></div></div>
 <div class="slots">
 {% for name in ['İmsak','Güneş','Öğle','İkindi','Akşam','Yatsı'] %}
 <div>{{ 'İftar' if fasting.day and loop.index0 == 4 else name }}<b>{{ times[loop.index0][0] }}</b></div>

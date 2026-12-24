@@ -129,7 +129,7 @@ public class MainActivity extends Activity {
         s.setAllowFileAccess(false);
         s.setAllowContentAccess(false);
         s.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
-        s.setUserAgentString(s.getUserAgentString()+" CagriVaktiAndroid/1.18");
+        s.setUserAgentString(s.getUserAgentString()+" CagriVaktiAndroid/1.20");
         web.setDownloadListener((url,ua,name,type,size) -> external(Uri.parse(url)));
         web.setWebViewClient(new WebViewClient() {
             @Override public void doUpdateVisitedHistory(WebView view,String url,boolean reload) {
@@ -191,12 +191,14 @@ public class MainActivity extends Activity {
 
     @Override protected void onResume(){
         super.onResume();
-        if(getSharedPreferences("prefs",0).getInt("mask",0)!=0) Reminders.refresh(this);
+        android.content.SharedPreferences prefs=getSharedPreferences("prefs",0);
+        if(prefs.getInt("mask",0)!=0 || prefs.getBoolean(LockScreen.KEY,false)) Reminders.refresh(this);
         Updates.check(this,updateBanner);
     }
 
     @Override public void onRequestPermissionsResult(int code,String[] permissions,int[] result) {
         boolean ok = result.length > 0 && result[0]==PERMISSION_GRANTED;
+        if(code==3 && ok) Reminders.refresh(this);
         if(code==3) Toast.makeText(this,ok?"Bildirim izni verildi":"Bildirimler için Android ayarlarından izin verin",Toast.LENGTH_LONG).show();
         if (code==1 && location!=null) {
             location.invoke(origin,ok,false);

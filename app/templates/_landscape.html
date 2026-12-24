@@ -23,12 +23,19 @@
             </g>
         </svg>
         <div class="cv-shore"></div>
-        {% include "_landmarks.html" %}
+        <div class="cv-landmark"></div>
     </div>
 </div>
 <script>
 (() => {
     const sky = document.querySelector('.cv-landscape');
+    const landmark = sky.querySelector('.cv-landmark');
+    window.setPrayerLandscape = (city, country) => {
+        sky.dataset.city = city;
+        landmark.style.backgroundImage = country === 'TR' && /^[A-Z][a-z]+$/.test(city)
+            ? `url("/static/ui/provinces.svg?v=2#${city}")` : 'none';
+    };
+    window.setPrayerLandscape(sky.dataset.city, {{ country_code | default('TR', true) | tojson }});
     const sun = sky.querySelector('.cv-sun');
     const phases = ['dawn','morning','noon','afternoon','sunset','night'];
     let previous;
