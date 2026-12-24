@@ -1,0 +1,19 @@
+<nav class="cv-tabs" aria-label="Hızlı erişim">
+{% for endpoint, label, icon in [
+ ('index','Ana sayfa','M3 11L12 3L21 11V21H15V14H9V21H3Z'),
+ ('sehir_secimi','Şehirler','M12 22S4 14 4 9A8 8 0 1 1 20 9Q20 14 12 22ZM15 9A3 3 0 1 1 9 9A3 3 0 1 1 15 9'),
+ ('imsakiye_secimi','İmsakiye','M3 5H21V21H3ZM7 3V7M17 3V7M3 10H21M8 15H10M14 15H16'),
+ ('kible_pusulasi','Kıble','M22 12A10 10 0 1 1 2 12A10 10 0 1 1 22 12ZM16 7L13 14L8 17L11 10Z')
+] %}
+    <a href="{{ url_for('views.' ~ endpoint) }}" {% if request.endpoint == 'views.' ~ endpoint %}aria-current="page"{% elif (endpoint == 'sehir_secimi' and (page_layout == 'sehir_sayfasi' or request.endpoint == 'views.sehir_sayfasi')) or (endpoint == 'imsakiye_secimi' and 'imsakiye' in request.endpoint) %}aria-current="location"{% endif %}>
+        <svg aria-hidden="true" viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="{{ icon }}"/></svg>
+        {{ label }}
+    </a>
+{% endfor %}
+</nav>
+<script>
+    // APK kendi alt menüsünü sunar. Önbellekteki HTML tarayıcıyla ortak olabilir.
+    if (navigator.userAgent.includes('CagriVaktiAndroid/')) {
+        document.currentScript.previousElementSibling.remove();
+    }
+</script>

@@ -1,4 +1,4 @@
-<div class="cv-landscape" data-phase="night" aria-hidden="true">
+<div class="cv-landscape" data-city="{{ parent or sehir }}" data-phase="night" aria-hidden="true">
     <div class="cv-panorama">
         <svg class="cv-orbit" viewBox="0 -100 720 520" xmlns="http://www.w3.org/2000/svg">
             <defs>
@@ -23,6 +23,7 @@
             </g>
         </svg>
         <div class="cv-shore"></div>
+        {% include "_landmarks.html" %}
     </div>
 </div>
 <script>

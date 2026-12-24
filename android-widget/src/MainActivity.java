@@ -31,13 +31,68 @@ public class MainActivity extends Activity {
         }
     }
 
-    void button(LinearLayout bar, String text, Runnable action) {
-        Button b = new Button(this, null, android.R.attr.borderlessButtonStyle);
-        b.setAllCaps(false);
-        b.setText(text);
-        b.setTextColor(0xffabefda);
-        b.setOnClickListener(v -> action.run());
-        bar.addView(b,new LinearLayout.LayoutParams(0,-2,1));
+    final TextView[] tabs = new TextView[5];
+
+    int dp(int value) {
+        return Math.round(value * getResources().getDisplayMetrics().density);
+    }
+
+    void addTab(LinearLayout bar, int index, String label, int icon, String path) {
+        TextView tab = tabs[index] = new TextView(this);
+        tab.setText(label);
+        tab.setTextSize(11);
+        tab.setTypeface(android.graphics.Typeface.create("sans-serif-medium", 0));
+        tab.setGravity(android.view.Gravity.CENTER);
+        tab.setMaxLines(1);
+        tab.setAutoSizeTextTypeUniformWithConfiguration(8,11,1,android.util.TypedValue.COMPLEX_UNIT_SP);
+        tab.setCompoundDrawablesWithIntrinsicBounds(0,icon,0,0);
+        tab.setCompoundDrawablePadding(dp(4));
+        tab.setFocusable(true);
+        tab.setOnClickListener(v -> {
+            if (path == null) showTools(tab);
+            else web.loadUrl(SITE + path);
+        });
+        bar.addView(tab,new LinearLayout.LayoutParams(0,dp(55),1));
+    }
+
+    void highlight(int active) {
+        for (int i=0;i<tabs.length;i++) {
+            TextView tab=tabs[i];
+            tab.setSelected(i==active);
+            int color=i==active ? 0xffffda98 : 0xffbfd1da;
+            tab.setTextColor(color);
+            tab.setCompoundDrawableTintList(android.content.res.ColorStateList.valueOf(color));
+            android.graphics.drawable.GradientDrawable bg=new android.graphics.drawable.GradientDrawable();
+            bg.setCornerRadius(dp(16));
+            bg.setColor(i==active ? 0xff202e32 : 0xff0b1d28);
+            tab.setBackground(new android.graphics.drawable.RippleDrawable(
+                android.content.res.ColorStateList.valueOf(0x25ffffff),bg,null));
+        }
+    }
+
+    void selectPage(String url) {
+        String path=Uri.parse(url).getPath();
+        if (path==null) path="";
+        highlight(path.equals("/") ? 0 : path.contains("/imsakiye") ? 2 :
+            path.startsWith("/kible-pusulasi") ? 3 :
+            path.startsWith("/sehir") || path.startsWith("/ilce/") ? 1 : -1);
+    }
+
+    void showTools(TextView anchor) {
+        PopupMenu menu=new PopupMenu(this,anchor);
+        menu.getMenu().add("Widget").setOnMenuItemClickListener(item -> {
+            startActivity(new Intent(this,Settings.class));
+            return true;
+        });
+        menu.getMenu().add("Bildirim").setOnMenuItemClickListener(item -> {
+            Reminders.settings(this);
+            return true;
+        });
+        menu.getMenu().add("Yenile").setOnMenuItemClickListener(item -> {
+            web.reload();
+            return true;
+        });
+        menu.show();
     }
 
     @Override public void onCreate(Bundle state) {
@@ -57,10 +112,14 @@ public class MainActivity extends Activity {
         root.addView(web,new LinearLayout.LayoutParams(-1,0,1));
         root.addView(updateBanner,-1,-2);
         LinearLayout bar = new LinearLayout(this);
-        button(bar,"Ana sayfa",() -> web.loadUrl(SITE+"/"));
-        button(bar,"Widget",() -> startActivity(new Intent(this,Settings.class)));
-        button(bar,"Bildirim",() -> Reminders.settings(this));
-        button(bar,"Yenile",web::reload);
+        bar.setBackgroundColor(0xff0b1d28);
+        bar.setPadding(dp(6),dp(4),dp(6),dp(4));
+        addTab(bar,0,"Ana sayfa",R.drawable.tab_home,"/");
+        addTab(bar,1,"Şehirler",R.drawable.tab_cities,"/sehir");
+        addTab(bar,2,"İmsakiye",R.drawable.tab_calendar,"/imsakiye");
+        addTab(bar,3,"Kıble",R.drawable.tab_compass,"/kible-pusulasi");
+        addTab(bar,4,"Diğer",R.drawable.tab_more,null);
+        highlight(-1);
         root.addView(bar,-1,-2);
         setContentView(root);
 
@@ -70,9 +129,12 @@ public class MainActivity extends Activity {
         s.setAllowFileAccess(false);
         s.setAllowContentAccess(false);
         s.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
-        s.setUserAgentString(s.getUserAgentString()+" CagriVaktiAndroid/1.17");
+        s.setUserAgentString(s.getUserAgentString()+" CagriVaktiAndroid/1.18");
         web.setDownloadListener((url,ua,name,type,size) -> external(Uri.parse(url)));
         web.setWebViewClient(new WebViewClient() {
+            @Override public void doUpdateVisitedHistory(WebView view,String url,boolean reload) {
+                selectPage(url);
+            }
             @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest r) {
                 Uri uri = r.getUrl();
                 if (!r.isForMainFrame() || local(uri)) return false;
@@ -111,7 +173,9 @@ public class MainActivity extends Activity {
                 if (camera == p) camera = null;
             }
         });
-        if (state == null || web.restoreState(state)==null) {
+        if (state != null && web.restoreState(state)!=null) {
+            if (web.getUrl()!=null) selectPage(web.getUrl());
+        } else {
             int card=getIntent().getIntExtra("card",0);
             web.loadUrl(SITE+Cards.PATHS[card>=0 && card<Cards.PATHS.length?card:0]);
             if(card==1) {

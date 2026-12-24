@@ -575,3 +575,23 @@ body[data-page] .qibla-warning {color:var(--gray);border-color:var(--line)}
     .prime-page .pg-deck{font-size:.82rem;line-height:1.65}
     .game-container .key-row{flex-wrap:wrap;gap:8px}
 }
+
+.cv-tabs {display:none}
+@media(max-width:720px) {
+    body:has(.cv-tabs) {padding-bottom:calc(64px + env(safe-area-inset-bottom,0px))}
+    html:has(.cv-tabs) {scroll-padding-bottom:calc(70px + env(safe-area-inset-bottom,0px))}
+    .cv-tabs {
+        display:flex;position:fixed;inset:auto 0 0;z-index:15;
+        background:#0b1d28f5;backdrop-filter:blur(16px);
+        padding:4px 6px calc(4px + env(safe-area-inset-bottom,0px));
+        border-top:1px solid #ffffff20;
+    }
+    .cv-tabs a {
+        flex:1;display:flex;align-items:center;justify-content:center;flex-direction:column;
+        gap:4px;min-height:55px;font-size:11px;font-weight:600;color:#bfd1da;
+        text-decoration:none;border-radius:16px;
+    }
+    .cv-tabs a[aria-current] {color:#ffda98;background:#ffd38a12}
+    .cv-tabs a:active {background:#ffffff19}
+    body:has(input:focus,textarea:focus,:fullscreen) .cv-tabs {display:none}
+}

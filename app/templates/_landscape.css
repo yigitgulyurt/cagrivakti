@@ -78,8 +78,17 @@ body .cv-sky.cv-scenic::before {content:none}
     }
     .cv-scenic.header h1 {overflow-wrap:anywhere}
     .cv-scenic.header .header-buttons {gap:6px}
-    .cv-scenic.header .cv-landscape {mask-image:linear-gradient(90deg,transparent 48%,black 70%)}
+    .cv-scenic.header .cv-landscape {mask-image:linear-gradient(90deg,transparent 45%,black 63%)}
     .cv-scenic.header .cv-panorama {width:min(54%,265px)}
     .cv-scenic.header .header-buttons .btn {padding-inline:10px}
     .cv-scenic.header h1,.cv-scenic .cv-copy h1 {text-shadow:0 1px 6px #0b202b}
+}
+.cv-landmark {position:absolute;inset:0;width:100%;height:100%;display:none}
+.cv-landmark g {display:none}
+.cv-landscape:is([data-city="Ankara"],[data-city="Istanbul"],[data-city="Izmir"]) .cv-landmark,
+[data-city="Ankara"] .cv-landmark [data-place="Ankara"],
+[data-city="Istanbul"] .cv-landmark [data-place="Istanbul"],
+[data-city="Izmir"] .cv-landmark [data-place="Izmir"] {display:block}
+@media(max-width:350px) {
+    .cv-scenic.header #cv-vakit-gorseli span {display:none}
 }

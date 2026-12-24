@@ -483,6 +483,7 @@ document.addEventListener('DOMContentLoaded', function () {
             cityEl.textContent = names[city] || city;
             const parents = {{ district_parents | tojson }};
             const province = Object.hasOwn(parents, city) && parents[city];
+            document.querySelector(".cv-landscape").dataset.city = province || city;
             const path = (province ? '/ilce/' + encodeURIComponent(province) + '/' : '/sehir/') + encodeURIComponent(city);
             const query = province ? '' : '?country=' + encodeURIComponent(country);
             cityEl.href = path + query;

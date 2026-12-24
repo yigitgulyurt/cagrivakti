@@ -282,6 +282,7 @@
        FOOTER
        ================================================================ #}
     {% include '_footer.html' %}
+    {% if request.endpoint and request.endpoint.startswith("views.") %}{% include "_mobile_tabs.html" %}{% endif %}
 
     {# ================================================================
        PAGE-LEVEL MODALS  (overridden per page)
