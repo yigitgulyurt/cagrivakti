@@ -168,7 +168,7 @@
         });
     }
     </script>
-    <link rel="stylesheet" href="{{ url_for('static', filename='ui/site.css') }}" media="screen">
+    <link rel="stylesheet" href="{{ url_for('static', filename='ui/site.css', v=app_version) }}" media="screen">
 </head>
 
 <body data-page="{{ page_layout or (request.endpoint.split('.')[-1] if request.endpoint else '') }}">

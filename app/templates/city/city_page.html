@@ -81,7 +81,8 @@
     </nav>
 
     {% include 'city/_districts.html' %}
-    <header class="header">
+    <header class="header cv-scenic">
+        {% include "_landscape.html" %}
         <div>
             <div class="cv-kicker">Namaz vakitleri</div>
             <h1>{{ get_display_name(sehir) }}</h1>
@@ -191,6 +192,7 @@
    EXTRA CSS
    ============================================================ #}
 {% block extra_css %}
+<style>{% include "_landscape.css" %}</style>
 {% include 'city/_share_card.html' %}
 {% include 'city/_district_transition.html' %}
 <style>
@@ -619,6 +621,7 @@ function updateCountdowns() {
     const tz      = ezanVakitleri.timezone || 'Europe/Istanbul';
     const cityNow = new Date(new Date().toLocaleString('en-US', { timeZone: tz }));
 
+    window.paintPrayerSky(ezanVakitleri, cityNow.getHours()*3600 + cityNow.getMinutes()*60);
     let nextVakitId   = null;
     let nextVakitTime = null;
     let minDiff       = Infinity;

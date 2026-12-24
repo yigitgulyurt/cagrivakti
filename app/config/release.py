@@ -3,7 +3,7 @@ from . import Config
 
 
 class ReleaseConfig(Config):
-    APP_VERSION = "8.75"
+    APP_VERSION = "8.78"
     RAINMETER_RELEASE = {"filename": FILENAME, "version": VERSION, "code": CODE}
     ANDROID_RELEASE = {
         "version": "1.17", "code": 18, "kb": 122,

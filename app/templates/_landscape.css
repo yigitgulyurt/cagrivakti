@@ -1,0 +1,85 @@
+@property --cv-zenith {syntax:"<color>";inherits:true;initial-value:#091732}
+@property --cv-haze {syntax:"<color>";inherits:true;initial-value:#1e3854}
+@property --cv-rim {syntax:"<color>";inherits:true;initial-value:#745e62}
+/* Seçili şehrin ufku */
+body[data-page] .cv-scenic:is(.header,.cv-sky) {
+    position:relative;isolation:isolate;overflow:hidden;
+    background:linear-gradient(115deg,#102e38,#142d41);
+}
+body .cv-sky.cv-scenic::before {content:none}
+.cv-landscape {
+    --cv-zenith:#091732;--cv-haze:#1e3854;--cv-rim:#745e62;
+    position:absolute;inset:0;z-index:-2;pointer-events:none;
+    container-type:size;
+}
+.cv-landscape::before {
+    content:"";position:absolute;inset:0;
+    background:linear-gradient(180deg,var(--cv-zenith),var(--cv-haze) 42%,var(--cv-rim) 71%,#102b38 93%);
+    mask-image:linear-gradient(90deg,transparent 38%,black 83%);
+}
+.cv-landscape[data-phase=dawn] {--cv-zenith:#271e50;--cv-haze:#705082;--cv-rim:#ffb08c}
+.cv-landscape[data-phase=morning] {--cv-zenith:#296b91;--cv-haze:#82bfc6;--cv-rim:#ffce87}
+.cv-landscape[data-phase=noon] {--cv-zenith:#146297;--cv-haze:#57b9d3;--cv-rim:#def6e9}
+.cv-landscape[data-phase=afternoon] {--cv-zenith:#3e6886;--cv-haze:#b3978b;--cv-rim:#ffba60}
+.cv-landscape[data-phase=sunset] {--cv-zenith:#492954;--cv-haze:#be5360;--cv-rim:#ff9d4e}
+.cv-panorama {
+    position:absolute;bottom:0;right:0;width:60%;width:min(64%,138cqh);
+    aspect-ratio:720/520;
+}
+.cv-orbit,.cv-shore,.fasting .cv-panorama::after {position:absolute;inset:0;width:100%;height:100%}
+.cv-orbit {overflow:visible}
+.cv-shore {background:url('/static/ui/horizon.svg?v=2#daylight') right bottom/100% auto no-repeat}
+.cv-landscape:is([data-phase=night],[data-phase=dawn],[data-phase=sunset]) .cv-shore {
+    background-image:url('/static/ui/horizon.svg?v=2');
+}
+.cv-landscape:is([data-phase=night],[data-phase=dawn],[data-phase=sunset]) :is(.cv-daylight,.cv-clouds) {display:none}
+.fasting .cv-panorama::after {
+    content:"";background:var(--mahya,url('/static/ui/mahya-v2.svg#welcome')) right bottom/100% auto no-repeat;
+    mask-image:linear-gradient(90deg,transparent 49%,black 54%);
+}
+.cv-scenic :is(.cv-date,.cv-kicker) {display:flex;align-items:center;gap:9px}
+.cv-scenic :is(.cv-date,.cv-kicker)::before {
+    content:"";flex:none;width:1.25em;height:1.25em;background:url('/static/ui/selcuk.svg') center/contain no-repeat;
+}
+.cv-slot.upcoming::after,.vakit-card.active-vakit-card::after {
+    content:"";position:absolute;right:0;bottom:0;width:40px;height:40px;
+    background:url('/static/ui/selcuk.svg') center/contain no-repeat;opacity:.09;pointer-events:none;
+}
+.vakit-card.active-vakit-card {position:relative}
+@media(prefers-reduced-motion:no-preference) {
+    .cv-landscape {transition:--cv-zenith 3s,--cv-haze 3s,--cv-rim 3s}
+    .cv-clouds {animation:cv-breeze 34s ease-in-out infinite alternate}
+    @keyframes cv-breeze {from{transform:translateX(-22px)}to{transform:translateX(22px)}}
+    .cv-sun {transition:transform 1s linear}
+}
+@media(min-width:761px) {
+    body .cv-scenic:is(.header,.cv-sky)::before {
+        content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+        background:url('/static/ui/selcuk.svg') 0 0/64px 64px repeat;opacity:.075;
+        mask-image:linear-gradient(112deg,transparent 28%,black 47%,transparent 65%);
+    }
+    .cv-scenic .cv-copy h1,.cv-scenic.header>div:not(.cv-landscape,.header-buttons) {max-width:56%}
+    .cv-scenic.header h1 {overflow-wrap:anywhere}
+}
+
+@media(max-width:760px) {
+    .cv-landscape::before {mask-image:linear-gradient(90deg,transparent 42%,black 95%)}
+    .cv-panorama {width:58%;width:min(58%,138cqh)}
+    .cv-sun circle:first-child {r:78px}
+}
+@media(max-width:720px) {
+    .cv-sky .cv-panorama {bottom:58px;width:min(65%,280px)}
+    .cv-sky .cv-landscape::before {bottom:54px}
+    .cv-sky .cv-landscape {mask-image:linear-gradient(90deg,transparent 36%,black 62%)}
+    body[data-page="sehir_sayfasi"] header.header.cv-scenic {
+        height:auto!important;min-height:0!important;aspect-ratio:auto;
+        padding:16px!important;gap:12px;flex-flow:column nowrap;align-items:flex-start;
+        margin-bottom:14px;
+    }
+    .cv-scenic.header h1 {overflow-wrap:anywhere}
+    .cv-scenic.header .header-buttons {gap:6px}
+    .cv-scenic.header .cv-landscape {mask-image:linear-gradient(90deg,transparent 48%,black 70%)}
+    .cv-scenic.header .cv-panorama {width:min(54%,265px)}
+    .cv-scenic.header .header-buttons .btn {padding-inline:10px}
+    .cv-scenic.header h1,.cv-scenic .cv-copy h1 {text-shadow:0 1px 6px #0b202b}
+}

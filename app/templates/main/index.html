@@ -104,17 +104,12 @@
 
 {# ---- Tutorial Modal Styles ---- #}
 <style>
-.cv-sky.fasting::before {
-    background-image:var(--mahya, url('/static/ui/mahya-v2.svg#welcome')),url('/static/ui/horizon.svg');
-    background-size:auto 100%;
-}
 .cv-sky.fasting::after {
     content:""; position:absolute; inset:0 1% 0 auto; width:min(11%,85px);
     background:url('/static/ui/ramazan.svg') top right/contain no-repeat;
     pointer-events:none; z-index:-1;
 }
 @media(max-width:760px) {
-    .cv-sky.fasting::before {background-size:82% auto;background-position:right -24px bottom 56px}
     .cv-sky.fasting::after {width:18%}
 }
 
@@ -533,6 +528,7 @@ document.addEventListener('DOMContentLoaded', function () {
             function tick() {
                 const now = nowAtCity();
                 const current = seconds(clock.format(now));
+                window.paintPrayerSky(times, current);
                 const index = prayers.findIndex(prayer => prayer.start > current);
                 const focus = fastingTarget(fasting,index);
                 const next = prayers[focus ? focus.index : index];
@@ -582,6 +578,7 @@ document.addEventListener('DOMContentLoaded', function () {
    EXTRA CSS
    ============================================================ #}
 {% block extra_css %}
+<style>{% include "_landscape.css" %}</style>
 <style>
 @keyframes pulse-animation {
     0%  { transform: scale(1);    box-shadow: 0 10px 20px rgba(255,193,7,0.2), 0 0 0 0   rgba(255,193,7,0.7); }

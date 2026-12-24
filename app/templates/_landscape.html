@@ -1,0 +1,57 @@
+<div class="cv-landscape" data-phase="night" aria-hidden="true">
+    <div class="cv-panorama">
+        <svg class="cv-orbit" viewBox="0 -100 720 520" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+                <radialGradient id="cv-halo">
+                    <stop stop-color="#ffedb8" stop-opacity=".9"/>
+                    <stop offset=".3" stop-color="#ffcb68" stop-opacity=".4"/>
+                    <stop offset="1" stop-color="#ffc879" stop-opacity="0"/>
+                </radialGradient>
+            </defs>
+            <g class="cv-clouds" fill="#fff6da" opacity=".32">
+                <path d="M80 98q18-15 37-12c14-41 70-47 90-12q30-7 46 15l78 9Z"/>
+                <path d="M438 50l93-8q12-18 42-14c21-36 75-32 89 5q30 0 41 17Z"/>
+                <path d="M344 160l55-4q22-29 54-5l57 9Z"/>
+            </g>
+            <g class="cv-daylight">
+                <path d="M105 213 Q393 -285 681 213" stroke="#fff6ce" stroke-width="2" stroke-dasharray="4 9" fill="none" opacity=".68"/>
+                <g class="cv-sun">
+                    <circle r="146" fill="url(#cv-halo)"/>
+                    <circle r="35" fill="none" stroke="#fff2bd" opacity=".66" stroke-width="2"/>
+                    <circle r="27" fill="#fff8cf"/>
+                </g>
+            </g>
+        </svg>
+        <div class="cv-shore"></div>
+    </div>
+</div>
+<script>
+(() => {
+    const sky = document.querySelector('.cv-landscape');
+    const sun = sky.querySelector('.cv-sun');
+    const phases = ['dawn','morning','noon','afternoon','sunset','night'];
+    let previous;
+    // Both countdowns already use the selected location's local clock.
+    window.paintPrayerSky = (times, seconds) => {
+        const minute = Math.floor(seconds / 60);
+        const stamps = ['imsak','gunes','ogle','ikindi','aksam','yatsi'].map(k => times[k]);
+        const key = minute + '/' + stamps.join('/');
+        if (previous === key) return;
+        previous = key;
+        const starts = stamps.map(value => {
+            if (!/^([01]?\d|2[0-3]):[0-5]\d$/.test(value)) return NaN;
+            const [h,m] = value.split(':').map(Number);
+            return h * 60 + m;
+        });
+        if (!Number.isFinite(minute) || starts.some((t,i) => !Number.isFinite(t) || (i && t <= starts[i-1]))) {
+            sky.dataset.phase = 'night';
+            return;
+        }
+        const index = starts.filter(t => t <= minute).length;
+        sky.dataset.phase = phases[index-1] || 'night';
+        // A quadratic arc represents elapsed daylight, not astronomical elevation.
+        const t = Math.min(1, Math.max(0, (minute-starts[1])/(starts[4]-starts[1])));
+        sun.setAttribute('transform', 'translate(' + (105+576*t) + ' ' + (213-996*t*(1-t)) + ')');
+    };
+})();
+</script>

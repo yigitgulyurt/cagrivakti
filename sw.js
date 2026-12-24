@@ -13,6 +13,8 @@ const CSS_CACHE    = `cv-css-v${CACHE_VERSION}`;
 const SPRITE_URL = `/static/icons/sprite.svg?v=${CACHE_VERSION}`;
 const STATIC_ASSETS = [
     SPRITE_URL,
+    "/static/ui/selcuk.svg",
+    "/static/ui/horizon.svg?v=2",
     '/static/icons/cagri-vakti.svg',
     '/static/icons/android/maskable-512.png?v=3',
     `/static/fonts/Amiri-Regular.woff2?v=${CACHE_VERSION}`,
