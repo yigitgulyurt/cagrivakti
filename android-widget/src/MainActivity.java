@@ -129,7 +129,7 @@ public class MainActivity extends Activity {
         s.setAllowFileAccess(false);
         s.setAllowContentAccess(false);
         s.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
-        s.setUserAgentString(s.getUserAgentString()+" CagriVaktiAndroid/1.20");
+        s.setUserAgentString(s.getUserAgentString()+" CagriVaktiAndroid/1.21");
         web.setDownloadListener((url,ua,name,type,size) -> external(Uri.parse(url)));
         web.setWebViewClient(new WebViewClient() {
             @Override public void doUpdateVisitedHistory(WebView view,String url,boolean reload) {

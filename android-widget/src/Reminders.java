@@ -17,6 +17,35 @@ public class Reminders extends BroadcastReceiver {
         box.setOrientation(LinearLayout.VERTICAL);
         box.setPadding(40,12,40,12);
         NotificationManager nm=channel(a);
+        Button city=new Button(a);
+        city.setAllCaps(false);
+        city.setTextColor(0xffffd18a);
+        city.setTag(Widget.city(a));
+        city.setText("Şehir değiştir · "+Widget.city(a).split("\\|")[2]);
+        box.addView(city);
+        TextView shared=new TextView(a);
+        shared.setText("Seçtiğiniz konum bildirimler, widget ve kilit ekranı için geçerlidir.");
+        box.addView(shared);
+        city.setOnClickListener(v->{
+            LinearLayout picker=new LinearLayout(a);
+            picker.setOrientation(LinearLayout.VERTICAL);
+            int pad=Math.round(16*a.getResources().getDisplayMetrics().density);
+            picker.setPadding(pad,0,pad,0);
+            TextView info=new TextView(a);
+            info.setText("Bir il seçin veya doğrudan ilçe adını arayın.");
+            picker.addView(info);
+            AlertDialog dialog=new AlertDialog.Builder(a).setTitle("Şehir ve ilçe seç")
+                .setView(picker).setNegativeButton("Vazgeç",null).create();
+            Settings.addPicker(a,picker,info,row->{
+                city.setTag(row);
+                city.setText("Şehir değiştir · "+row.split("\\|")[2]);
+                shared.setText("Konumu bildirimlere, widget’a ve kilit ekranına uygulamak için Kaydet’e dokunun.");
+                dialog.dismiss();
+            });
+            picker.setMinimumHeight(Math.min(22*pad,a.getResources().getDisplayMetrics().heightPixels/2));
+            dialog.show();
+            dialog.getWindow().setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
+        });
         TextView status=new TextView(a);
         status.setTextSize(16);
         status.setPadding(0,16,0,16);
@@ -64,7 +93,7 @@ public class Reminders extends BroadcastReceiver {
         lead.setSelection(prefs.getInt("leadIndex",0));
         box.addView(lead);
         TextView help=new TextView(a);
-        help.setText("Konumu Widget menüsünden değiştirebilirsiniz. Pil tasarrufu bildirimleri geciktirebilir. Kapatmak için tüm seçimleri kaldırın.");
+        help.setText("Pil tasarrufu bildirimleri geciktirebilir. Kapatmak için tüm seçimleri kaldırın.");
         box.addView(help);
         if(Build.VERSION.SDK_INT>=31 && !a.getSystemService(AlarmManager.class).canScheduleExactAlarms()){
             Button exact=new Button(a);
@@ -97,15 +126,18 @@ public class Reminders extends BroadcastReceiver {
         box.addView(test);
         ScrollView scroll=new ScrollView(a);
         scroll.addView(box);
-        AlertDialog panel=new AlertDialog.Builder(a).setTitle("Bildirimler · "+Widget.city(a).split("\\|")[2])
+        AlertDialog panel=new AlertDialog.Builder(a).setTitle("Bildirimler")
             .setView(scroll).setNegativeButton("Vazgeç",null).setPositiveButton("Kaydet",(dialog,which)->{
                 int mask=0;
                 for(int i=0;i<6;i++) if(checks[i].isChecked()) mask|=1<<i;
-                prefs.edit().putBoolean(LockScreen.KEY,lock.isChecked()).remove("plan").putInt("mask",mask).putInt("leadIndex",lead.getSelectedItemPosition()).apply();
+                String location=(String)city.getTag();
+                boolean changed=!location.equals(Widget.city(a));
+                prefs.edit().putString("city",location).putBoolean(LockScreen.KEY,lock.isChecked()).remove("plan").putInt("mask",mask).putInt("leadIndex",lead.getSelectedItemPosition()).apply();
+                if(changed) a.sendBroadcast(new Intent(a,Widget.class).setAction("city"));
                 refresh(a);
                 if((mask!=0 || lock.isChecked()) && Build.VERSION.SDK_INT>=33 && a.checkSelfPermission("android.permission.POST_NOTIFICATIONS")!=0)
                     a.requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"},3);
-                else Toast.makeText(a,mask==0 && !lock.isChecked()?"Bildirimler kapalı":"Seçimler kaydedildi",Toast.LENGTH_SHORT).show();
+                else Toast.makeText(a,changed?"Konum ve seçimler kaydedildi":mask==0 && !lock.isChecked()?"Bildirimler kapalı":"Seçimler kaydedildi",Toast.LENGTH_SHORT).show();
             }).show();
         Runnable update=()->{
             boolean exact=Build.VERSION.SDK_INT<31 || a.getSystemService(AlarmManager.class).canScheduleExactAlarms();
