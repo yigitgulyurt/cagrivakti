@@ -8,5 +8,5 @@ function updateMahya(el, focus) {
     const sign = focus?.sign || 'welcome';
     if (el.dataset.sign === sign) return;
     el.dataset.sign = sign;
-    el.style.setProperty('--mahya', "url('/static/ui/mahya-v2.svg#" + sign + "')");
+    el.style.setProperty('--mahya', "url('/static/ui/mahya-v3.svg?v=2#" + sign + "')");
 }

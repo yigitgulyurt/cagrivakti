@@ -1,16 +1,16 @@
 <section class="cv-today" aria-labelledby="today-title">
-    <div class="cv-sky cv-scenic">
+    <div class="cv-sky cv-scenic{% if fasting.day or fasting.tomorrow %} fasting{% endif %}">
         {% include "_landscape.html" %}
         <div class="cv-copy">
-            <div class="cv-date" id="local-date">{{ current_year }} · Namaz vakitleri</div>
+            <div class="cv-date cv-line" id="local-date"></div>
             <h1 id="today-title">
                 <a href="{{ url_for('views.sehir_sayfasi', sehir=sehir, country=country_code) }}" id="active-city-name">{{ get_display_name(sehir) }}</a>
             </h1>
             <div class="cv-next">
-                <span id="next-vakit-name">Bugünün vakitleri</span>
-                <strong id="home-countdown-timer"></strong>
+                <span class="cv-line" id="next-vakit-name"></span>
+                <strong class="cv-line" id="home-countdown-timer"></strong>
             </div>
-            <a id="fasting-link" hidden></a>
+            <a id="fasting-link" {% if fasting.day or fasting.tomorrow %}href="{{ url_for('views.imsakiye_detay', sehir=sehir, country=country_code, tab='ramazan') }}"{% else %}hidden{% endif %}><span>{% if fasting.day %}Ramazan · {{ fasting.day }}/{{ fasting.total }}{% else %}Yarın ilk oruç{% endif %}</span>İmsakiye →</a>
             <div class="cv-actions">
                 <a class="cv-action solid" href="{{ url_for('views.sehir_secimi') }}">
                     <svg class="icon" aria-hidden="true"><use xlink:href="{{ sprite_url }}#fa-city"/></svg>Şehir seç

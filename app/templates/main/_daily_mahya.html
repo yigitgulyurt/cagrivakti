@@ -1,0 +1,148 @@
+<dialog id="mahya-paper" aria-label="Günlük Mahyamız">
+    <form method="dialog"><button aria-label="Kapat">×</button></form>
+    <canvas width="1080" height="960" role="img"></canvas>
+    <div class="mahya-actions">
+        <button type="button" id="mahya-share" disabled>Paylaş</button>
+        <button type="button" id="mahya-save" disabled>PNG indir</button>
+    </div>
+    <div role="status"></div>
+</dialog>
+<script>
+(() => {
+    // Each pair represents the two lines between the minarets.
+    const sayings = [
+        ['Türk yalnız', 'Tanrıdan korkar'],
+        ['Orhun’dan bugüne', 'Türkçe yaşar'],
+        ['Gökte ay yıldız', 'gönülde vatan'],
+        ['Vatan bize', 'emanet'],
+        ['Tuna’dan Altay’a', 'selam olsun'],
+        ['Bozkırın yeli', 'hür eser'],
+        ['Türkçemiz', 'ses bayrağımız'],
+        ['Aziz Mehmetçik', 'daima var ol'],
+        ['İstiklâl', 'karakterimdir'],
+        ['Bir bayrak', 'bir millet'],
+        ['Vatan için', 'bir fidan dik'],
+        ['Adalet mülkün', 'temelidir'],
+        ['Ne mutlu', 'Türküm diyene'],
+        ['Şehitlerimizi', 'rahmetle an'],
+        ['Anadolu', 'ata yurdu'],
+        ['Birlikten', 'kuvvet doğar'],
+        ['Dede Korkut’tan', 'bir söz dinle'],
+        ['Bayrağımız', 'gökte dalgalansın'],
+        ['Bir millet', 'tek yürek'],
+        ['Ölümden korkmayız ki', 'dövüşten ürkelim'],
+        ['Yurtta sulh', 'cihanda sulh'],
+        ['Türk gençliği', 'yarının gücü'],
+        ['Cumhuriyet', 'bize emanet'],
+        ['İlimle aydınlan', 'emekle yüksel'],
+        ['Ay yıldız', 'yolumuzu aydınlatır'],
+        ['Mehmetçik', 'yurdun bekçisi'],
+        ['Ana diline', 'sahip çık'],
+        ['Orhun taşları', 'dile gelir'],
+        ['Ya istiklâl', 'ya ölüm'],
+        ['Türk vatanı', 'Türkündür'],
+        ['Dilimiz Türkçe', 'yurdumuz Türkiye']
+    ];
+    const sky = document.querySelector('.cv-today .cv-sky');
+    const paper = document.getElementById('mahya-paper');
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'daily-mahya';
+    button.setAttribute('aria-haspopup','dialog');
+    button.innerHTML = `<svg viewBox="0 0 240 100" aria-hidden="true">
+        <defs>
+            <radialGradient id="lamp-shadow">
+                <stop stop-color="#102034" stop-opacity=".94"/>
+                <stop offset=".76" stop-color="#152438" stop-opacity=".69"/>
+                <stop offset="1" stop-color="#152438" stop-opacity="0"/>
+            </radialGradient>
+            <path id="daily-wire" d="M5 13Q120 26 235 13M5 79Q120 90 235 79"/>
+        </defs>
+        <ellipse cx="120" cy="50" rx="148" ry="56" fill="url(#lamp-shadow)"/>
+        <g fill="none" stroke-linecap="round">
+            <use href="#daily-wire" stroke="#a97b44"/>
+            <use href="#daily-wire" stroke="#ffe098" stroke-width="2.7" stroke-dasharray=".1 6.3"/>
+        </g>
+        <g text-anchor="middle" fill="#fff3bd" font-family="Arial,sans-serif" font-weight="700" font-size="21">
+            <text x="120" y="46"></text><text x="120" y="73"></text>
+        </g>
+    </svg>`;
+    const zone = {timeZone:'Europe/Istanbul'};
+    const calendar = new Intl.DateTimeFormat('sv-SE',zone);
+    const printed = new Intl.DateTimeFormat('tr-TR',{...zone,dateStyle:'full'});
+    const preview = {{ preview_epoch|default(0)|tojson }};
+    const holidays = {
+        '03-18': ['Çanakkale', 'geçilmez'],
+        '04-23': ['Egemenlik', 'milletindir'],
+        '05-19': ['Samsun’dan doğan', 'ışık gençliktir'],
+        '08-30': ['Büyük Zafer', 'kutlu olsun'],
+        '10-29': ['Yaşasın', 'Cumhuriyet'],
+        '11-10': ['Atamızı', 'saygıyla anıyoruz']
+    };
+    let ramadan = {{ (fasting.day or 0)|tojson }} > 0;
+    let lastDay;
+    function refresh() {
+        const now = preview ? new Date(preview*1000) : new Date();
+        const date = calendar.format(now);
+        const holiday = holidays[date.slice(5)];
+        sky.classList.toggle('mahya-holiday', Boolean(holiday));
+        setSeason(Boolean(holiday) || ramadan);
+        if (date === lastDay && edition?.date === date) return;
+        lastDay = date;
+        if (!button.isConnected) return;
+        const lines = holiday || sayings[Math.floor(Date.parse(date)/86400000) % sayings.length];
+        button.querySelectorAll('text').forEach((node,i) => {
+            node.textContent = lines[i].toLocaleUpperCase('tr');
+            node.removeAttribute('textLength');
+            if (node.getComputedTextLength() > 207) {
+                node.setAttribute('textLength',207);
+                node.setAttribute('lengthAdjust','spacingAndGlyphs');
+            }
+        });
+        button.title = 'Günlük Mahyamız · ' + lines.join(' ');
+        button.setAttribute('aria-label',button.title);
+        edition = {date, label:printed.format(now), lines};
+        if (paper.open) renderEdition();
+    }
+    let edition;
+    {% include 'main/_mahya_print.js' %}
+    button.onclick = () => {
+        refresh();
+        if (!button.isConnected) return;
+        paper.showModal();
+        renderEdition();
+    };
+    paper.addEventListener('click', e => {if (e.target === paper) paper.close();});
+    let timer;
+    function schedule() {
+        clearTimeout(timer);
+        if (document.hidden) return;
+        refresh();
+        if (!preview) {
+            const midnight = Date.parse(lastDay + 'T00:00:00+03:00') + 86400000;
+            timer = setTimeout(schedule, Math.max(1000, midnight - Date.now()));
+        }
+    }
+    function setSeason(active) {
+        if (active === button.isConnected) return;
+        sky.classList.toggle('daily-season', active);
+        const landscape = sky.querySelector('.cv-landscape');
+        if (active) {
+            landscape.removeAttribute('aria-hidden');
+            sky.querySelector('.cv-orbit').setAttribute('aria-hidden','true');
+            sky.querySelector('.cv-panorama').append(button);
+        } else {
+            edition = null;
+            paper.close();
+            button.remove();
+            landscape.setAttribute('aria-hidden','true');
+        }
+    }
+    sky.addEventListener('mahya-season', event => {
+        ramadan = event.detail;
+        schedule();
+    });
+    document.addEventListener('visibilitychange', schedule);
+    schedule();
+})();
+</script>

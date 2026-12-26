@@ -368,6 +368,7 @@ function prevStep() {
     </nav>
     {% endif %}
     {% include 'main/_today.html' %}
+    {% include 'main/_daily_mahya.html' %}
     {% if preview_key %}
     <div style="text-align:center;margin:24px auto">
         <h2>Rainmeter önizlemesi</h2>
@@ -464,7 +465,14 @@ document.addEventListener('DOMContentLoaded', function () {
 
         const query = new URLSearchParams({v: '{{ app_version }}', sehir: city, ulke: country});
         if (timezone) query.set('tarih', localDate(timezone).format());
-        const response = await fetch('/api/cagri_vakitleri?' + query);
+        const controller = new AbortController();
+        const timeout = setTimeout(() => controller.abort(), 15000);
+        let response;
+        try {
+            response = await fetch('/api/cagri_vakitleri?' + query, {signal:controller.signal});
+        } finally {
+            clearTimeout(timeout);
+        }
         if (!response.ok) throw new Error('Vakitler alınamadı');
         const {data} = await response.json();
         const times = {...data.vakitler, timezone: data.timezone, yarin: data.yarin, fasting:data.fasting};
@@ -499,6 +507,7 @@ document.addEventListener('DOMContentLoaded', function () {
             const link = document.getElementById('fasting-link');
             link.hidden = !fasting.day && !fasting.tomorrow;
             link.closest('.cv-sky').classList.toggle('fasting', !link.hidden);
+            link.closest(".cv-sky").dispatchEvent(new CustomEvent("mahya-season", {detail: Boolean(fasting.day)}));
             schedule.searchParams.set('tab', 'ramazan');
             schedule.searchParams.set('yil', today.slice(0,4));
             link.href = schedule.href;
@@ -565,6 +574,8 @@ document.addEventListener('DOMContentLoaded', function () {
             tick();
         } catch (error) {
             slots.forEach(slot => slot.classList.remove('upcoming'));
+            const dateEl = document.getElementById('local-date');
+            if (!dateEl.textContent) dateEl.textContent = 'Namaz vakitleri';
             labelEl.textContent = 'Vakitler güncellenemedi';
             timerEl.textContent = '--:--:--';
             console.warn(error);
@@ -583,6 +594,7 @@ document.addEventListener('DOMContentLoaded', function () {
    ============================================================ #}
 {% block extra_css %}
 <style>{% include "_landscape.css" %}</style>
+<style>{% include "main/_daily_mahya.css" %}</style>
 <style>
 @keyframes pulse-animation {
     0%  { transform: scale(1);    box-shadow: 0 10px 20px rgba(255,193,7,0.2), 0 0 0 0   rgba(255,193,7,0.7); }

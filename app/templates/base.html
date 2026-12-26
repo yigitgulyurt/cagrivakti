@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="preload" as="font" type="font/woff2" crossorigin href="{{ url_for('static', filename='fonts/Montserrat.woff2') }}">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <title>{% block title %}Çağrı Vakti | Çağdaş, Hızlı ve Doğru{% endblock %}</title>
 
@@ -170,6 +171,8 @@
     </script>
     <link rel="stylesheet" href="{{ url_for('static', filename='ui/site.css', v=app_version) }}" media="screen">
     <link rel="stylesheet" href="{{ url_for('static', filename='ui/ramazan.css', rev=3) }}" media="screen">
+    <style>{% include "_skeleton.css" %}</style>
+    <noscript><style>.cv-line:empty,.cv-placeholder,#cv-fast[hidden] + .cv-fast-space {display:none!important}</style></noscript>
 </head>
 
 <body data-page="{{ page_layout or (request.endpoint.split('.')[-1] if request.endpoint else '') }}">
@@ -286,7 +289,10 @@
             <a href="{{ url_for('views.imsakiye_secimi') }}">İmsakiyeyi aç →</a>
         </section>
     </aside>
-    <script defer src="{{ url_for('static', filename='ui/ramazan.js', rev=2) }}"></script>
+    {% if ramadan_info.is_ramadan %}
+    <div class="cv-fast-space" aria-hidden="true"></div>
+    {% endif %}
+    <script defer src="{{ url_for('static', filename='ui/ramazan.js', rev=3) }}"></script>
     {% endif %}
 
     {# ================================================================

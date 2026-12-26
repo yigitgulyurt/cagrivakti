@@ -1,0 +1,33 @@
+.cv-today .daily-season .cv-copy {pointer-events:none}
+.cv-today .daily-season .cv-copy :is(a,button) {pointer-events:auto}
+.cv-today .cv-panorama::after {pointer-events:none}
+.cv-today button.daily-mahya {
+    position:absolute;left:53.0556%;top:30%;width:33.3333%;height:19.2308%;
+    padding:0;margin:0;border:0;background:none;pointer-events:auto;cursor:zoom-in;
+    display:grid;place-items:center;overflow:visible;
+}
+.daily-mahya svg {display:block;width:100%;height:100%;overflow:visible}
+.daily-mahya text {filter:drop-shadow(0 0 2px #ffa634);letter-spacing:.4px}
+.cv-today .daily-season.fasting:not(.mahya-holiday) .daily-mahya {opacity:0}
+.cv-today .daily-season .daily-mahya:focus-visible {animation:none;opacity:1}
+.cv-today .daily-season:has(.daily-mahya:focus-visible) .cv-panorama::after {visibility:hidden}
+@media(prefers-reduced-motion:no-preference){
+    .cv-today .daily-season.fasting:not(.mahya-holiday) .cv-panorama::after {animation:prayer-sign 20s infinite}
+    .cv-today .daily-season.fasting:not(.mahya-holiday) .daily-mahya {animation:daily-sign 20s infinite}
+    @keyframes prayer-sign {0%,55%,100%{opacity:1}59%,96%{opacity:0}}
+    @keyframes daily-sign {0%,57%,98%,100%{opacity:0}61%,94%{opacity:1}}
+}
+#mahya-paper {
+    width:min(94vw,510px);margin:auto;padding:0;border:0;background:transparent;
+    max-height:96dvh;text-align:center;color:white;overflow:auto;
+}
+#mahya-paper::backdrop {background:#04121bea}
+#mahya-paper canvas {display:block;width:100%;height:auto}
+#mahya-paper button {border:1px solid #ffffff38;background:#112733;color:#fff;font:inherit;font-weight:600;border-radius:14px;min-height:44px;cursor:pointer}
+#mahya-paper form {display:flex;justify-content:end;margin-bottom:6px}
+#mahya-paper form button {width:44px;font-size:24px;border-radius:50%}
+.mahya-actions {display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 6px 6px}
+#mahya-paper #mahya-share {background:#ffd38b;color:#12232c}
+#mahya-paper button:disabled {opacity:.65}
+#mahya-paper [role=status] {font-size:14px}
+.cv-today .mahya-holiday .cv-panorama::after {visibility:hidden}

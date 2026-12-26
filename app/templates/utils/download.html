@@ -1,6 +1,72 @@
 {% extends "base.html" %}
 {% block title %}Çağrı Vakti’ni indir · Android, Windows ve web{% endblock %}
 {% block brand_text %}UYGULAMAYI YÜKLE{% endblock %}
+{% block extra_css %}
+<style>
+.downloads{max-width:980px;margin:24px auto 50px;line-height:1.55;text-align:left}
+.downloads header{text-align:center;max-width:620px;margin:0 auto 28px}
+.downloads header img{border-radius:18px}
+.downloads h1{font-size:clamp(26px,4vw,38px);margin:10px 0}
+.downloads h2{font-size:22px;margin:6px 0}
+.downloads p{margin:8px 0 18px;opacity:.85}
+.downloads small{letter-spacing:1.3px;font-weight:700;font-size:11px;color:var(--mint)}
+#apk-guide h3{font-size:1rem;margin:24px 0 0}
+#apk-guide img{display:block;width:100%;aspect-ratio:1.35;object-fit:cover;border-radius:14px;cursor:zoom-in}
+#apk-guide .scan-note{margin:14px 0;padding:12px;border-left:3px solid #ffcf60;background:#ffcf6012}
+#apk-guide a{color:inherit;text-decoration:underline}
+.downloads .widget-guide{align-items:start;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.downloads section{background:var(--card-bg);border:1px solid #80afaa55;border-radius:22px;padding:clamp(16px,3vw,28px);min-width:0}
+.downloads #apk{background:linear-gradient(130deg,#37c69c1c,transparent),var(--card-bg)}
+.downloads .install-link,.downloads .sizes button{background:#ffc107;color:#231b08;border:0;border-radius:50px;padding:12px 24px;display:inline-block;font:inherit;font-weight:700;text-decoration:none;cursor:pointer}
+.downloads .install-link{box-shadow:0 4px 15px #ffc10740}
+.downloads .install-link:hover{background:#ffd044;color:#231b08}
+#rainmeter{scroll-margin-top:100px}
+#rainmeter li::marker{color:var(--mint);font-weight:bold}
+#rainmeter code{display:block;overflow-wrap:anywhere;background:#8099aa20;padding:12px;border-radius:10px}
+#rainmeter p a{color:inherit;text-decoration:underline}
+.downloads details{border-top:1px solid #80afaa44;margin-top:20px;padding-top:14px}
+.downloads summary{cursor:pointer;font-weight:600}
+.downloads ol{padding-left:20px}
+.downloads li{margin-top:8px}
+.downloads .widget-guide{margin:18px 0;align-items:center}
+.downloads .sizes{display:flex;gap:6px;flex-wrap:wrap}
+.downloads .sizes button{padding:9px 14px;border-radius:24px}
+.downloads .sizes button[aria-pressed=false]{background:transparent;color:inherit;border:1px solid #80afaa66}
+.downloads .preview-zone{display:grid;place-items:center;min-height:190px;min-width:0}
+.downloads .sample{width:100%;box-sizing:border-box;padding:14px;border-radius:20px;background:linear-gradient(180deg,#192e54,#0c162e);color:white;border:1px solid #536078;font:15px/1.4 system-ui}
+.sample .place,.sample .count{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.sample .place{font-weight:bold}
+.sample .place span{color:#c8d2e4;font-size:12px}
+.sample .count{color:#ffda94}
+.sample strong{font:700 22px monospace}
+.sample .times{display:grid;grid-template-columns:repeat(6,1fr);font-size:clamp(10px,2.7vw,13px);text-align:center;margin-top:8px}
+.sample .times span{padding:4px 0}
+.sample .times span:nth-child(1){background:#ffc34d30;box-shadow:inset 0 0 0 1px #ffc34d90;color:#ffce68;border-radius:10px}
+.sample[data-size="1"]{max-width:155px}
+.sample[data-size="1"] .count{display:block;margin-top:8px}
+.sample[data-size="1"] strong{display:block}
+.sample[data-size="1"] .times,.sample[data-size="1"] .place span,.sample[data-size="2"] .place,.sample[data-size="2"] .times{display:none}
+.sample[data-size="4"] strong{font:600 clamp(26px,8vw,39px)/1.15 system-ui;color:white;font-variant-numeric:tabular-nums}
+.sample[data-size="4"] .count{
+    background:url("{{ url_for('static', filename='data/widget-sky.svg') }}") center/100% 100% no-repeat;
+    min-height:108px;flex-direction:column;justify-content:center;gap:2px;font-size:14px
+}
+.sample[data-size="4"] .times b{font-size:1.22em}
+.sample[data-size="4"] .times span{padding:7px 0}
+.downloads [hidden]{display:none!important}
+.downloads{max-width:800px}
+.downloads #device{font:inherit;margin-left:8px;border:1px solid #80afaa77;border-radius:12px;padding:8px 12px;background:var(--card-bg);color:inherit;max-width:78%}
+.downloads .desktop-preview a,.downloads .web-choice a{display:inline-block;padding:8px 12px;color:inherit;text-decoration:underline}
+.downloads .web-choice{text-align:center;margin:20px 0}
+.downloads #apk,.downloads #pwa,.downloads #apk-guide{scroll-margin-top:100px}
+@media(max-width:740px){
+.downloads .widget-guide{grid-template-columns:minmax(0,1fr)}
+
+.downloads .sample{padding:10px}
+.downloads .preview-zone{min-height:165px}
+}
+</style>
+{% endblock %}
 {% block content %}
 <div class="container">
 <article class="downloads">
@@ -153,70 +219,7 @@
     <p class="web-choice" data-devices="android windows"><a href="#pwa">Tarayıcıdan web uygulamasını yükle →</a></p>
 </article>
 </div>
-<style>
-.downloads{max-width:980px;margin:24px auto 50px;line-height:1.55;text-align:left}
-.downloads header{text-align:center;max-width:620px;margin:0 auto 28px}
-.downloads header img{border-radius:18px}
-.downloads h1{font-size:clamp(26px,4vw,38px);margin:10px 0}
-.downloads h2{font-size:22px;margin:6px 0}
-.downloads p{margin:8px 0 18px;opacity:.85}
-.downloads small{letter-spacing:1.3px;font-weight:700;font-size:11px;color:var(--mint)}
-#apk-guide h3{font-size:1rem;margin:24px 0 0}
-#apk-guide img{display:block;width:100%;aspect-ratio:1.35;object-fit:cover;border-radius:14px;cursor:zoom-in}
-#apk-guide .scan-note{margin:14px 0;padding:12px;border-left:3px solid #ffcf60;background:#ffcf6012}
-#apk-guide a{color:inherit;text-decoration:underline}
-.downloads .widget-guide{align-items:start;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
-.downloads section{background:var(--card-bg);border:1px solid #80afaa55;border-radius:22px;padding:clamp(16px,3vw,28px);min-width:0}
-.downloads #apk{background:linear-gradient(130deg,#37c69c1c,transparent),var(--card-bg)}
-.downloads .install-link,.downloads .sizes button{background:#ffc107;color:#231b08;border:0;border-radius:50px;padding:12px 24px;display:inline-block;font:inherit;font-weight:700;text-decoration:none;cursor:pointer}
-.downloads .install-link{box-shadow:0 4px 15px #ffc10740}
-.downloads .install-link:hover{background:#ffd044;color:#231b08}
-#rainmeter{scroll-margin-top:100px}
-#rainmeter li::marker{color:var(--mint);font-weight:bold}
-#rainmeter code{display:block;overflow-wrap:anywhere;background:#8099aa20;padding:12px;border-radius:10px}
-#rainmeter p a{color:inherit;text-decoration:underline}
-.downloads details{border-top:1px solid #80afaa44;margin-top:20px;padding-top:14px}
-.downloads summary{cursor:pointer;font-weight:600}
-.downloads ol{padding-left:20px}
-.downloads li{margin-top:8px}
-.downloads .widget-guide{margin:18px 0;align-items:center}
-.downloads .sizes{display:flex;gap:6px;flex-wrap:wrap}
-.downloads .sizes button{padding:9px 14px;border-radius:24px}
-.downloads .sizes button[aria-pressed=false]{background:transparent;color:inherit;border:1px solid #80afaa66}
-.downloads .preview-zone{display:grid;place-items:center;min-height:190px;min-width:0}
-.downloads .sample{width:100%;box-sizing:border-box;padding:14px;border-radius:20px;background:linear-gradient(180deg,#192e54,#0c162e);color:white;border:1px solid #536078;font:15px/1.4 system-ui}
-.sample .place,.sample .count{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.sample .place{font-weight:bold}
-.sample .place span{color:#c8d2e4;font-size:12px}
-.sample .count{color:#ffda94}
-.sample strong{font:700 22px monospace}
-.sample .times{display:grid;grid-template-columns:repeat(6,1fr);font-size:clamp(10px,2.7vw,13px);text-align:center;margin-top:8px}
-.sample .times span{padding:4px 0}
-.sample .times span:nth-child(1){background:#ffc34d30;box-shadow:inset 0 0 0 1px #ffc34d90;color:#ffce68;border-radius:10px}
-.sample[data-size="1"]{max-width:155px}
-.sample[data-size="1"] .count{display:block;margin-top:8px}
-.sample[data-size="1"] strong{display:block}
-.sample[data-size="1"] .times,.sample[data-size="1"] .place span,.sample[data-size="2"] .place,.sample[data-size="2"] .times{display:none}
-.sample[data-size="4"] strong{font:600 clamp(26px,8vw,39px)/1.15 system-ui;color:white;font-variant-numeric:tabular-nums}
-.sample[data-size="4"] .count{
-    background:url("{{ url_for('static', filename='data/widget-sky.svg') }}") center/100% 100% no-repeat;
-    min-height:108px;flex-direction:column;justify-content:center;gap:2px;font-size:14px
-}
-.sample[data-size="4"] .times b{font-size:1.22em}
-.sample[data-size="4"] .times span{padding:7px 0}
-.downloads [hidden]{display:none!important}
-.downloads{max-width:800px}
-.downloads #device{font:inherit;margin-left:8px;border:1px solid #80afaa77;border-radius:12px;padding:8px 12px;background:var(--card-bg);color:inherit;max-width:78%}
-.downloads .desktop-preview a,.downloads .web-choice a{display:inline-block;padding:8px 12px;color:inherit;text-decoration:underline}
-.downloads .web-choice{text-align:center;margin:20px 0}
-.downloads #apk,.downloads #pwa,.downloads #apk-guide{scroll-margin-top:100px}
-@media(max-width:740px){
-.downloads .widget-guide{grid-template-columns:minmax(0,1fr)}
 
-.downloads .sample{padding:10px}
-.downloads .preview-zone{min-height:165px}
-}
-</style>
 <script>
 (() => {
     const guide = document.getElementById('apk-guide');

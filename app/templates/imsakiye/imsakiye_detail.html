@@ -38,27 +38,28 @@
 
         <div class="imsakiye-content">
             <div id="imsakiye-table-container" class="table-responsive">
+                {% set ramadan_tab = request.args.get('tab') == 'ramazan' %}
                 <table class="imsakiye-table">
                     <thead>
                         <tr>
                             <th>Tarih</th>
-                            <th>İmsak</th>
+                            <th>{{ 'İmsak (sahur sonu)' if ramadan_tab else 'İmsak' }}</th>
                             <th>Güneş</th>
-                            <th>Öğle</th>
+                            <th>{{ 'Cuma' if is_friday_in_timezone(sehir_verisi.timezone or 'Europe/Istanbul') else 'Öğle' }}</th>
                             <th>İkindi</th>
-                            <th>Akşam</th>
+                            <th>{{ 'İftar' if ramadan_tab else 'Akşam' }}</th>
                             <th>Yatsı</th>
                         </tr>
                     </thead>
-                    <tbody id="imsakiye-body">
-                        <!-- Veriler JS ile buraya gelecek -->
+                    <tbody id="imsakiye-body" aria-busy="true" aria-label="Namaz vakitleri">
+                        {% for row in range(week_size if request.args.get('tab','haftalik') == 'haftalik' else 7) %}
+                        <tr aria-hidden="true">
+                            <td><span class="tarih-cell cv-placeholder">00 Aralık</span><span class="tarih-sub cv-placeholder">Çarşamba</span></td>
+                            {% for col in range(6) %}<td><span class="cv-placeholder">00:00</span></td>{% endfor %}
+                        </tr>
+                        {% endfor %}
                     </tbody>
                 </table>
-            </div>
-
-            <div id="loading-spinner" class="loading-overlay" style="display: none;">
-                <div class="spinner"></div>
-                <p>Vakitler getiriliyor...</p>
             </div>
 
             <div id="error-message" class="error-container" style="display: none;">
@@ -504,7 +505,7 @@
     const countryCode = "{{ country_code }}";
     let current_year = parseInt("{{ current_year }}", 10);
     let currentTab = 'haftalik';
-    let preserveDistrictPosition = document.documentElement.classList.contains('district-arrival');
+    let scrollToToday = false;
     const cityDate = new Intl.DateTimeFormat('sv-SE', {
         timeZone: {{ (sehir_verisi.timezone or 'Europe/Istanbul') | tojson }}
     });
@@ -558,7 +559,7 @@
             });
             btn.setAttribute('aria-pressed', 'true');
             btn.classList.add('active');
-            if (event.isTrusted) preserveDistrictPosition = false;
+            if (event.isTrusted) scrollToToday = true;
             currentTab = btn.dataset.tab;
             updateUrlParams();
             fetchVakitler();
@@ -572,7 +573,7 @@
 
             document.querySelectorAll('.arsiv-year-btn').forEach(b => b.classList.remove('active'));
             btn.classList.add('active');
-            preserveDistrictPosition = false;
+            scrollToToday = true;
             current_year = yil;
             updateYearBadge();
             updateUrlParams();
@@ -580,9 +581,9 @@
         });
     });
 
+    const loadingRow = document.querySelector('#imsakiye-body tr').cloneNode(true);
     async function fetchVakitler() {
         const body = document.getElementById('imsakiye-body');
-        const loading = document.getElementById('loading-spinner');
         const error = document.getElementById('error-message');
         const tableContainer = document.getElementById('imsakiye-table-container');
         const app_version = "{{ app_version }}";
@@ -590,16 +591,26 @@
         pendingRequest?.abort();
         const request = new AbortController();
         pendingRequest = request;
-        body.innerHTML = '';
-        loading.style.display = 'flex';
+        const timeout = setTimeout(() => request.abort(), 15000);
+        body.setAttribute('aria-busy','true');
+        const today = cityDate.format();
+        const useTodayYear = current_year === Number(today.slice(0, 4));
+        const lastWeek = currentTab === 'haftalik' && useTodayYear && today.slice(5, 7) === '12';
+        const rowCount = lastWeek ? Math.min(7, 32 - Number(today.slice(8))) : 7;
+        body.replaceChildren(...Array.from({length:rowCount}, () => loadingRow.cloneNode(true)));
+        const isTodayFriday = new Date(today + 'T12:00:00Z').getUTCDay() === 5;
+        const headers = document.querySelectorAll('.imsakiye-table th');
+        if (headers.length >= 6) {
+            headers[1].textContent = currentTab === 'ramazan' ? 'İmsak (sahur sonu)' : 'İmsak';
+            headers[3].textContent = isTodayFriday ? 'Cuma' : 'Öğle';
+            headers[5].textContent = currentTab === 'ramazan' ? 'İftar' : 'Akşam';
+        }
         error.style.display = 'none';
-        tableContainer.style.opacity = '0.3';
+        tableContainer.style.opacity = '1';
 
         try {
             let url = `/api/cagri_vakitleri?v=${app_version}&sehir=${sehir}&ulke=${countryCode}`;
             
-            const today = cityDate.format();
-            const useTodayYear = current_year === Number(today.slice(0, 4));
             const refMonth = useTodayYear ? Number(today.slice(5, 7)) : 1;
             const refYear = current_year;
 
@@ -615,6 +626,7 @@
 
             const response = await fetch(url, {signal: request.signal});
             const result = await response.json();
+            if (request !== pendingRequest) return;
 
             if (result.durum === 'basarili') {
                 let vakitler = result.data.vakitler || [];
@@ -636,19 +648,21 @@
                     throw new Error('Bilgi bulunamadı');
                 }
 
+                body.replaceChildren();
                 renderTable(vakitler);
-                tableContainer.style.opacity = '1';
             } else {
                 throw new Error(result.mesaj || 'Sorun çıktı');
             }
         } catch (err) {
-            if (err.name === 'AbortError') return;
+            if (request !== pendingRequest) return;
+            body.replaceChildren();
             console.error('Fetch error:', err);
             error.querySelector('p').textContent = err.message === 'Bu şehir ve yıl için Ramazan vakitleri eksik.' ? err.message : 'Vakitler alınamadı. Lütfen tekrar deneyin.';
             error.style.display = 'block';
             tableContainer.style.opacity = '0';
         } finally {
-            if (request === pendingRequest) loading.style.display = 'none';
+            clearTimeout(timeout);
+            if (request === pendingRequest) body.setAttribute('aria-busy','false');
         }
     }
 
@@ -659,14 +673,6 @@
 
         const today = cityDate.format();
         const isRamadanTab = currentTab === 'ramazan';
-        const isTodayFriday = new Date(today + 'T12:00:00Z').getUTCDay() === 5;
-        const headers = document.querySelectorAll('.imsakiye-table th');
-        if (headers.length >= 6) {
-            headers[1].textContent = isRamadanTab ? 'İmsak (sahur sonu)' : 'İmsak';
-            headers[3].textContent = isTodayFriday ? 'Cuma' : 'Öğle';
-            headers[5].textContent = isRamadanTab ? 'İftar' : 'Akşam';
-        }
-
         vakitler.forEach((v, index) => {
             const date = new Date(v.tarih + 'T12:00:00');
             const dateStr = `${date.getDate()} ${months[date.getMonth()]}`;
@@ -704,7 +710,7 @@
             `;
             body.appendChild(tr);
 
-            if (isToday && currentTab !== 'haftalik' && !preserveDistrictPosition) {
+            if (isToday && currentTab !== 'haftalik' && scrollToToday) {
                 setTimeout(() => {
                     tr.scrollIntoView({ behavior: 'smooth', block: 'center' });
                 }, 100);

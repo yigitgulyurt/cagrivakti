@@ -1,0 +1,176 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 720 420">
+<style>.sign{display:none}.sign:target{display:inline}</style>
+<defs>
+ <radialGradient id="shade"><stop stop-color="#111626" stop-opacity=".64"/><stop offset=".54" stop-color="#162034" stop-opacity=".47"/><stop offset="1" stop-color="#131e2d" stop-opacity="0"/></radialGradient>
+ <filter id="soft" x="-30%" y="-80%" width="160%" height="260%"><feGaussianBlur stdDeviation="2"/></filter>
+ <path id="wires" d="M391 83Q502 92 613 83M392 127Q502 121 612 127"/>
+ <path id="garland" d="M392 127Q419 156 447 125M557 125Q585 156 612 127"/>
+ <path id="star" d="M0-6L1.7-3 4.2-4.2 3-1.7 6 0 3 1.7 4.2 4.2 1.7 3 0 6-1.7 3-4.2 4.2-3 1.7-6 0-3-1.7-4.2-4.2-1.7-3Z"/>
+ <g id="mount">
+  <path d="M384 83h7m-9 44h11" stroke="#d79d54" stroke-width="2"/>
+  <circle cx="391" cy="83" r="2" fill="#ffdf94"/>
+  <circle cx="393" cy="127" r="2" fill="#ffdf94"/>
+ </g>
+ <path id="g65" d="M0 15L5 0 10 15M2 10H8"/>
+ <path id="g66" d="M0 0V15H6C12 15 12 7 6 7H0M0 0H6C11 0 11 7 6 7"/>
+ <path id="g68" d="M0 0V15H3Q10 15 10 7.5T3 0Z"/>
+ <path id="g69" d="M10 0H0V15H10M0 7H8"/>
+ <path id="g70" d="M10 0H0V15M0 7H8"/>
+ <path id="g71" d="M10 3C8-2 0-1 0 7.5S8 17 10 13V8H6"/>
+ <path id="g72" d="M0 0V15M10 0V15M0 7H10"/>
+ <path id="g73" d="M0 0V15"/>
+ <path id="g304" d="M0 0V15M0-4h.1"/>
+ <path id="g76" d="M0 0V15H9"/>
+ <path id="g77" d="M0 15V0L5 9 10 0V15"/>
+ <path id="g78" d="M0 15V0L10 15V0"/>
+ <path id="g79" d="M5 0C-2 0-2 15 5 15S12 0 5 0Z"/>
+ <path id="g82" d="M0 15V0H6C12 0 12 8 6 8H0M5 8L10 15"/>
+ <path id="g83" d="M10 2C7-2 0 0 0 4S10 7 10 11 3 17 0 13"/>
+ <path id="g84" d="M0 0H10M5 0V15"/>
+ <path id="g85" d="M0 0V10C0 17 10 17 10 10V0"/>
+ <path id="g89" d="M0 0L5 8 10 0M5 8V15"/>
+ <path id="g90" d="M0 0H10L0 15H10"/>
+ <path id="g199" d="M10 2C8-2 0-1 0 7.5S8 17 10 13M6 16L4 19"/>
+ <path id="g350" d="M10 2C7-2 0 0 0 4S10 7 10 11 3 17 0 13M6 16L4 19"/>
+ <g id="line-welcome" transform="translate(401.50 96.5) scale(0.8272 1.17)">
+  <use xlink:href="#g72" x="0"/>
+  <use xlink:href="#g79" x="15"/>
+  <use xlink:href="#g350" x="30"/>
+  <use xlink:href="#g71" x="54"/>
+  <use xlink:href="#g69" x="69"/>
+  <use xlink:href="#g76" x="84"/>
+  <use xlink:href="#g68" x="99"/>
+  <use xlink:href="#g304" x="114"/>
+  <use xlink:href="#g78" x="119"/>
+  <use xlink:href="#g82" x="143"/>
+  <use xlink:href="#g65" x="158"/>
+  <use xlink:href="#g77" x="173"/>
+  <use xlink:href="#g65" x="188"/>
+  <use xlink:href="#g90" x="203"/>
+  <use xlink:href="#g65" x="218"/>
+  <use xlink:href="#g78" x="233"/>
+ </g>
+ <g id="line-night" transform="translate(401.50 96.5) scale(0.9617 1.17)">
+  <use xlink:href="#g72" x="0"/>
+  <use xlink:href="#g65" x="15"/>
+  <use xlink:href="#g89" x="30"/>
+  <use xlink:href="#g73" x="45"/>
+  <use xlink:href="#g82" x="50"/>
+  <use xlink:href="#g76" x="65"/>
+  <use xlink:href="#g73" x="80"/>
+  <use xlink:href="#g83" x="94"/>
+  <use xlink:href="#g65" x="109"/>
+  <use xlink:href="#g72" x="124"/>
+  <use xlink:href="#g85" x="139"/>
+  <use xlink:href="#g82" x="154"/>
+  <use xlink:href="#g76" x="169"/>
+  <use xlink:href="#g65" x="184"/>
+  <use xlink:href="#g82" x="199"/>
+ </g>
+ <g id="line-day" transform="translate(401.50 96.5) scale(1.0361 1.17)">
+  <use xlink:href="#g72" x="0"/>
+  <use xlink:href="#g65" x="15"/>
+  <use xlink:href="#g89" x="30"/>
+  <use xlink:href="#g73" x="45"/>
+  <use xlink:href="#g82" x="50"/>
+  <use xlink:href="#g76" x="65"/>
+  <use xlink:href="#g73" x="80"/>
+  <use xlink:href="#g79" x="94"/>
+  <use xlink:href="#g82" x="109"/>
+  <use xlink:href="#g85" x="124"/>
+  <use xlink:href="#g199" x="139"/>
+  <use xlink:href="#g76" x="154"/>
+  <use xlink:href="#g65" x="169"/>
+  <use xlink:href="#g82" x="184"/>
+ </g>
+ <g id="line-soon" transform="translate(401.50 96.5) scale(1.0101 1.17)">
+  <use xlink:href="#g72" x="0"/>
+  <use xlink:href="#g65" x="15"/>
+  <use xlink:href="#g89" x="30"/>
+  <use xlink:href="#g73" x="45"/>
+  <use xlink:href="#g82" x="50"/>
+  <use xlink:href="#g76" x="65"/>
+  <use xlink:href="#g73" x="80"/>
+  <use xlink:href="#g304" x="94"/>
+  <use xlink:href="#g70" x="99"/>
+  <use xlink:href="#g84" x="114"/>
+  <use xlink:href="#g65" x="129"/>
+  <use xlink:href="#g82" x="144"/>
+  <use xlink:href="#g76" x="159"/>
+  <use xlink:href="#g65" x="174"/>
+  <use xlink:href="#g82" x="189"/>
+ </g>
+ <g id="line-meal" transform="translate(402.62 96.5) scale(1.2500 1.17)">
+  <use xlink:href="#g65" x="0"/>
+  <use xlink:href="#g70" x="15"/>
+  <use xlink:href="#g304" x="30"/>
+  <use xlink:href="#g89" x="35"/>
+  <use xlink:href="#g69" x="50"/>
+  <use xlink:href="#g84" x="65"/>
+  <use xlink:href="#g79" x="89"/>
+  <use xlink:href="#g76" x="104"/>
+  <use xlink:href="#g83" x="119"/>
+  <use xlink:href="#g85" x="134"/>
+  <use xlink:href="#g78" x="149"/>
+ </g>
+ <g id="line-eid" transform="translate(401.50 96.5) scale(1.2256 1.17)">
+  <use xlink:href="#g304" x="0"/>
+  <use xlink:href="#g89" x="5"/>
+  <use xlink:href="#g304" x="20"/>
+  <use xlink:href="#g66" x="34"/>
+  <use xlink:href="#g65" x="49"/>
+  <use xlink:href="#g89" x="64"/>
+  <use xlink:href="#g82" x="79"/>
+  <use xlink:href="#g65" x="94"/>
+  <use xlink:href="#g77" x="109"/>
+  <use xlink:href="#g76" x="124"/>
+  <use xlink:href="#g65" x="139"/>
+  <use xlink:href="#g82" x="154"/>
+ </g>
+</defs>
+<ellipse cx="502" cy="105" rx="172" ry="72" fill="url(#shade)"/>
+<use xlink:href="#mount"/><use xlink:href="#mount" transform="translate(1004) scale(-1 1)"/>
+<g fill="none" stroke-linecap="round" stroke-linejoin="round">
+ <use xlink:href="#wires" stroke="#463224" stroke-width=".85"/>
+ <use xlink:href="#wires" stroke="#ffb536" stroke-width="4" stroke-dasharray=".1 6.85" filter="url(#soft)"/>
+ <use xlink:href="#wires" stroke="#ffe6a1" stroke-width="2.25" stroke-dasharray=".1 6.85"/>
+ <use xlink:href="#garland" stroke="#ffd180" stroke-width=".8"/>
+ <use xlink:href="#garland" stroke="#ffeab0" stroke-width="2.1" stroke-dasharray=".1 5"/>
+ <path d="M502 124v6M468 124v4M536 124v4" stroke="#ffd585"/>
+ <g id="welcome" class="sign" aria-label="HOŞ GELDİN RAMAZAN">
+  <use xlink:href="#line-welcome" stroke="#ff9c34" stroke-width="3.6" opacity=".84" filter="url(#soft)"/>
+  <use xlink:href="#line-welcome" stroke="#ffc868" stroke-width="1.6"/>
+  <use xlink:href="#line-welcome" stroke="#fff9db" stroke-width="2.35" stroke-dasharray=".1 2.9"/>
+ </g>
+ <g id="night" class="sign" aria-label="HAYIRLI SAHURLAR">
+  <use xlink:href="#line-night" stroke="#ff9c34" stroke-width="3.6" opacity=".84" filter="url(#soft)"/>
+  <use xlink:href="#line-night" stroke="#ffc868" stroke-width="1.6"/>
+  <use xlink:href="#line-night" stroke="#fff9db" stroke-width="2.35" stroke-dasharray=".1 2.9"/>
+ </g>
+ <g id="day" class="sign" aria-label="HAYIRLI ORUÇLAR">
+  <use xlink:href="#line-day" stroke="#ff9c34" stroke-width="3.6" opacity=".84" filter="url(#soft)"/>
+  <use xlink:href="#line-day" stroke="#ffc868" stroke-width="1.6"/>
+  <use xlink:href="#line-day" stroke="#fff9db" stroke-width="2.35" stroke-dasharray=".1 2.9"/>
+ </g>
+ <g id="soon" class="sign" aria-label="HAYIRLI İFTARLAR">
+  <use xlink:href="#line-soon" stroke="#ff9c34" stroke-width="3.6" opacity=".84" filter="url(#soft)"/>
+  <use xlink:href="#line-soon" stroke="#ffc868" stroke-width="1.6"/>
+  <use xlink:href="#line-soon" stroke="#fff9db" stroke-width="2.35" stroke-dasharray=".1 2.9"/>
+ </g>
+ <g id="meal" class="sign" aria-label="AFİYET OLSUN">
+  <use xlink:href="#line-meal" stroke="#ff9c34" stroke-width="3.6" opacity=".84" filter="url(#soft)"/>
+  <use xlink:href="#line-meal" stroke="#ffc868" stroke-width="1.6"/>
+  <use xlink:href="#line-meal" stroke="#fff9db" stroke-width="2.35" stroke-dasharray=".1 2.9"/>
+ </g>
+ <g id="eid" class="sign" aria-label="İYİ BAYRAMLAR">
+  <use xlink:href="#line-eid" stroke="#ff9c34" stroke-width="3.6" opacity=".84" filter="url(#soft)"/>
+  <use xlink:href="#line-eid" stroke="#ffc868" stroke-width="1.6"/>
+  <use xlink:href="#line-eid" stroke="#fff9db" stroke-width="2.35" stroke-dasharray=".1 2.9"/>
+ </g>
+</g>
+<g fill="#ffdf91">
+ <use xlink:href="#star" transform="translate(502 132)"/>
+ <use xlink:href="#star" transform="translate(468 129) scale(.55)"/>
+ <use xlink:href="#star" transform="translate(536 129) scale(.55)"/>
+</g>
+</svg>

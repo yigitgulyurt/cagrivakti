@@ -104,7 +104,7 @@ class FrontendTests(unittest.TestCase):
             self.assertIn(path, worker)
         actual = {"/static/" + p.relative_to(static).as_posix()
                   for p in (static / "icons").rglob("*.png")}
-        self.assertEqual(actual, paths | {"/static/icons/ios/32.png"})
+        self.assertEqual(actual, {url.partition("?")[0] for url in paths} | {"/static/icons/ios/32.png"})
 
 
 class PwaAssetTests(unittest.TestCase):

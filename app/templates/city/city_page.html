@@ -86,7 +86,7 @@
         <div>
             <div class="cv-kicker">Namaz vakitleri</div>
             <h1>{{ get_display_name(sehir) }}</h1>
-            <div id="cv-city-date"></div>
+            <div id="cv-city-date" class="cv-line"></div>
         </div>
         <div class="header-buttons">
             <button type="button" class="btn btn-secondary"
@@ -135,18 +135,14 @@
 
                 <span class="vakit-time" id="{{ id }}">
                     {% if vakitler[id] == '--:--' %}
-                    <div class="skeleton skeleton-title" style="width: 80%; height: 3rem; margin: 0 auto;"></div>
+                    <span class="cv-placeholder"></span>
                     {% else %}
                     {{ vakitler[id] }}
                     {% endif %}
                 </span>
 
                 <div class="vakit-countdown" id="{{ id }}-countdown">
-                    {% if vakitler[id] == '--:--' %}
-                    <div class="skeleton skeleton-text" style="width: 60%; margin: 0 auto;"></div>
-                    {% else %}
-                    --:--:--
-                    {% endif %}
+                    <span class="cv-placeholder" aria-hidden="true"></span>
                 </div>
             </div>
             {% endfor %}
@@ -497,16 +493,12 @@ function renderVakitler(vakitlerData) {
     VAKIT_IDS.forEach(v => {
         const timeEl      = document.getElementById(v);
         const cardEl      = document.getElementById(`card-${v}`);
-        const countdownEl = document.getElementById(`${v}-countdown`);
 
         if (!timeEl || !vakitlerData[v]) return;
 
         timeEl.textContent = vakitlerData[v];
         cardEl.classList.remove('skeleton-card');
 
-        // Clear any skeleton child nodes
-        if (timeEl.querySelector('.skeleton'))       timeEl.innerHTML      = vakitlerData[v];
-        if (countdownEl?.querySelector('.skeleton')) countdownEl.innerHTML = '--:--:--';
     });
 }
 

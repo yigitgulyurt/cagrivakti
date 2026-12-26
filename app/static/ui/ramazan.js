@@ -110,8 +110,10 @@
             expand(false);
             schedules = null;
             loading = true;
+            const request = new AbortController();
+            const timeout = setTimeout(() => request.abort(), 15000);
             try {
-                const response = await fetch(bar.dataset.url, {cache:'no-store'});
+                const response = await fetch(bar.dataset.url, {cache:'no-store', signal:request.signal});
                 if (!response.ok) throw Error();
                 const data = await response.json();
                 if (data.day !== day || (data.active && !data.cities.length)) throw Error();
@@ -119,11 +121,19 @@
                     schedules = [null, ...[1,2].map(i => data.cities.slice().sort((a,b) =>
                         a[i].localeCompare(b[i]) || a[0].localeCompare(b[0], 'tr')))];
                 }
+                if (!data.active) document.querySelector('.cv-fast-space')?.remove();
                 loaded = day;
                 previous = '';
             } catch {
+                const space = document.querySelector('.cv-fast-space');
+                if (space) {
+                    space.classList.add('cv-fast-error');
+                    space.removeAttribute('aria-hidden');
+                    space.textContent = 'İl vakitleri alınamadı. Tekrar denenecek.';
+                }
                 retry = Date.now() + 60000;
             } finally {
+                clearTimeout(timeout);
                 loading = false;
             }
         }
@@ -137,6 +147,7 @@
             }
             render(now);
             bar.hidden = false;
+            if (bar.nextElementSibling?.classList.contains('cv-fast-error')) bar.nextElementSibling.remove();
         }
         const minute = 60000 - Date.now() % 60000;
         const delay = panel.hidden && !reduced.matches ? Math.max(0, rotateAt - Date.now()) : minute;

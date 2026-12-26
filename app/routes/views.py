@@ -374,7 +374,9 @@ def imsakiye_detay(sehir, il=None):
         start, end, _ = period
         printable = dict(year=start.year, dates=f'{date_label(start)} – {date_label(end)}',
                          url=url_for('views.ramadan_pdf', il=il, sehir=canonical_sehir))
-    return render_template('imsakiye/imsakiye_detail.html', printable=printable,
+    local_day = datetime.now(ZoneInfo(sehir_verisi['timezone'] or 'Europe/Istanbul')).date()
+    week_size = min(7, 32 - local_day.day) if local_day.year == secilen_yil and local_day.month == 12 else 7
+    return render_template('imsakiye/imsakiye_detail.html', printable=printable, week_size=week_size,
                            parent=DISTRICT_PARENT.get(canonical_sehir), districts=DISTRICTS, calendar=True,
                            sehir=canonical_sehir,
                            country_code=country_code,

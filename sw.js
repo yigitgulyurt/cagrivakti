@@ -16,6 +16,8 @@ const STATIC_ASSETS = [
     "/static/ui/selcuk.svg",
     "/static/ui/horizon.svg?v=2",
     '/static/icons/cagri-vakti.svg',
+    '/static/icons/android/mono-192.png?v=3',
+    '/static/icons/android/mono-512.png?v=3',
     '/static/icons/android/maskable-512.png?v=3',
     `/static/fonts/Amiri-Regular.woff2?v=${CACHE_VERSION}`,
     '/static/icons/android/android-launchericon-96-96.png?v=2',

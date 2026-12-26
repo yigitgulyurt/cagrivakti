@@ -104,3 +104,11 @@ TELEGRAM_BOT_GELISTIRMELER.md
 *.keystore
 *.p12
 *.key
+
+# Geçici çalışma dosyaları
+*.tmp
+*.bak
+*.orig
+*~
+/.ruff_cache/
+/.mypy_cache/

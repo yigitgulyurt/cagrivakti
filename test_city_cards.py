@@ -63,6 +63,14 @@ class CityCardsTests(unittest.TestCase):
         root = Path(__file__).parent / "app"
         icons = json.loads((root / "static/manifest_base.json").read_text())["icons"]
         self.assertEqual({i["sizes"] for i in icons}, {"150x150", "180x180", "192x192", "512x512"})
-        self.assertEqual(len(icons), 4)
+        expected = {
+            "any": {"150x150", "180x180", "192x192", "512x512"},
+            "maskable": {"512x512"},
+            "monochrome": {"192x192", "512x512"},
+        }
+        self.assertCountEqual(
+            [(i["purpose"], i["sizes"]) for i in icons],
+            [(purpose, size) for purpose, sizes in expected.items() for size in sizes],
+        )
         for icon in icons:
-            self.assertTrue((root / icon["src"].lstrip("/")).is_file())
+            self.assertTrue((root / icon["src"].partition("?")[0].lstrip("/")).is_file())
