@@ -2,6 +2,7 @@ import gzip
 import json
 import logging
 import multiprocessing
+import secrets
 from pathlib import Path
 import tempfile
 import time
@@ -51,7 +52,7 @@ class LoggingTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             def create():
                 app = Flask('log_test')
-                app.secret_key = 'test'
+                app.secret_key = secrets.token_hex(32)
                 for key in ['APP','API','SECURITY','ALL_REQUESTS','TELEGRAM','ERROR']:
                     path = Path(tmp)/(key+'.log')
                     path.touch()

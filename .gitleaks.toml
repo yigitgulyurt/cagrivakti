@@ -4,5 +4,13 @@ useDefault = true
 [[rules]]
 id = "cagrivakti-credentials"
 description = "Credentials must be configured outside the repository"
-regex = '''(?i)(?:admin_pass|stream_secret|stream_key|vip_api_keys|telegram_token|discord_token|secret_key)["']?\s*(?:=|,)\s*["']([^"'\r\n]{4,})["']'''
+regex = '''(?i)(?:admin_pass|stream_secret|stream_key|vip_api_keys|telegram_token|discord_token|secret_key)\s*(?:=|["'],)\s*["']([^"'\r\n]{4,})["']'''
 secretGroup = 1
+
+[[rules]]
+id = "generic-api-key"
+[[rules.allowlists]]
+condition = "AND"
+paths = ['''^app/static/games/under-the-red-sky/scripts/c3runtime\.js$''']
+regexTarget = "line"
+regexes = ['''const strikeYMid=defaultStrikeY\+defaultStrikeHeight/2;''']
