@@ -2,6 +2,7 @@
 # HTTP -> HTTPS Yönlendirmesi (Tüm domainler)
 # --------------------------------------------------
 server {
+    access_log off;
     listen 80;
     server_name cagrivakti.com.tr www.cagrivakti.com.tr status.cagrivakti.com.tr durum.cagrivakti.com.tr kuma.cagrivakti.com.tr;
 
@@ -23,6 +24,7 @@ server {
 # WWW -> Ana Domain Yönlendirme (HTTPS)
 # --------------------------------------------------
 server {
+    access_log off;
     listen 127.0.0.1:8443 ssl;
     server_name www.cagrivakti.com.tr;
     ssl_certificate /etc/letsencrypt/live/cagrivakti.com.tr/fullchain.pem;
@@ -45,6 +47,7 @@ server {
 # Ana Domain (cagrivakti.com.tr) - HTTPS
 # --------------------------------------------------
 server {
+    access_log off;
     listen 127.0.0.1:8443 ssl;
     server_name cagrivakti.com.tr;
     ssl_certificate /etc/letsencrypt/live/cagrivakti.com.tr/fullchain.pem;
@@ -84,6 +87,7 @@ server {
 # Status Subdomain (status.cagrivakti.com.tr) - HTTPS
 # --------------------------------------------------
 server {
+    access_log off;
     listen 127.0.0.1:8443 ssl;
     server_name status.cagrivakti.com.tr;
     ssl_certificate /etc/letsencrypt/live/cagrivakti.com.tr/fullchain.pem;
@@ -113,6 +117,7 @@ server {
 # Durum Subdomain (durum.cagrivakti.com.tr) - HTTPS
 # --------------------------------------------------
 server {
+    access_log off;
     listen 127.0.0.1:8443 ssl;
     server_name durum.cagrivakti.com.tr;
     ssl_certificate /etc/letsencrypt/live/cagrivakti.com.tr/fullchain.pem;
@@ -141,6 +146,7 @@ server {
 # Kuma Admin Subdomain (kuma.cagrivakti.com.tr) - HTTPS
 # --------------------------------------------------
 server {
+    access_log off;
     listen 127.0.0.1:8443 ssl;
     server_name kuma.cagrivakti.com.tr;
     ssl_certificate /etc/letsencrypt/live/cagrivakti.com.tr/fullchain.pem;

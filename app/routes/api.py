@@ -141,7 +141,7 @@ def restrict_to_main_domain(f):
 #@restrict_to_main_domain
 @cache.cached(timeout=86400, query_string=True)
 def sehirleri_getir():
-    country_code = request.args.get('country', 'TR')
+    country_code = request.args.get('country', 'TR').upper()
     if not is_latin_only(country_code):
         abort(400, description="Gecersiz karakter iceren ulke kodu.")
     return jsonify(UserService.get_sehirler(country_code))
@@ -163,14 +163,15 @@ def tum_sehirleri_getir():
 @cache.cached(timeout=3600, query_string=True)
 def sehirleri_ara():
     arama = request.args.get('q', '').strip().lower()
-    if not arama or not is_latin_only(arama):
+    if not arama or len(arama) > 80:
         return jsonify([])
     tum_sehirler = UserService.get_sehirler('ALL')
     sonuclar = []
     for sehir in tum_sehirler:
         sehir_lower = sehir.lower()
         gorunen_adi = CITY_DISPLAY_NAME_MAPPING.get(sehir, sehir.replace('-', ' ').title()).lower()
-        if arama in sehir_lower or arama in gorunen_adi:
+        if (arama in sehir_lower or arama in gorunen_adi or
+                CITY_ALIAS_MAPPING.get(arama) == sehir):
             sonuclar.append(sehir)
     return jsonify(sonuclar)
 
@@ -219,7 +220,7 @@ def ulkeleri_getir():
 @restrict_to_main_domain
 @cache.cached(timeout=86400, query_string=True)
 def ulke_detay():
-    ulke_kodu = request.args.get('kod')
+    ulke_kodu = request.args.get('kod', '').upper()
     if not ulke_kodu or not is_latin_only(ulke_kodu):
         return jsonify({'error': 'Gecerli ulke kodu gerekli'}), 400
     ulke_adi = COUNTRY_NAME_MAPPING.get(ulke_kodu, ulke_kodu)
@@ -239,6 +240,7 @@ def sehir_detay():
         return jsonify({'error': 'Sehir bilgisi gerekli'}), 400
     if not is_latin_only(sehir):
         return jsonify({'error': 'Gecersiz karakter iceren sehir ismi'}), 400
+    sehir = CITY_ALIAS_MAPPING.get(sehir.lower(), sehir)
     country_code = get_country_for_city(sehir)
     timezone = get_timezone_for_city(sehir, country_code)
     display_name = CITY_DISPLAY_NAME_MAPPING.get(sehir, sehir.replace('-', ' ').title())
@@ -274,7 +276,7 @@ def sehir_kaydet():
 @restrict_to_main_domain
 def sonraki_vakti_getir():
     sehir = request.args.get('sehir')
-    country_code = request.args.get('country', 'TR')
+    country_code = request.args.get('country', 'TR').upper()
     if not sehir:
         return jsonify({"error": "Sehir gerekli"}), 400
     if not is_latin_only(sehir) or not is_latin_only(country_code):
@@ -355,6 +357,9 @@ def public_api_vakitler():
     if not is_latin_only(sehir) or not is_latin_only(country_code) or (tarih and not is_latin_only(tarih)) or (ay and not is_latin_only(str(ay))) or (yil and not is_latin_only(str(yil))) or (tip_param and not is_latin_only(tip_param)):
         return jsonify({'durum': 'hata', 'mesaj': 'Gecersiz karakter iceren parametre.'}), 400
 
+    sehir = CITY_ALIAS_MAPPING.get(sehir.lower(), sehir)
+    if country_code == 'TR':
+        country_code = get_country_for_city(sehir)
     try:
         # Timezone bilgisini al
         from app.services import get_timezone_for_city

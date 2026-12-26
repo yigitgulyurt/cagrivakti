@@ -2,7 +2,7 @@ from app.services.imsakiye import complete_schedule, download_period, date_label
 from flask import Blueprint, render_template, request, redirect, url_for, session, make_response, send_from_directory, current_app, abort, flash, jsonify
 from functools import wraps
 from app.services import RamadanService, UserService, PrayerService, get_timezone_for_city, get_daily_content, get_guide_summaries, get_guide_by_slug, get_country_for_city, CITY_DISPLAY_NAME_MAPPING, normalize_city_name
-from app.services.locations import PROVINCE_CALENDAR, ALL_CANONICAL_CITIES, DISTRICTS, DISTRICT_PARENT
+from app.services.locations import WORLD_CITIES, PROVINCE_CALENDAR, ALL_CANONICAL_CITIES, DISTRICTS, DISTRICT_PARENT
 from app.services.city_cards import card_times, city_groups
 from app.services.dini_gunler_service import DiniGunlerService
 from app.services.milli_gunler_service import MilliGunlerService
@@ -19,9 +19,17 @@ from app.services.notifications import send_async_notification
 from threading import Thread
 import re
 import hashlib
+import hmac
+from itsdangerous import BadData, URLSafeTimedSerializer
 from app.services.bot_manager import BotManager
 
 views_bp = Blueprint('views', __name__)
+
+HOME_STATS = {
+    'cities': len(set(ALL_CANONICAL_CITIES) - DISTRICT_PARENT.keys()),
+    'countries': len({'TR'} | {city.country for city in WORLD_CITIES.values()}),
+}
+
 views_bp.add_app_template_global(lambda city: city in PROVINCE_CALENDAR, 'uses_province_calendar')
 
 def current_year():
@@ -58,7 +66,7 @@ def ramadan_preview(key):
     window = RamadanService.fasting_window(now.date())
     times = PrayerService.get_vakitler('Ankara', 'TR', now)
     tomorrow = PrayerService.get_vakitler('Ankara', 'TR', (now.date()+timedelta(days=1)).isoformat())
-    response = make_response(render_template('main/index.html',
+    response = make_response(render_template('main/index.html', home_stats=HOME_STATS,
                            district_parents=DISTRICT_PARENT,
         seo_title='Ramazan önizlemesi · Ankara', seo_description='Örnek saatler',
         sehir='Ankara', country_code='TR', fasting=window, preview_key=key, previews=_PREVIEWS,
@@ -98,7 +106,7 @@ def index():
     title        = f"Ezan Vakitleri {current_year()} — Çağrı Vakti"
     description  = f"En doğru ve güncel ezan vakitleri ve imsakiye."
 
-    return render_template('main/index.html',
+    return render_template('main/index.html', home_stats=HOME_STATS,
                            district_parents=DISTRICT_PARENT,
                            sehir=sehir,
                            country_code=country_code,
@@ -719,23 +727,67 @@ def ataturk():
 # ==== ADMIN ====
 # ======================================================
 
+ADMIN_COOKIE = '__Secure-cv_admin'
+ADMIN_TTL = 8 * 3600
+
+
+def _admin_signer():
+    # A password change also invalidates previously issued sessions.
+    return URLSafeTimedSerializer(current_app.secret_key,
+                                  salt='admin-v1:' + current_app.config['ADMIN_PASS'])
+
+
+def _admin_authenticated():
+    user = current_app.config.get('ADMIN_USER')
+    token = request.cookies.get(ADMIN_COOKIE)
+    if not (user and current_app.config.get('ADMIN_PASS') and token):
+        return False
+    try:
+        return _admin_signer().loads(token, max_age=ADMIN_TTL) == user
+    except BadData:
+        return False
+
+
 def admin_required(f):
-    """Admin yetkisi kontrolü için decorator."""
     @wraps(f)
     def decorated_function(*args, **kwargs):
-        auth       = request.authorization
-        admin_user = current_app.config.get('ADMIN_USER')
-        admin_pass = current_app.config.get('ADMIN_PASS')
-        if not (admin_user and admin_pass and auth and auth.type == "basic"
-                and auth.username == admin_user and auth.password == admin_pass):
-            response = make_response(render_template('errors/401.html'), 401)
-            response.headers['WWW-Authenticate'] = 'Basic realm="Admin Panel"'
-            return response
-        return f(*args, **kwargs)
+        if _admin_authenticated():
+            return f(*args, **kwargs)
+        if request.method != 'GET' or request.headers.get('X-Requested-With') == 'XMLHttpRequest':
+            return jsonify(error='Oturum sona erdi.'), 401
+        return redirect(url_for('views.admin_login'))
     return decorated_function
 
 
-@views_bp.route('/admin')
+@views_bp.route('/admin/giris', methods=['GET', 'POST'])
+@limiter.limit("10 per minute", methods=['POST'])
+def admin_login():
+    if _admin_authenticated():
+        return redirect(url_for('views.admin_dashboard'))
+    if request.method == 'GET':
+        return render_template('admin/login.html')
+    user = current_app.config.get('ADMIN_USER')
+    password = current_app.config.get('ADMIN_PASS')
+    if not user or not password:
+        return render_template('admin/login.html', error='Yönetici girişi yapılandırılmamış.'), 503
+    valid_user = hmac.compare_digest(request.form.get('username', '').strip().encode(), user.encode())
+    valid_password = hmac.compare_digest(request.form.get('password', '').encode(), password.encode())
+    if not (valid_user and valid_password):
+        return render_template('admin/login.html', error='Kullanıcı adı veya parola hatalı.'), 401
+    response = redirect(url_for('views.admin_dashboard'), code=303)
+    response.set_cookie(ADMIN_COOKIE, _admin_signer().dumps(user), secure=True,
+                        httponly=True, samesite='Strict', path='/admin', max_age=ADMIN_TTL)
+    return response
+
+
+@views_bp.route('/admin/cikis', methods=['POST'])
+def admin_logout():
+    response = redirect(url_for('views.admin_login'), code=303)
+    response.delete_cookie(ADMIN_COOKIE, path='/admin', secure=True, httponly=True, samesite='Strict')
+    return response
+
+
+@views_bp.route('/admin', strict_slashes=False)
 @admin_required
 def admin_dashboard():
     stats = {
@@ -745,10 +797,9 @@ def admin_dashboard():
     }
     from app.services.traffic import report
     days = request.args.get('days', default=1, type=int)
-    visitor = request.args.get('visitor', '')
-    if days not in (1, 7, 30) or (visitor and not re.fullmatch('[0-9a-f]{16}',visitor)):
+    if days not in (1, 7, 30):
         abort(400)
-    traffic = report(current_app.extensions['traffic_path'], days, visitor, page=max(1, request.args.get('page',1,type=int)))
+    traffic = report(current_app.extensions['traffic_path'], days)
     return render_template('admin/dashboard.html', stats=stats, t=traffic)
 
 

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Ziyaret analizi · Çağrı Vakti</title>
+<title>Ziyaret sayısı · Çağrı Vakti</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#09151d;color:#edf5f4;font:15px/1.55 system-ui,sans-serif;font-variant-numeric:tabular-nums}
 main{max-width:1190px;margin:auto;padding:26px 4% 80px}
@@ -28,6 +28,7 @@ main>*+*{margin-top:18px}.head{margin:34px 0 20px}
 .day:last-child i{background:#ffda95}
 details{margin-top:12px}details+details{border-top:1px solid #28414d;padding-top:12px}
 summary{font-weight:600}.session{display:inline-flex;max-width:94%;vertical-align:middle;color:#e0ecee}
+.session .device-name{color:#ffd38b;font-weight:700}
 .session b{font-weight:500;color:#91e3d3}
 ol{border-left:2px solid #375461;list-style:none;padding-left:15px}li{padding:4px}li time{display:inline-block;width:135px}
 .note{border-left:3px solid #ffd78e;padding:8px 14px;background:#ffda920a}
@@ -42,48 +43,19 @@ ol{border-left:2px solid #375461;list-style:none;padding-left:15px}li{padding:4p
 <a href="/admin/rehberler">Rehberler ({{ stats.guides_count }})</a>
 <a href="/admin/icerikler">İçerikler ({{ stats.daily_content_count }})</a>
 <a href="/admin/botlar">Botlar</a><a href="/admin/logs">Teknik kayıtlar</a>
-</nav></header>
-<div class="flex head"><div><h1>Ziyaret analizi</h1><p>{{ t.updated }} · Türkiye saati · <a href="">Yenile ↻</a></p></div>
+<form method="post" action="{{ url_for('views.admin_logout') }}">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<button class="pill" style="cursor:pointer;border:1px solid #47616d;font:inherit">Çıkış yap</button>
+</form></nav></header>
+<div class="flex head"><div><h1>Ziyaret sayısı</h1><p>{{ t.updated }} · Türkiye saati · <a href="">Yenile ↻</a></p></div>
 <nav aria-label="Tarih aralığı">{% for n,label in [(1,'Bugün'),(7,'Son 7 gün'),(30,'Son 30 gün')] %}
 <a href="?days={{ n }}" {% if t.days==n %}aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}</nav></div>
-{% if t.limited %}<p class="note">Yoğunluk nedeniyle hesaplama en yeni 50.000 kayıtla sınırlı.</p>{% endif %}
-{% if t.partial %}<p class="note">Yeni ölçüm {{ t.since }} itibarıyla başladı. Eski kayıtlardan {{ t.legacy }} tahmini görüntüleme dahil. Arşivdeki boş günler ziyaret olmadığı anlamına gelmez.</p>{% endif %}
-<div class="grid metrics">
-<article>Tekil tarayıcı<strong>{{ t.users }}</strong><small>{{ t.repeat }} kod birden çok sayfa isteği yaptı</small></article>
-<article>Oturum<strong>{{ t.visits }}</strong><small>30 dakika ara yeni oturum</small></article>
-<article>Görüntüleme<strong>{{ t.views }}</strong><small>Yenilemeler dahil</small></article>
-<article>Son 5 dakika<strong>{{ t.active }}</strong><small>İstek gönderen tarayıcı</small></article>
-</div>
 <section>
-<h2>Ölçüm özeti</h2>
-<p>{{ t.bots }} bot isteği ve {{ t.unusual }} olağandışı istek ayrı tutuldu.</p>
-<details><summary>Bu sayılar ne kadar kesin?</summary>
-<p>Gerçek kişi sayısı bilinmez. Çerez silme, engelleme ve farklı cihazlar yeni kodlar üretir. Aynı kodu birden çok kişi kullanabilir. Son beş dakika açık sekme sayısını göstermez.</p>
-<p>Yeni sayım sunucuya ulaşan başarılı HTML sayfalarını kapsar. Uygulama içi sayfalar dahil, yönetim, dosyalar, API, widgetlar, ön yüklemeler ve çevrimdışı görüntülemeler hariçtir. Eski kayıtlar sayfa yolundan tahmin edilir.</p>
-<p>Bot filtresi tarayıcı imzasına bakar. Aynı gün aynı IP ve tarayıcı bilgisiyle en az 30 farklı kod üreten gruplar olağandışı sayılır. Ortak ağlar etkilenebilir ve bazı otomatik istekler filtreden geçebilir.</p>
-<p>Kaynak, oturumun ilk sayfasındaki utm_source etiketi veya yönlendiren alan adıdır. Kaynağı gizleyen uygulamalar doğrudan ziyaretlerden ayırt edilemez. Ülke, varsa Cloudflare başlığından gelir. Açılan şehir sayfası fiziksel konumu göstermez.</p>
-</details></section>
-{% if t.days>1 %}<section><h2>Günlük görüntüleme</h2><div class="chart">
+<h2>Toplam ziyaret</h2>
+<strong style="font-size:2.6rem;color:#ffd38b">{{ t.visits }}</strong>
+<p>30 dakika boyunca yeni bir sayfa açılmadığında ziyaret sona ermiş sayılır. Aynı kişi tekrar sayılabilir. Çıkış saati kaydedilmez.</p>
+</section>
+{% if t.days>1 %}<section><h2>Günlük ziyaretler</h2><div class="chart">
 {% for date,count in t.trend %}<div class="day"><b>{{ count or '—' }}</b><i style="height:{{ (100*count/t.peak)|int }}px"></i><small>{{ date }}</small></div>{% endfor %}
 </div></section>{% endif %}
-<div class="grid">
-{% for title,unit,items in t.groups %}
-<section><div class="flex"><h2>{{ title }}</h2><small>{{ unit }}</small></div>
-{% for name,count in items %}
-{% if loop.index==6 %}<details><summary>Diğer {{ items|length-5 }} kayıt</summary>{% endif %}
-<div class="bar" style="--w:{{ (100*count/items[0][1])|int }}%"><span>{{ name }}</span><b>{{ count }}</b></div>
-{% if loop.last and loop.index>5 %}</details>{% endif %}
-{% else %}<p>Bu aralıkta kayıt yok.</p>{% endfor %}</section>
-{% endfor %}
-</div>
-<section id="akis"><div class="flex"><h2>Ziyaret akışı · {{ t.matches }} oturum</h2>
-{% if t.visitor %}<a href="?days={{ t.days }}#akis">Filtreyi kaldır</a>{% endif %}</div>
-<p>Son sayfadan geriye doğru sıralanır. Adımları görmek için satırı aç.</p>
-{% for v in t.latest %}
-<details><summary><span class="session"><time>{{ v.steps[-1][0] }}</time> · #{{ v.code[:8] }} · {{ v.source }} · {{ v.device }} · {{ v.country }} <b>{{ v.steps[-1][1] }}</b> ({{ v.steps|length }})</span></summary>
-<ol>{% for stamp,path in v.steps %}<li><time>{{ stamp }}</time>{{ path }}</li>{% endfor %}</ol>
-<a href="?days={{ t.days }}&amp;visitor={{ v.code }}#akis">Bu tarayıcının oturumlarını göster →</a></details>
-{% else %}<p>Oturum bulunamadı.</p>{% endfor %}
-<nav>{% if t.page>1 %}<a href="?days={{ t.days }}&amp;visitor={{ t.visitor }}&amp;page={{ t.page-1 }}#akis">← Önceki</a>{% endif %}
-{% if t.matches>60*t.page %}<a href="?days={{ t.days }}&amp;visitor={{ t.visitor }}&amp;page={{ t.page+1 }}#akis">Daha eski oturumlar →</a>{% endif %}</nav>
-</section></main></body></html>
+</main></body></html>

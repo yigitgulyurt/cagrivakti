@@ -1,14 +1,24 @@
 Abidjan|CI|Abidjan|Africa/Abidjan
+Abu-Dhabi|AE|Abu Dabi|Asia/Dubai
 Abuja|NG|Abuja|Africa/Lagos
 Accra|GH|Accra|Africa/Accra
+Adamstown|PN|Adamstown|Pacific/Pitcairn
 Adana|TR|Adana|Europe/Istanbul
 Addis-Ababa|ET|Addis Ababa|Africa/Addis_Ababa
+Adelaide|AU|Adelaide|Australia/Adelaide
+Aden|YE|Aden|Asia/Aden
 Adiyaman|TR|Adıyaman|Europe/Istanbul
 Afyonkarahisar|TR|Afyonkarahisar|Europe/Istanbul
 Agri|TR|Ağrı|Europe/Istanbul
+Ahmedabad|IN|Ahmedabad|Asia/Kolkata
+Ajman|AE|Ajman|Asia/Dubai
 Aksaray|TR|Aksaray|Europe/Istanbul
+Albany|US|Albany|America/New_York
+Aleppo|SY|Halep|Asia/Damascus
+Alexandria|EG|İskenderiye|Africa/Cairo
 Algiers|DZ|Algiers|Africa/Algiers
 Almaty|KZ|Almaty|Asia/Almaty
+Alofi|NU|Alofi|Pacific/Niue
 Amasya|TR|Amasya|Europe/Istanbul
 Amman|JO|Amman|Asia/Amman
 Amsterdam|NL|Amsterdam|Europe/Amsterdam
@@ -24,102 +34,157 @@ Asmara|ER|Asmara|Africa/Asmara
 Asuncion|PY|Asunción|America/Asuncion
 Athens|GR|Athens|Europe/Athens
 Auckland|NZ|Auckland|Pacific/Auckland
+Avarua|CK|Avarua|Pacific/Rarotonga
 Aydin|TR|Aydın|Europe/Istanbul
 Baghdad|IQ|Baghdad|Asia/Baghdad
 Baku|AZ|Baku|Asia/Baku
 Balikesir|TR|Balıkesir|Europe/Istanbul
 Bamako|ML|Bamako|Africa/Bamako
 Bandar-Seri-Begawan|BN|Bandar Seri Begawan|Asia/Brunei
+Bangalore|IN|Bangalore|Asia/Kolkata
 Bangkok|TH|Bangkok|Asia/Bangkok
 Bangui|CF|Bangui|Africa/Bangui
 Banjul|GM|Banjul|Africa/Banjul
 Bartin|TR|Bartın|Europe/Istanbul
+Basse-Terre|GP|Basse-Terre|America/Guadeloupe
 Basseterre|KN|Basseterre|America/St_Kitts
 Batman|TR|Batman|Europe/Istanbul
 Bayburt|TR|Bayburt|Europe/Istanbul
 Beijing|CN|Beijing|Asia/Shanghai
 Beirut|LB|Beirut|Asia/Beirut
+Belfast|GB|Belfast|Europe/London
 Belgrade|RS|Belgrade|Europe/Belgrade
 Belmopan|BZ|Belmopan|America/Belize
 Berlin|DE|Berlin|Europe/Berlin
 Bern|CH|Bern|Europe/Zurich
 Bilecik|TR|Bilecik|Europe/Istanbul
 Bingol|TR|Bingöl|Europe/Istanbul
-Bishkek|KG|Bishkek|Asia/Bishkek
+Birmingham|GB|Birmingham|Europe/London
+Bishkek|KG|Bişkek|Asia/Bishkek
 Bissau|GW|Bissau|Africa/Bissau
 Bitlis|TR|Bitlis|Europe/Istanbul
+Bloemfontein|ZA|Bloemfontein|Africa/Johannesburg
 Bogota|CO|Bogotá|America/Bogota
+Boise|US|Boise|America/Boise
 Bolu|TR|Bolu|Europe/Istanbul
+Boston|US|Boston|America/New_York
 Brasilia|BR|Brasília|America/Sao_Paulo
 Bratislava|SK|Bratislava|Europe/Bratislava
 Brazzaville|CG|Brazzaville|Africa/Brazzaville
 Bridgetown|BB|Bridgetown|America/Barbados
+Brisbane|AU|Brisbane|Australia/Brisbane
 Brussels|BE|Brussels|Europe/Brussels
 Bucharest|RO|Bucharest|Europe/Bucharest
 Budapest|HU|Budapest|Europe/Budapest
 Buenos-Aires|AR|Buenos Aires|America/Argentina/Buenos_Aires
+Buffalo|US|Buffalo|America/New_York
 Bujumbura|BI|Bujumbura|Africa/Bujumbura
 Burdur|TR|Burdur|Europe/Istanbul
 Bursa|TR|Bursa|Europe/Istanbul
 Cairo|EG|Cairo|Africa/Cairo
 Canakkale|TR|Çanakkale|Europe/Istanbul
+Canberra|AU|Canberra|Australia/Sydney
 Cankiri|TR|Çankırı|Europe/Istanbul
 Cape-Town|ZA|Cape Town|Africa/Johannesburg
 Caracas|VE|Caracas|America/Caracas
 Casablanca|MA|Casablanca|Africa/Casablanca
 Castries|LC|Castries|America/St_Lucia
 Cayenne|GF|Cayenne|America/Cayenne
+Charlotte-Amalie|VI|Charlotte Amalie|America/St_Thomas
+Charlotte|US|Charlotte|America/New_York
+Chennai|IN|Chennai|Asia/Kolkata
+Chicago|US|Chicago|America/Chicago
 Chisinau|MD|Chisinau|Europe/Chisinau
+Ciudad-de-la-Paz|GQ|Ciudad de la Paz|Africa/Malabo
+Cleveland|US|Cleveland|America/New_York
+Cockburn-Town|TC|Cockburn Town|America/Grand_Turk
 Colombo|LK|Colombo|Asia/Colombo
+Colorado-Springs|US|Colorado Springs|America/Denver
 Conakry|GN|Conakry|Africa/Conakry
 Copenhagen|DK|Copenhagen|Europe/Copenhagen
+Cordoba|ES|Córdoba|Europe/Madrid
 Corum|TR|Çorum|Europe/Istanbul
+Cotonou|BJ|Cotonou|Africa/Porto-Novo
 Dakar|SN|Dakar|Africa/Dakar
+Dallas|US|Dallas|America/Chicago
 Damascus|SY|Damascus|Asia/Damascus
+Darwin|AU|Darwin|Australia/Darwin
 Denizli|TR|Denizli|Europe/Istanbul
+Denver|US|Denver|America/Denver
+Detroit|US|Detroit|America/Detroit
 Dhaka|BD|Dhaka|Asia/Dhaka
 Dili|TL|Dili|Asia/Dili
 Diyarbakir|TR|Diyarbakır|Europe/Istanbul
 Djibouti|DJ|Djibouti|Africa/Djibouti
 Dodoma|TZ|Dodoma|Africa/Dar_es_Salaam
 Doha|QA|Doha|Asia/Qatar
+Douglas|IM|Douglas|Europe/Isle_of_Man
 Dubai|AE|Dubai|Asia/Dubai
 Dublin|IE|Dublin|Europe/Dublin
 Dushanbe|TJ|Dushanbe|Asia/Dushanbe
 Duzce|TR|Düzce|Europe/Istanbul
+East-Jerusalem|PS|Doğu Kudüs|Asia/Hebron
+Edinburgh|GB|Edinburgh|Europe/London
 Edirne|TR|Edirne|Europe/Istanbul
+Edmonton|CA|Edmonton|America/Edmonton
 Elazig|TR|Elazığ|Europe/Istanbul
 Erzincan|TR|Erzincan|Europe/Istanbul
 Erzurum|TR|Erzurum|Europe/Istanbul
 Eskisehir|TR|Eskisehir|Europe/Istanbul
+Fez|MA|Fes|Africa/Casablanca
+Flying-Fish-Cove|CX|Flying Fish Cove|Indian/Christmas
+Fort-Worth|US|Fort Worth|America/Chicago
+Fort-de-France|MQ|Fort-de-France|America/Martinique
+Frankfurt|DE|Frankfurt|Europe/Berlin
 Freetown|SL|Freetown|Africa/Freetown
+Funafuti|TV|Funafuti|Pacific/Funafuti
 Gaborone|BW|Gaborone|Africa/Gaborone
+Gaza|PS|Gazze|Asia/Gaza
 Gaziantep|TR|Gaziantep|Europe/Istanbul
+George-Town|KY|George Town|America/Cayman
 Georgetown|GY|Georgetown|America/Guyana
+Gibraltar|GI|Gibraltar|Europe/Gibraltar
 Giresun|TR|Giresun|Europe/Istanbul
+Gitega|BI|Gitega|Africa/Bujumbura
+Glasgow|GB|Glasgow|Europe/London
+Grytviken|GS|Grytviken|Atlantic/South_Georgia
 Guatemala-City|GT|Guatemala City|America/Guatemala
 Gumushane|TR|Gümüşhane|Europe/Istanbul
+Gustavia|BL|Gustavia|America/St_Barthelemy
+Hagatna|GU|Hagåtña|Pacific/Guam
 Hakkari|TR|Hakkari|Europe/Istanbul
+Halifax|CA|Halifax|America/Halifax
+Hamilton|BM|Hamilton|Atlantic/Bermuda
 Hanoi|VN|Hanoi|Asia/Ho_Chi_Minh
 Harare|ZW|Harare|Africa/Harare
 Hatay|TR|Hatay|Europe/Istanbul
 Havana|CU|Havana|America/Havana
 Helsinki|FI|Helsinki|Europe/Helsinki
+Hobart|AU|Hobart (Tasmanya)|Australia/Hobart
 Hong-Kong|HK|Hong Kong|Asia/Hong_Kong
 Honiara|SB|Honiara|Pacific/Guadalcanal
+Honolulu|US|Honolulu|Pacific/Honolulu
+Houston|US|Houston|America/Chicago
 Igdir|TR|Iğdır|Europe/Istanbul
+Isfahan|IR|İsfahan|Asia/Tehran
 Iskilip|TR|Çorum › İskilip|Europe/Istanbul
 Islamabad|PK|Islamabad|Asia/Karachi
 Isparta|TR|Isparta|Europe/Istanbul
 Istanbul|TR|İstanbul|Europe/Istanbul
 Izmir|TR|İzmir|Europe/Istanbul
 Jakarta|ID|Jakarta|Asia/Jakarta
+Jamestown|SH|Jamestown|Atlantic/St_Helena
+Jersey-City|US|Jersey City|America/New_York
 Jerusalem|IL|Kudüs|Asia/Jerusalem
+Johannesburg|ZA|Johannesburg|Africa/Johannesburg
 Juba|SS|Juba|Africa/Juba
+Juneau|US|Juneau|America/Juneau
 Kabul|AF|Kabul|Asia/Kabul
 Kahramanmaras|TR|Kahramanmaraş|Europe/Istanbul
 Kampala|UG|Kampala|Africa/Kampala
+Kansas-City|US|Kansas City|America/Chicago
 Karabuk|TR|Karabük|Europe/Istanbul
+Karachi|PK|Karaçi|Asia/Karachi
 Karaman|TR|Karaman|Europe/Istanbul
 Kars|TR|Kars|Europe/Istanbul
 Kastamonu|TR|Kastamonu|Europe/Istanbul
@@ -130,6 +195,7 @@ Khartoum|SD|Khartoum|Africa/Khartoum
 Kiev|UA|Kyiv|Europe/Kyiv
 Kigali|RW|Kigali|Africa/Kigali
 Kilis|TR|Kilis|Europe/Istanbul
+Kingston-NF|NF|Kingston (Norfolk)|Pacific/Norfolk
 Kingston|JM|Kingston|America/Jamaica
 Kingstown|VC|Kingstown|America/St_Vincent
 Kinshasa|CD|Kinshasa|Africa/Kinshasa
@@ -138,52 +204,73 @@ Kirklareli|TR|Kırklareli|Europe/Istanbul
 Kirsehir|TR|Kırşehir|Europe/Istanbul
 Kocaeli|TR|Kocaeli|Europe/Istanbul
 Konya|TR|Konya|Europe/Istanbul
+Kralendijk|BQ|Kralendijk|America/Kralendijk
 Kuala-Lumpur|MY|Kuala Lumpur|Asia/Kuala_Lumpur
 Kutahya|TR|Kütahya|Europe/Istanbul
 Kuwait|KW|Kuwait|Asia/Kuwait
 La-Paz|BO|La Paz|America/La_Paz
 Lagos|NG|Lagos|Africa/Lagos
+Lahore|PK|Lahor|Asia/Karachi
+Las-Vegas|US|Las Vegas|America/Los_Angeles
+Leeds|GB|Leeds|Europe/London
 Libreville|GA|Libreville|Africa/Libreville
 Lilongwe|MW|Lilongwe|Africa/Blantyre
 Lima|PE|Lima|America/Lima
 Lisbon|PT|Lisbon|Europe/Lisbon
 Ljubljana|SI|Ljubljana|Europe/Ljubljana
+Lobamba|SZ|Lobamba|Africa/Mbabane
 Lome|TG|Lomé|Africa/Lome
 London|GB|London|Europe/London
 Los-Angeles|US|Los Angeles|America/Los_Angeles
 Luanda|AO|Luanda|Africa/Luanda
 Lusaka|ZM|Lusaka|Africa/Lusaka
 Luxembourg|LU|Luxembourg|Europe/Luxembourg
+Macau|MO|Macau|Asia/Macau
 Madrid|ES|Madrid|Europe/Madrid
+Majuro|MH|Majuro|Pacific/Majuro
+Makhachkala|RU|Makhachkala|Europe/Moscow
 Malabo|GQ|Malabo|Africa/Malabo
 Malatya|TR|Malatya|Europe/Istanbul
 Male|MV|Malé|Indian/Maldives
+Mamoudzou|YT|Mamoudzou|Indian/Mayotte
 Managua|NI|Managua|America/Managua
 Manama|BH|Manama|Asia/Bahrain
+Manchester|GB|Manchester|Europe/London
 Manila|PH|Manila|Asia/Manila
 Manisa|TR|Manisa|Europe/Istanbul
 Maputo|MZ|Maputo|Africa/Maputo
 Mardin|TR|Mardin|Europe/Istanbul
+Mariehamn|AX|Mariehamn|Europe/Mariehamn
+Marigot|MF|Marigot|America/Marigot
+Marrakech|MA|Marakeş|Africa/Casablanca
 Maseru|LS|Maseru|Africa/Maseru
+Mata-Utu|WF|Mata-Utu|Pacific/Wallis
 Mbabane|SZ|Mbabane|Africa/Mbabane
 Mecca|SA|Mekke|Asia/Riyadh
 Medina|SA|Medine|Asia/Riyadh
 Melbourne|AU|Melbourne|Australia/Melbourne
 Mersin|TR|Mersin|Europe/Istanbul
 Mexico-City|MX|Mexico City|America/Mexico_City
+Miami|US|Miami|America/New_York
+Milan|IT|Milano|Europe/Rome
 Minsk|BY|Minsk|Europe/Minsk
 Mogadishu|SO|Mogadishu|Africa/Mogadishu
 Monaco|MC|Monaco|Europe/Monaco
 Monrovia|LR|Monrovia|Africa/Monrovia
 Montevideo|UY|Montevideo|America/Montevideo
+Montreal|CA|Montreal|America/Toronto
 Moroni|KM|Moroni|Indian/Comoro
 Moscow|RU|Moscow|Europe/Moscow
+Mosul|IQ|Musul|Asia/Baghdad
 Mugla|TR|Mugla|Europe/Istanbul
-Mus|TR|Muş|Europe/Istanbul
+Mumbai|IN|Mumbai|Asia/Kolkata
+Munich|DE|Münih|Europe/Berlin
 Muscat|OM|Muscat|Asia/Muscat
+Mus|TR|Muş|Europe/Istanbul
 N-Djamena|TD|N'Djamena|Africa/Ndjamena
 Nairobi|KE|Nairobi|Africa/Nairobi
 Nakhchivan|AZ|Nakhchivan|Asia/Baku
+Naples|IT|Naples|Europe/Rome
 Nassau|BS|Nassau|America/Nassau
 Naypyidaw|MM|Naypyidaw|Asia/Yangon
 Nevsehir|TR|Nevşehir|Europe/Istanbul
@@ -194,25 +281,35 @@ Niamey|NE|Niamey|Africa/Niamey
 Nicosia|CY|Nicosia|Asia/Nicosia
 Nigde|TR|Niğde|Europe/Istanbul
 Nouakchott|MR|Nouakchott|Africa/Nouakchott
+Noumea|NC|Nouméa|Pacific/Noumea
 Nukualofa|TO|Nukuʻalofa|Pacific/Tongatapu
-Nur-Sultan|KZ|Nur-Sultan|Asia/Almaty
+Nur-Sultan|KZ|Astana|Asia/Almaty
+Nuuk|GL|Nuuk|America/Nuuk
 Oranjestad|AW|Oranjestad|America/Aruba
 Ordu|TR|Ordu|Europe/Istanbul
+Orlando|US|Orlando|America/New_York
 Oslo|NO|Oslo|Europe/Oslo
 Osmaniye|TR|Osmaniye|Europe/Istanbul
 Ottawa|CA|Ottawa|America/Toronto
 Ouagadougou|BF|Ouagadougou|Africa/Ouagadougou
+Pago-Pago|AS|Pago Pago|Pacific/Pago_Pago
 Palikir|FM|Palikir|Pacific/Pohnpei
 Panama-City|PA|Panama City|America/Panama
+Papeete|PF|Papeete|Pacific/Tahiti
 Paramaribo|SR|Paramaribo|America/Paramaribo
 Paris|FR|Paris|Europe/Paris
 Perth|AU|Perth|Australia/Perth
+Philadelphia|US|Philadelphia|America/New_York
+Philipsburg|SX|Philipsburg|America/Lower_Princes
 Phnom-Penh|KH|Phnom Penh|Asia/Phnom_Penh
+Pittsburgh|US|Pittsburgh|America/New_York
+Plymouth|MS|Plymouth|America/Montserrat
 Podgorica|ME|Podgorica|Europe/Belgrade
 Port-Louis|MU|Port Louis|Indian/Mauritius
 Port-Moresby|PG|Port Moresby|Pacific/Port_Moresby
 Port-Vila|VU|Port Vila|Pacific/Efate
 Port-au-Prince|HT|Port-au-Prince|America/Port-au-Prince
+Port-aux-Francais|TF|Port-aux-Français|Indian/Kerguelen
 Port-of-Spain|TT|Port of Spain|America/Port_of_Spain
 Porto-Novo|BJ|Porto-Novo|Africa/Porto-Novo
 Prague|CZ|Prague|Europe/Prague
@@ -222,20 +319,34 @@ Pristina|XK|Pristina|Europe/Belgrade
 Pyongyang|KP|Pyongyang|Asia/Pyongyang
 Quito|EC|Quito|America/Guayaquil
 Rabat|MA|Rabat|Africa/Casablanca
+Ramallah|PS|Ramallah|Asia/Hebron
+Ras-Al-Khaimah|AE|Ras Al Khaimah|Asia/Dubai
+Regina|CA|Regina|America/Regina
 Reykjavik|IS|Reykjavik|Atlantic/Reykjavik
 Riga|LV|Riga|Europe/Riga
 Rio-de-Janeiro|BR|Rio de Janeiro|America/Sao_Paulo
 Riyadh|SA|Riyadh|Asia/Riyadh
 Rize|TR|Rize|Europe/Istanbul
+Road-Town|VG|Road Town|America/Tortola
 Rome|IT|Rome|Europe/Rome
 Roseau|DM|Roseau|America/Dominica
+Rotterdam|NL|Rotterdam|Europe/Amsterdam
 Saint-Denis|RE|Saint-Denis|Indian/Reunion
 Saint-Georges|GD|Saint George's|America/Grenada
+Saint-Helier|JE|Saint Helier|Europe/Jersey
 Saint-Johns|AG|Saint John's|America/Antigua
+Saint-Peter-Port|GG|Saint Peter Port|Europe/Guernsey
+Saint-Pierre|PM|Saint-Pierre|America/Miquelon
+Saipan|MP|Saipan|Pacific/Saipan
 Sakarya|TR|Sakarya|Europe/Istanbul
+Samarkand|UZ|Semerkant|Asia/Samarkand
 Samsun|TR|Samsun|Europe/Istanbul
+San-Diego|US|San Diego|America/Los_Angeles
+San-Francisco|US|San Francisco|America/Los_Angeles
 San-Jose|CR|San José|America/Costa_Rica
+San-Juan|PR|San Juan|America/Puerto_Rico
 San-Marino|SM|San Marino|Europe/San_Marino
+San-Salvador|SV|San Salvador|America/El_Salvador
 Sanaa|YE|Sana'a|Asia/Aden
 Sanliurfa|TR|Şanlıurfa|Europe/Istanbul
 Santiago|CL|Santiago|America/Santiago
@@ -243,7 +354,10 @@ Santo-Domingo|DO|Santo Domingo|America/Santo_Domingo
 Sao-Paulo|BR|São Paulo|America/Sao_Paulo
 Sao-Tome|ST|São Tomé|Africa/Sao_Tome
 Sarajevo|BA|Sarajevo|Europe/Sarajevo
+Seattle|US|Seattle|America/Los_Angeles
 Seoul|KR|Seoul|Asia/Seoul
+Shanghai|CN|Shanghai|Asia/Shanghai
+Sharjah|AE|Sharjah|Asia/Dubai
 Siirt|TR|Siirt|Europe/Istanbul
 Singapore|SG|Singapore|Asia/Singapore
 Sinop|TR|Sinop|Europe/Istanbul
@@ -251,30 +365,41 @@ Sirnak|TR|Şırnak|Europe/Istanbul
 Sivas|TR|Sivas|Europe/Istanbul
 Skopje|MK|Skopje|Europe/Skopje
 Sofia|BG|Sofia|Europe/Sofia
+Sri-Jayewardenepura-Kotte|LK|Sri Jayewardenepura Kotte|Asia/Colombo
 St.-Petersburg|RU|St. Petersburg|Europe/Moscow
+Stanley|FK|Stanley|Atlantic/Stanley
 Stockholm|SE|Stockholm|Europe/Stockholm
+Sucre|BO|Sucre|America/La_Paz
 Suva|FJ|Suva|Pacific/Fiji
 Sydney|AU|Sydney|Australia/Sydney
 Taipei|TW|Taipei|Asia/Taipei
 Tallinn|EE|Tallinn|Europe/Tallinn
+Tarawa|KI|Tarawa|Pacific/Tarawa
 Tashkent|UZ|Tashkent|Asia/Tashkent
 Tbilisi|GE|Tbilisi|Asia/Tbilisi
 Tegucigalpa|HN|Tegucigalpa|America/Tegucigalpa
 Tehran|IR|Tehran|Asia/Tehran
 Tekirdag|TR|Tekirdağ|Europe/Istanbul
+The-Hague|NL|The Hague|Europe/Amsterdam
+The-Valley|AI|The Valley|America/Anguilla
 Thimphu|BT|Thimphu|Asia/Thimphu
 Tirana|AL|Tirana|Europe/Tirane
 Tokat|TR|Tokat|Europe/Istanbul
 Tokyo|JP|Tokyo|Asia/Tokyo
 Toronto|CA|Toronto|America/Toronto
+Torshavn|FO|Tórshavn|Atlantic/Faroe
 Trabzon|TR|Trabzon|Europe/Istanbul
 Tripoli|LY|Tripoli|Africa/Tripoli
 Tunceli|TR|Tunceli|Europe/Istanbul
 Tunis|TN|Tunis|Africa/Tunis
+Turkestan|KZ|Türkistan|Asia/Almaty
 Ulaanbaatar|MN|Ulaanbaatar|Asia/Ulaanbaatar
+Umm-Al-Quwain|AE|Umm Al Quwain|Asia/Dubai
 Usak|TR|Uşak|Europe/Istanbul
 Vaduz|LI|Vaduz|Europe/Vaduz
+Valencia|ES|Valencia|Europe/Madrid
 Valletta|MT|Valletta|Europe/Malta
+Vancouver|CA|Vancouver|America/Vancouver
 Van|TR|Van|Europe/Istanbul
 Vatican|VA|Vatican City|Europe/Vatican
 Victoria|SC|Victoria|Indian/Mahe
@@ -283,13 +408,19 @@ Vientiane|LA|Vientiane|Asia/Vientiane
 Vilnius|LT|Vilnius|Europe/Vilnius
 Warsaw|PL|Warsaw|Europe/Warsaw
 Washington|US|Washington|America/New_York
+Wellington|NZ|Wellington|Pacific/Auckland
+West-Island|CC|West Island|Indian/Cocos
 Willemstad|CW|Willemstad|America/Curacao
 Windhoek|NA|Windhoek|Africa/Windhoek
 Yalova|TR|Yalova|Europe/Istanbul
+Yamoussoukro|CI|Yamoussoukro|Africa/Abidjan
+Yangon|MM|Yangon|Asia/Yangon
 Yaounde|CM|Yaoundé|Africa/Douala
+Yaren|NR|Yaren|Pacific/Nauru
 Yerevan|AM|Yerevan|Asia/Yerevan
 Yozgat|TR|Yozgat|Europe/Istanbul
 Zagreb|HR|Zagreb|Europe/Zagreb
+Zurich|CH|Zürih|Europe/Zurich
 Zonguldak|TR|Zonguldak|Europe/Istanbul
 Akyurt|TR|Ankara › Akyurt|Europe/Istanbul
 Altindag|TR|Ankara › Altındağ|Europe/Istanbul

@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Yönetici girişi · Çağrı Vakti</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:20px;background:radial-gradient(ellipse at top,#143844,#09151d 75%);color:#edf5f4;font:16px/1.5 system-ui,sans-serif}
+main{width:min(100%,410px);padding:clamp(22px,6vw,36px);background:#10222e;border:1px solid #294652;border-radius:24px;box-shadow:0 20px 60px #0003}
+a{display:flex;align-items:center;gap:10px;text-decoration:none;color:#95e6d6;font-weight:700}
+h1{font-size:28px;margin:24px 0 12px;letter-spacing:-.04em}
+label{display:block;font-size:14px;color:#c6d9e1;margin:16px 0 6px}
+input,button{width:100%;font:inherit;border-radius:12px;padding:12px 14px}
+input{background:#091923;border:1px solid #42606e;color:white}
+:focus-visible{outline:2px solid #95e6d6;outline-offset:3px}
+button{background:#ffda95;color:#12242d;border:0;font-weight:700;margin-top:24px;cursor:pointer}
+p{color:#ffbfaf}
+</style>
+</head>
+<body><main>
+<a href="/"><img src="/static/icons/cagri-vakti.svg" width="36" height="36" alt="">Çağrı Vakti</a>
+<h1>Yönetici girişi</h1>
+{% if error %}<p role="alert">{{ error }}</p>{% endif %}
+<form method="post" action="{{ url_for('views.admin_login') }}">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<label for="username">Kullanıcı adı</label>
+<input id="username" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required>
+<label for="password">Parola</label>
+<input id="password" name="password" type="password" autocomplete="current-password" required>
+<button type="submit">Giriş yap</button>
+</form>
+</main></body></html>

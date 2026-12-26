@@ -23,6 +23,8 @@ def vip_request_filter():
     """
     SADECE sağlık kontrolü endpoint'leri ve iç ağ IP'leri rate limit'ten muaf tutar.
     """
+    if request.endpoint == 'views.admin_login':
+        return False
     # SADECE sağlık kontrolü endpoint'lerini muaf tut (EN BAŞTA)
     if request.path.endswith('/status') or '/status' in request.path:
         return True

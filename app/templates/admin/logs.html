@@ -32,80 +32,28 @@ details input{margin-top:12px;width:100%}
 <button id="refresh">Yenile ↻</button></div></header>
 <p>Türkiye saati · <span id="updated">Yükleniyor…</span></p>
 <p id="warning" role="status"></p>
-<div class="flex">
-<input type="search" id="q" placeholder="Yol, IP, tarayıcı veya istek kodu" aria-label="Kayıtlarda ara">
-<select id="type" aria-label="Tür"><option value="">Tümü</option><option value="web">Web</option><option value="api">API</option><option value="slow">Yavaş ≥ 1 sn</option></select>
-<select id="method" aria-label="Yöntem"><option value="">Tüm yöntemler</option>{% for m in ['GET','POST','PUT','PATCH','DELETE','HEAD','OPTIONS'] %}<option>{{ m }}</option>{% endfor %}</select>
-<select id="status" aria-label="Durum"><option value="">Tüm durumlar</option><option value="2">2xx Başarılı</option><option value="3">3xx Yönlendirme</option><option value="4">4xx İstemci</option><option value="429">429 İstek sınırı</option><option value="5">5xx Sunucu</option></select>
-<button id="reset">Temizle</button>
-</div>
-<div class="grid">
-<article>İstek<strong id="count">—</strong></article><article>İstemci hatası<strong id="client">—</strong></article>
-<article>Sunucu hatası<strong id="server">—</strong></article><article>Süre · P95<strong id="p95">—</strong></article>
-</div>
-<p>Filtreler son 500 isteğe uygulanır. P95, isteklerin %95’inin tamamlandığı uygulama süresidir. Dosya aktarımı dahil değildir.</p>
-<section><div class="flex"><button id="mode">Tekrarları grupla</button><small id="summary"></small></div>
-<p>İstek kodunu aşağıdaki hata kayıtlarında arayabilirsin.</p><div id="list"></div></section>
 {% for key,title in [('app','Uygulama hataları'),('security','Güvenlik olayları'),('bot','Telegram botu')] %}
 <details><summary>{{ title }} · son 200 satır</summary><input id="{{ key }}Search" type="search" aria-label="{{ title }} içinde ara" placeholder="Metin veya istek kodu"><pre id="{{ key }}"></pre></details>
 {% endfor %}
 </main>
 <script>
 const el=id=>document.getElementById(id);
-let data={rows:[]}, grouped=false, busy=false, timer;
+let data={}, busy=false, timer;
 function showText(id){
  const q=el(id+'Search').value.toLowerCase();
  el(id).textContent=(data[id]||[]).filter(s=>s.toLowerCase().includes(q)).join('\n')||'Kayıt bulunamadı.';
-}
-function render(){
- const query=el('q').value.trim().toLowerCase(),kind=el('type').value,method=el('method').value;
- const rows=data.rows.filter(r=>{
-  if(method && r.method!==method)return false;
-  if(!String(r.status).startsWith(el('status').value))return false;
-  if(kind==='slow' && r.duration_ms<1000)return false;
-  if(kind==='api' || kind==='web'){
-   if(r.path.startsWith('/api/')!==(kind==='api'))return false;
-  }
-  return !query || Object.values(r).join(' ').toLowerCase().includes(query);
- });
- const durations=rows.map(r=>r.duration_ms).sort((a,b)=>a-b);
- el('count').textContent=rows.length;
- el('client').textContent=rows.filter(r=>r.status>=400&&r.status<500).length;
- el('server').textContent=rows.filter(r=>r.status>=500).length;
- el('p95').textContent=rows.length?durations[Math.ceil(rows.length*.95)-1]+' ms':'—';
- const groups=new Map();
- if(grouped)for(const r of rows){
-  const key=JSON.stringify([r.method,r.path,r.status,r.ip]);
-  if(!groups.has(key))groups.set(key,{...r,count:0});
-  groups.get(key).count++;
- }
- const shown=grouped?[...groups.values()].sort((a,b)=>b.count-a.count):rows;
- el('summary').textContent=grouped?shown.length+' grup · Son istek bilgisi':'En yeni istek üstte';
- const fragment=document.createDocumentFragment();
- for(const r of shown){
-  const row=document.createElement('div');row.className='row';
-  function cell(tag,text,cls=''){
-   const node=document.createElement(tag);node.className=cls;node.textContent=text;row.append(node);
-  }
-  cell('time',r.time.slice(-8));cell('b',r.status,r.status>=500?'red':r.status>=400?'warn':'');
-  cell('span',r.method);cell('code',(grouped?r.count+' × ':'')+r.path);
-  cell('span',r.duration_ms+' ms',r.duration_ms>=1000?'ms warn':'ms');
-  cell('small',r.ip+'  ·  İstek '+r.rid+'  ·  Tarayıcı '+r.uid);
-  fragment.append(row);
- }
- el('list').replaceChildren(fragment);
- if(!shown.length)el('list').textContent='Eşleşen istek yok.';
 }
 async function refresh(){
  if(busy||document.hidden)return;
  busy=true;
  try{
   const r=await fetch(location.pathname,{headers:{'X-Requested-With':'XMLHttpRequest'},cache:'no-store',signal:AbortSignal.timeout(9000)});
+  if(r.status===401){location.replace('/admin/giris');return}
   if(!r.ok)throw Error();
   data=await r.json();
-  el('updated').textContent=data.updated+' · '+data.rows.length+' istek okundu';
+  el('updated').textContent=data.updated;
   el('warning').textContent=data.issues.join(' · ');
-  render();['app','bot','security'].forEach(showText);
+  ['app','bot','security'].forEach(showText);
  }catch{el('warning').textContent='Kayıtlar yenilenemedi. Görünen bilgiler eski olabilir.'}
  finally{busy=false}
 }
@@ -114,9 +62,6 @@ function schedule(){
  if(+el('interval').value)timer=setInterval(refresh,1000*el('interval').value);
 }
 for(const id of ['app','bot','security'])el(id+'Search').oninput=()=>showText(id);
-for(const id of ['q','method','type','status'])el(id).oninput=render;
-el('reset').onclick=()=>{for(const id of ['q','method','type','status'])el(id).value='';render()};
-el('mode').onclick=()=>{grouped=!grouped;el('mode').textContent=grouped?'Tek tek göster':'Tekrarları grupla';render()};
 el('interval').onchange=schedule;el('refresh').onclick=refresh;
 document.onvisibilitychange=()=>{if(+el('interval').value)refresh()};
 refresh();schedule();

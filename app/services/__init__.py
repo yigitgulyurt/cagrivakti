@@ -1,4 +1,5 @@
 import time
+import re
 import requests
 from datetime import datetime, timedelta
 import pytz
@@ -9,7 +10,7 @@ from .ramadan_service import RamadanService
 from .dini_gunler_service import DiniGunlerService
 
 from .locations import (
-    ALL_CANONICAL_CITIES, DISTRICT_PARENT, calendar_location, APP_ROOT, CITY_ALIAS_MAPPING, CITY_DISPLAY_NAME_MAPPING,
+    ALL_CANONICAL_CITIES, WORLD_CITIES, DISTRICT_PARENT, calendar_location, APP_ROOT, CITY_ALIAS_MAPPING, CITY_DISPLAY_NAME_MAPPING,
     COUNTRY_NAME_MAPPING, DEFAULT_CITY, DEFAULT_COUNTRY, DEFAULT_TZ,
     build_city_alias_mapping, find_closest_city, get_country_for_city,
     get_current_date, get_timezone_for_city, levenshtein_distance, normalize_city_name,
@@ -45,6 +46,7 @@ class UserService:
     @staticmethod
     def get_sehirler(country_code=DEFAULT_COUNTRY):
         # Ülkeye göre şehir listesi
+        country_code = (country_code or DEFAULT_COUNTRY).upper()
         if country_code == 'TR':
             return [
                 "Adana", "Adiyaman", "Afyonkarahisar", "Agri", "Aksaray", "Amasya", "Ankara", "Antalya", "Ardahan", "Artvin",
@@ -56,44 +58,11 @@ class UserService:
                 "Nigde", "Ordu", "Osmaniye", "Rize", "Sakarya", "Samsun", "Sanliurfa", "Siirt", "Sinop", "Sirnak", "Sivas",
                 "Tekirdag", "Tokat", "Trabzon", "Tunceli", "Usak", "Van", "Yalova", "Yozgat", "Zonguldak", *DISTRICT_PARENT
             ]
-        elif country_code == 'INT':
-            return [
-                "Washington", "New-York", "Los-Angeles", "Ottawa", "Toronto", "Mexico-City", "Havana",
-                "Guatemala-City", "Tegucigalpa", "Managua", "San-Jose", "Panama-City",
-                "Kingston", "Santo-Domingo", "Port-au-Prince", "Nassau", "Belmopan", "Saint-Johns",
-                "Bridgetown", "Roseau", "Saint-Georges", "Basseterre", "Castries", "Kingstown",
-                "Port-of-Spain", "Oranjestad", "Willemstad",
-                "Brasilia", "Sao-Paulo", "Rio-de-Janeiro", "Buenos-Aires", "Santiago", "Bogota", "Lima", "Caracas",
-                "Quito", "Asuncion", "Montevideo", "La-Paz", "Georgetown", "Paramaribo", "Cayenne",
-                "London", "Paris", "Berlin", "Rome", "Madrid", "Amsterdam", "Brussels", "Vienna", "Bern", "Lisbon",
-                "Athens", "Dublin", "Luxembourg", "Monaco", "Andorra-la-Vella", "Valletta", "San-Marino", "Vaduz", "Vatican",
-                "Stockholm", "Oslo", "Copenhagen", "Helsinki", "Reykjavik",
-                "Moscow", "St.-Petersburg", "Kazan", "Kiev", "Warsaw", "Prague", "Budapest", "Bucharest", "Sofia",
-                "Belgrade", "Sarajevo", "Skopje", "Tirana", "Pristina", "Zagreb",
-                "Ljubljana", "Bratislava", "Chisinau", "Minsk", "Tallinn", "Riga", "Vilnius", "Podgorica",
-                "Mecca", "Medina", "Riyadh", "Baku", "Nakhchivan", "Tbilisi", "Yerevan", "Baghdad", "Tehran",
-                "Damascus", "Beirut", "Amman", "Jerusalem", "Dubai", "Kuwait", "Doha", "Muscat", "Manama",
-                "Sanaa", "Nicosia",
-                "Nur-Sultan", "Almaty", "Tashkent", "Ashgabat", "Bishkek", "Dushanbe", "Kabul", "Islamabad",
-                "New-Delhi", "Dhaka", "Colombo", "Kathmandu", "Thimphu", "Male",
-                "Tokyo", "Seoul", "Beijing", "Hong-Kong", "Ulaanbaatar", "Taipei", "Pyongyang",
-                "Jakarta", "Singapore", "Kuala-Lumpur", "Bangkok", "Manila", "Hanoi", "Phnom-Penh", "Vientiane",
-                "Naypyidaw", "Bandar-Seri-Begawan", "Dili",
-                "Sydney", "Melbourne", "Perth", "Auckland", "Port-Moresby", "Suva", "Honiara", "Port-Vila",
-                "Apia", "Nukualofa", "Palikir", "Ngerulmud",
-                "Cairo", "Tripoli", "Tunis", "Algiers", "Rabat", "Casablanca", "Khartoum", "Abuja", "Lagos",
-                "Dakar", "Accra", "Bamako", "Niamey", "Ouagadougou", "Conakry", "Freetown",
-                "Monrovia", "Abidjan", "Lome", "Porto-Novo", "Banjul", "Bissau", "Praia", "Nouakchott",
-                "Kinshasa", "Brazzaville", "Libreville", "Yaounde", "N-Djamena", "Bangui",
-                "Malabo", "Sao-Tome", "Nairobi", "Addis-Ababa", "Mogadishu", "Djibouti",
-                "Asmara", "Kampala", "Dodoma", "Kigali", "Bujumbura", "Juba",
-                "Pretoria", "Cape-Town", "Windhoek", "Gaborone", "Harare", "Lusaka",
-                "Maputo", "Lilongwe", "Mbabane", "Maseru", "Luanda", "Antananarivo",
-                "Port-Louis", "Victoria", "Moroni", "Saint-Denis"
-            ]
-        elif country_code == 'ALL':
-            return UserService.get_sehirler('TR') + UserService.get_sehirler('INT')
-        return [DEFAULT_CITY]
+        if country_code == 'INT':
+            return list(WORLD_CITIES)
+        if country_code == 'ALL':
+            return UserService.get_sehirler('TR') + list(WORLD_CITIES)
+        return [key for key, city in WORLD_CITIES.items() if city.country == country_code]
 
 class PrayerService:
     _CACHE_TTL = 3600  # Varsayılan 1 saat
@@ -119,7 +88,7 @@ class PrayerService:
         Merkezi vakit alma servisi. Timezone-aware çalışır.
         Sıralama: Cache -> DB -> API
         """
-        sehir = calendar_location(sehir)
+        sehir = calendar_location(CITY_ALIAS_MAPPING.get(sehir.lower(), sehir))
         if db_session is None:
             db_session = db.session
 
@@ -263,7 +232,7 @@ class PrayerService:
         """
         Belirli bir tarih aralığındaki vakitleri döner.
         """
-        sehir = calendar_location(sehir)
+        sehir = calendar_location(CITY_ALIAS_MAPPING.get(sehir.lower(), sehir))
         if db_session is None:
             db_session = db.session
             
@@ -325,40 +294,41 @@ class PrayerService:
 
     @staticmethod
     def _get_from_aladhan(sehir, country_code, tarih_dt):
-        """Aladhan API'den vakitleri çeker."""
+        """Use catalogued coordinates so a geocoder outage cannot break city lookups."""
+        from flask import current_app
+        city = WORLD_CITIES.get(CITY_ALIAS_MAPPING.get(sehir.lower(), sehir))
+        if not city or city.country != country_code:
+            return None
+        day = tarih_dt.strftime("%d-%m-%Y")
+        key = f"aladhan:pause:{sehir}:{day}"
+        if cache.get(key):
+            return None
         try:
-            tarih_str = tarih_dt.strftime("%d-%m-%Y")
-            # Aladhan API URL (Method 13 = Diyanet)
-            # Not: Bazı şehirler için ülke kodu zorunludur.
-            url = f"https://api.aladhan.com/v1/timingsByCity/{tarih_str}"
-            params = {
-                "city": sehir,
-                "country": country_code,
-                "method": 13
-            }
-            # Debug için log eklenebilir
-            # print(f"Aladhan API Request: {url} params: {params}")
-            
-            response = requests.get(url, params=params, timeout=10)
-            if response.status_code == 200:
-                data = response.json()
-                timings = data.get("data", {}).get("timings", {})
-                if timings:
-                    return {
-                        "imsak": timings.get("Fajr"),
-                        "gunes": timings.get("Sunrise"),
-                        "ogle": timings.get("Dhuhr"),
-                        "ikindi": timings.get("Asr"),
-                        "aksam": timings.get("Maghrib"),
-                        "yatsi": timings.get("Isha")
-                    }
-            else:
-                from flask import current_app
-                current_app.logger.error(f"Aladhan API Error for {sehir}: {response.status_code} - {response.text}")
-        except Exception as e:
-            from flask import current_app
-            current_app.logger.error(f"Aladhan API exception for {sehir}: {e}")
-        return None
+            response = requests.get(
+                f"https://api.aladhan.com/v1/timings/{day}",
+                params=dict(latitude=city.latitude, longitude=city.longitude,
+                            timezonestring=city.zone, method=13), timeout=(3, 7))
+            response.raise_for_status()
+            data = response.json()["data"]
+            if data["date"]["gregorian"]["date"] != day or data["meta"]["method"]["id"] != 13:
+                raise ValueError("date or method")
+            meta = data["meta"]
+            if (abs(meta["latitude"] - city.latitude) > .01 or
+                    abs(meta["longitude"] - city.longitude) > .01 or
+                    meta["timezone"] != city.zone):
+                raise ValueError("unexpected location")
+            fields = ("Fajr", "Sunrise", "Dhuhr", "Asr", "Maghrib", "Isha")
+            times = [data["timings"][field].split()[0] for field in fields]
+            if not all(re.fullmatch(r"(?:[01]\d|2[0-3]):[0-5]\d", t) for t in times):
+                raise ValueError("invalid time")
+            if times[:5] != sorted(set(times[:5])) or times[0] <= times[5] <= times[4]:
+                raise ValueError("inconsistent prayer times")
+            return dict(zip(("imsak", "gunes", "ogle", "ikindi", "aksam", "yatsi"), times))
+        except (requests.RequestException, ValueError, KeyError, TypeError, AttributeError, IndexError) as exc:
+            cache.set(key, True, timeout=60)
+            current_app.logger.warning("AlAdhan %s %s: %s", sehir, day,
+                                       getattr(getattr(exc, "response", None), "status_code", type(exc).__name__))
+            return None
 
     @staticmethod
     def _get_from_diyanet(sehir, tarih_dt):

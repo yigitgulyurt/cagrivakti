@@ -5,7 +5,7 @@ import pytz
 
 from app.extensions import db
 from app.models import EzanVakti
-from .locations import PROVINCE_CALENDAR, calendar_location, DISTRICTS, ALL_CANONICAL_CITIES, COUNTRY_NAME_MAPPING, get_country_for_city
+from .locations import CITY_DISPLAY_NAME_MAPPING, PROVINCE_CALENDAR, calendar_location, DISTRICTS, ALL_CANONICAL_CITIES, COUNTRY_NAME_MAPPING, get_country_for_city
 
 
 FEATURED = """Istanbul Ankara Izmir Adana Bursa Gaziantep Konya Kayseri Antalya Diyarbakir
@@ -23,7 +23,10 @@ REGIONS = {
 }
 
 COUNTRIES = {city: get_country_for_city(city) for city in ALL_CANONICAL_CITIES}
-INTERNATIONAL = [city for city, code in COUNTRIES.items() if code != "TR"]
+INTERNATIONAL = sorted(
+    (city for city, code in COUNTRIES.items() if code != "TR"),
+    key=lambda city: (COUNTRY_NAME_MAPPING[COUNTRIES[city]], CITY_DISPLAY_NAME_MAPPING[city]),
+)
 
 
 def city_groups():

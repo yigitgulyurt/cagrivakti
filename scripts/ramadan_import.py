@@ -12,7 +12,8 @@ import requests
 
 ROOT = Path(__file__).resolve().parents[1]
 # City centres from GeoNames via geonamescache (CC BY 4.0, https://www.geonames.org/).
-COORDS = json.loads((ROOT/'app/services/ramadan_coords.json').read_text())
+WORLD = json.loads((ROOT/'app/services/world_cities.json').read_text())
+COORDS = {city: row[3:] for city, row in WORLD.items()}
 KEYS = ('Fajr', 'Sunrise', 'Dhuhr', 'Asr', 'Maghrib', 'Isha')
 
 
@@ -24,7 +25,7 @@ def fetch(item):
     for attempt in range(3):
         try:
             response = requests.get(f'https://api.aladhan.com/v1/calendar/{year}/{month}',
-                                    params=dict(latitude=COORDS[city][0], longitude=COORDS[city][1], method=13),
+                                    params=dict(latitude=COORDS[city][0], longitude=COORDS[city][1], method=13, timezonestring=zone),
                                     timeout=15)
             response.raise_for_status()
             days = response.json()['data']
@@ -75,7 +76,7 @@ if __name__ == '__main__':
     start = starts[0] - dt.timedelta(days=1)
     end = calendar['lookup_gregorian'](calendar['lookup_hijri'](starts[0])[0],10,1) + dt.timedelta(days=1)
     dates={start+dt.timedelta(days=n) for n in range((end-start).days+1)}
-    cities=[line.split('|') for line in (ROOT/'android-widget/assets/cities.txt').read_text().splitlines()]
+    cities=[(key, *row[:3]) for key, row in WORLD.items()]
     tasks=[(*city,y,m) for city in cities if city[1]!='TR' for y,m in sorted({(d.year,d.month) for d in dates})]
     with ThreadPoolExecutor(4) as pool:
         list(pool.map(fetch,tasks))

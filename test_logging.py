@@ -1,5 +1,4 @@
 import gzip
-import json
 import logging
 import multiprocessing
 import secrets
@@ -8,7 +7,7 @@ import tempfile
 import time
 import unittest
 
-from flask import Flask, g
+from flask import Flask
 
 from app.logging_config import daily, setup_logging
 from app.services.log_viewer import snapshot
@@ -64,7 +63,6 @@ class LoggingTests(unittest.TestCase):
 
             @app.before_request
             def limit():
-                g.user_uid = '0123456789abcdef'
                 return 'rate limited', 429
 
             c = app.test_client()
@@ -72,16 +70,6 @@ class LoggingTests(unittest.TestCase):
                 c.get('/api/test?secret=hidden', headers={'Referer':'https://ref.example/path?token=hidden',
                       'X-Forwarded-For':'2001:db8::1'})
             for key in ['ALL_REQUESTS','API']:
-                text = (Path(tmp)/(key+'.jsonl')).read_text()
-                self.assertNotIn('hidden',text)
-                self.assertNotIn('0123456789abcdef',text)
-                rows = [json.loads(s) for s in text.splitlines()]
-                self.assertEqual(len(rows),2)
-                self.assertEqual(len({r['rid'] for r in rows}),2)
-                self.assertEqual(rows[0]['referer'],'ref.example')
-            data = snapshot(app.config)
-            self.assertEqual(data['issues'],[])
-            self.assertEqual(data['rows'][0]['ip'],'2001:db8::1')
-            self.assertEqual(data['rows'][0]['status'],429)
-            app.config['API_LOG_JSON'] = False
-            self.assertEqual(snapshot(app.config)['rows'],data['rows'])
+                self.assertFalse((Path(tmp)/(key+'.jsonl')).exists())
+                self.assertEqual((Path(tmp)/(key+'.log')).stat().st_size, 0)
+            self.assertNotIn('rows', snapshot(app.config))
