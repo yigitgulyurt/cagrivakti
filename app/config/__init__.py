@@ -45,11 +45,11 @@ class Config:
     ADMIN_DISCORD_WEBHOOK = os.environ.get('ADMIN_DISCORD_WEBHOOK')
 
     # API Settings
-    VIP_API_KEYS = os.environ.get('VIP_API_KEYS', 'cagrivakti_admin_key_2026').split(',')
+    VIP_API_KEYS = [key.strip() for key in os.getenv("VIP_API_KEYS", "").split(",") if key.strip()]
     
     # Admin Authentication
-    ADMIN_USER = os.environ.get('ADMIN_USER', 'admin')
-    ADMIN_PASS = os.environ.get('ADMIN_PASS', 'cagrivakti2026')
+    ADMIN_USER = os.environ.get("ADMIN_USER")
+    ADMIN_PASS = os.environ.get("ADMIN_PASS")
     
     # Cache Settings
     CACHE_TYPE = os.environ.get('CACHE_TYPE', 'RedisCache' if os.environ.get('REDIS_URL') else 'SimpleCache')
@@ -66,6 +66,6 @@ class Config:
         }
 
     # Canlı Yayın Secret key
-    STREAM_SECRET = os.environ.get('STREAM_SECRET', 'okulcanli2025')
-    STREAM_KEY = os.environ.get('STREAM_KEY', 'yayin')
+    STREAM_SECRET = os.getenv("STREAM_SECRET")
+    STREAM_KEY = os.getenv("STREAM_KEY", "")
     SHOW_LIVE_SECTION = os.environ.get('SHOW_LIVE_SECTION', 'false').lower() in ('1', 'true', 'yes')

@@ -726,7 +726,8 @@ def admin_required(f):
         auth       = request.authorization
         admin_user = current_app.config.get('ADMIN_USER')
         admin_pass = current_app.config.get('ADMIN_PASS')
-        if not auth or not (auth.username == admin_user and auth.password == admin_pass):
+        if not (admin_user and admin_pass and auth and auth.type == "basic"
+                and auth.username == admin_user and auth.password == admin_pass):
             response = make_response(render_template('errors/401.html'), 401)
             response.headers['WWW-Authenticate'] = 'Basic realm="Admin Panel"'
             return response
