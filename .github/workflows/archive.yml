@@ -1,0 +1,44 @@
+name: Sürüm arşivi
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/scripts/archive_packages.py', '.github/workflows/archive.yml']
+  workflow_run:
+    workflows: ['Android APK yayını', 'Rainmeter RMSKIN yayını']
+    types: [completed]
+    branches: [main]
+concurrency:
+  group: archive-releases
+  cancel-in-progress: false
+permissions:
+  contents: write
+jobs:
+  archive:
+    if: github.ref == 'refs/heads/main' && (github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_repository.full_name == github.repository))
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    outputs:
+      changed: ${{ steps.cleanup.outputs.changed }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - id: cleanup
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          python3 .github/scripts/archive_packages.py
+          if ! git diff --cached --quiet; then
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git commit -m 'Keep verified historical packages on GitHub Releases'
+            git push origin HEAD:main
+            echo 'changed=true' >> "$GITHUB_OUTPUT"
+          fi
+  deploy:
+    needs: archive
+    if: needs.archive.outputs.changed == 'true'
+    uses: ./.github/workflows/deploy.yml
+    secrets: inherit

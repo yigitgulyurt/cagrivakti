@@ -1,6 +1,7 @@
 name: Deploy to VPS (cagrivakti.com.tr)
 
 on:
+  workflow_call:
   push:
     branches:
       - main
@@ -17,5 +18,5 @@ jobs:
           username: ${{ secrets.VPS_USER }}
           key: ${{ secrets.SSH_KEY }}
           script: |
-             git -C /var/www/cagrivakti pull
+             git -C /var/www/cagrivakti pull --ff-only
              sudo systemctl restart cagrivakti
