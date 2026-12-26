@@ -1,0 +1,8 @@
+[extend]
+useDefault = true
+
+[[rules]]
+id = "cagrivakti-credentials"
+description = "Credentials must be configured outside the repository"
+regex = '''(?i)(?:admin_pass|stream_secret|stream_key|vip_api_keys|telegram_token|discord_token|secret_key)["']?\s*(?:=|,)\s*["']([^"'\r\n]{4,})["']'''
+secretGroup = 1
