@@ -11,41 +11,13 @@ public class Reminders extends BroadcastReceiver {
     static final String CHANNEL="prayer";
     static final int[] LEADS={0,5,10,15,30};
 
-    static void settings(MainActivity a){
+    static void settings(MainActivity a,boolean screen){
         SharedPreferences prefs=a.getSharedPreferences("prefs",0);
         LinearLayout box=new LinearLayout(a);
         box.setOrientation(LinearLayout.VERTICAL);
         box.setPadding(40,12,40,12);
         NotificationManager nm=channel(a);
-        Button city=new Button(a);
-        city.setAllCaps(false);
-        city.setTextColor(0xffffd18a);
-        city.setTag(Widget.city(a));
-        city.setText("Şehir değiştir · "+Widget.city(a).split("\\|")[2]);
-        box.addView(city);
-        TextView shared=new TextView(a);
-        shared.setText("Seçtiğiniz konum bildirimler, widget ve kilit ekranı için geçerlidir.");
-        box.addView(shared);
-        city.setOnClickListener(v->{
-            LinearLayout picker=new LinearLayout(a);
-            picker.setOrientation(LinearLayout.VERTICAL);
-            int pad=Math.round(16*a.getResources().getDisplayMetrics().density);
-            picker.setPadding(pad,0,pad,0);
-            TextView info=new TextView(a);
-            info.setText("Bir il seçin veya doğrudan ilçe adını arayın.");
-            picker.addView(info);
-            AlertDialog dialog=new AlertDialog.Builder(a).setTitle("Şehir ve ilçe seç")
-                .setView(picker).setNegativeButton("Vazgeç",null).create();
-            Settings.addPicker(a,picker,info,row->{
-                city.setTag(row);
-                city.setText("Şehir değiştir · "+row.split("\\|")[2]);
-                shared.setText("Konumu bildirimlere, widget’a ve kilit ekranına uygulamak için Kaydet’e dokunun.");
-                dialog.dismiss();
-            });
-            picker.setMinimumHeight(Math.min(22*pad,a.getResources().getDisplayMetrics().heightPixels/2));
-            dialog.show();
-            dialog.getWindow().setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
-        });
+        Panels.text(box,"KONUM · "+Widget.city(a).split("[|]")[2],13,Panels.MINT);
         TextView status=new TextView(a);
         status.setTextSize(16);
         status.setPadding(0,16,0,16);
@@ -61,98 +33,156 @@ public class Reminders extends BroadcastReceiver {
             try {a.startActivity(settings);}
             catch(ActivityNotFoundException e){Toast.makeText(a,"Android ayarlarından uygulama bildirimlerini açın.",Toast.LENGTH_LONG).show();}
         });
-        box.addView(permission);
+        if(!screen) box.addView(permission);
         CheckBox lock=new CheckBox(a);
         lock.setText("Kilit ekranında sıradaki vakti göster");
         lock.setChecked(prefs.getBoolean(LockScreen.KEY,false));
-        box.addView(lock);
-        TextView hint=new TextView(a);
-        hint.setText("Saat ve geri sayım kilit ekranında ve bildirim panelinde sessizce görünür. Şehir adı gizlenir. Android kilit ekranı ayarları geçerlidir.");
-        box.addView(hint);
-        Button lockSettings=new Button(a);
-        lockSettings.setText("Kilit ekranı bildirim ayarları");
-        lockSettings.setOnClickListener(v->{
-            LockScreen.channel(nm);
-            try {
-                a.startActivity(new Intent(android.provider.Settings.ACTION_CHANNEL_NOTIFICATION_SETTINGS)
-                    .putExtra(android.provider.Settings.EXTRA_APP_PACKAGE,a.getPackageName())
-                    .putExtra(android.provider.Settings.EXTRA_CHANNEL_ID,LockScreen.CHANNEL));
-            } catch(ActivityNotFoundException e){permission.performClick();}
-        });
-        box.addView(lockSettings);
-        CheckBox[] checks=new CheckBox[6];
-        for(int i=0;i<6;i++){
-            checks[i]=new CheckBox(a);
-            checks[i].setText(Widget.NAMES[i]);
-            checks[i].setChecked((prefs.getInt("mask",0)&(1<<i))!=0);
-            box.addView(checks[i]);
-        }
-        Spinner lead=new Spinner(a);
-        lead.setAdapter(new ArrayAdapter<String>(a,android.R.layout.simple_spinner_dropdown_item,
-            new String[]{"Vaktinde","5 dakika önce","10 dakika önce","15 dakika önce","30 dakika önce"}));
-        lead.setSelection(prefs.getInt("leadIndex",0));
-        box.addView(lead);
-        TextView help=new TextView(a);
-        help.setText("Pil tasarrufu bildirimleri geciktirebilir. Kapatmak için tüm seçimleri kaldırın.");
-        box.addView(help);
-        if(Build.VERSION.SDK_INT>=31 && !a.getSystemService(AlarmManager.class).canScheduleExactAlarms()){
-            Button exact=new Button(a);
-            exact.setText("Dakik bildirimler için Alarmlar ve hatırlatıcılar iznini aç");
-            exact.setOnClickListener(v->{
-                try {
-                    a.startActivity(new Intent(android.provider.Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM,
-                        android.net.Uri.parse("package:"+a.getPackageName())));
-                } catch(ActivityNotFoundException e){
-                    Toast.makeText(a,"Ayarlar → Özel erişim → Alarmlar ve hatırlatıcılar",Toast.LENGTH_LONG).show();
-                }
-            });
-            box.addView(exact);
-        }
-        Button test=new Button(a);
-        test.setText("1 dakika sonra dene");
-        test.setOnClickListener(v->{
-            if(!enabled(nm)){
-                if(Build.VERSION.SDK_INT>=33 && a.checkSelfPermission("android.permission.POST_NOTIFICATIONS")!=0)
-                    a.requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"},3);
-                else permission.performClick();
-                return;
+        CheckBox bridge=new CheckBox(a);
+        if(screen){
+            box.addView(lock);
+            TextView hint=new TextView(a);
+            hint.setText("Saat ve geri sayım kilit ekranında ve bildirim panelinde sessizce görünür. Şehir adı gizlenir. Android kilit ekranı ayarları geçerlidir.");
+            if(Build.VERSION.SDK_INT>=36){
+                hint.append(" Telefonunuz destekliyorsa bu kart canlı bildirim olarak da görünür.");
             }
-            long due=System.currentTimeMillis()+60000;
-            Intent probe=new Intent(a,Reminders.class).setAction("probe").putExtra("due",due);
-            arm(a.getSystemService(AlarmManager.class),due,token(a,50,probe));
-            test.setText("Deneme kuruldu · Ekranı kilitleyebilirsiniz");
-            test.setEnabled(false);
-        });
-        box.addView(test);
-        ScrollView scroll=new ScrollView(a);
-        scroll.addView(box);
-        AlertDialog panel=new AlertDialog.Builder(a).setTitle("Bildirimler")
-            .setView(scroll).setNegativeButton("Vazgeç",null).setPositiveButton("Kaydet",(dialog,which)->{
+            box.addView(hint);
+
+            bridge.setText("LiveBridge için ilerleme çubuğu");
+            bridge.setChecked(prefs.getBoolean(LockScreen.BRIDGE,false));
+            bridge.setEnabled(lock.isChecked());
+            lock.setOnCheckedChangeListener((v,checked)->bridge.setEnabled(checked));
+            if(Build.VERSION.SDK_INT>=27){
+                box.addView(bridge);
+                TextView info=new TextView(a);
+                info.setText("LiveBridge’de ilerleme bildirimleri için Çağrı Vakti’ni seçin. Dönüştürme için LiveBridge’in bildirim erişimi açık olmalı.");
+                box.addView(info);
+                Intent launch=LockScreen.bridgeLauncher(a);
+                if(launch!=null){
+                    Button open=new Button(a);
+                    open.setAllCaps(false);
+                    open.setText("LiveBridge’i aç");
+                    open.setOnClickListener(v->{
+                        try {a.startActivity(launch);}
+                        catch(ActivityNotFoundException gone){Toast.makeText(a,"LiveBridge açılamadı",Toast.LENGTH_SHORT).show();}
+                    });
+                    box.addView(open);
+                }
+            }
+            if(Build.VERSION.SDK_INT>=36){
+                Button live=new Button(a);
+                live.setAllCaps(false);
+                live.setText("Canlı bildirim ayarları");
+                live.setOnClickListener(v->{
+                    try {
+                        a.startActivity(new Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                            .putExtra(android.provider.Settings.EXTRA_APP_PACKAGE,a.getPackageName()));
+                    } catch(ActivityNotFoundException missing){permission.performClick();}
+                });
+                box.addView(live);
+            }
+            Button lockSettings=new Button(a);
+            lockSettings.setText("Kilit ekranı bildirim ayarları");
+            lockSettings.setOnClickListener(v->{
+                LockScreen.channel(nm);
+                try {
+                    a.startActivity(new Intent(android.provider.Settings.ACTION_CHANNEL_NOTIFICATION_SETTINGS)
+                        .putExtra(android.provider.Settings.EXTRA_APP_PACKAGE,a.getPackageName())
+                        .putExtra(android.provider.Settings.EXTRA_CHANNEL_ID,LockScreen.CHANNEL));
+                } catch(ActivityNotFoundException e){permission.performClick();}
+            });
+            box.addView(lockSettings);
+        }
+        CheckBox[] checks=new CheckBox[6];
+        Spinner lead=new Spinner(a);
+        if(!screen){
+            Panels.text(box,"VAKİTLER",13,Panels.MINT);
+            for(int i=0;i<6;i++){
+                checks[i]=new CheckBox(a);
+                checks[i].setText(Widget.NAMES[i]);
+                checks[i].setChecked((prefs.getInt("mask",0)&(1<<i))!=0);
+                box.addView(checks[i]);
+            }
+            Panels.text(box,"HATIRLATMA ZAMANI",13,Panels.MINT);
+            lead.setMinimumHeight(Panels.dp(box,48));
+            lead.setAdapter(new ArrayAdapter<String>(a,android.R.layout.simple_spinner_dropdown_item,
+                new String[]{"Vaktinde","5 dakika önce","10 dakika önce","15 dakika önce","30 dakika önce"}));
+            lead.setSelection(prefs.getInt("leadIndex",0));
+            box.addView(lead);
+            TextView help=new TextView(a);
+            help.setText("Pil tasarrufu bildirimleri geciktirebilir. Kapatmak için tüm seçimleri kaldırın.");
+            box.addView(help);
+            if(Build.VERSION.SDK_INT>=31 && !a.getSystemService(AlarmManager.class).canScheduleExactAlarms()){
+                Button exact=new Button(a);
+                exact.setText("Dakik bildirimler için Alarmlar ve hatırlatıcılar iznini aç");
+                exact.setOnClickListener(v->{
+                    try {
+                        a.startActivity(new Intent(android.provider.Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM,
+                            android.net.Uri.parse("package:"+a.getPackageName())));
+                    } catch(ActivityNotFoundException e){
+                        Toast.makeText(a,"Ayarlar → Özel erişim → Alarmlar ve hatırlatıcılar",Toast.LENGTH_LONG).show();
+                    }
+                });
+                box.addView(exact);
+            }
+            Button test=new Button(a);
+            test.setText("1 dakika sonra dene");
+            test.setOnClickListener(v->{
+                if(!enabled(nm)){
+                    if(Build.VERSION.SDK_INT>=33 && a.checkSelfPermission("android.permission.POST_NOTIFICATIONS")!=0)
+                        a.requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"},3);
+                    else permission.performClick();
+                    return;
+                }
+                long due=System.currentTimeMillis()+60000;
+                Intent probe=new Intent(a,Reminders.class).setAction("probe").putExtra("due",due);
+                arm(a.getSystemService(AlarmManager.class),due,token(a,50,probe));
+                test.setText("Deneme kuruldu · Ekranı kilitleyebilirsiniz");
+                test.setEnabled(false);
+            });
+            box.addView(test);
+        }
+        for(int i=0;i<box.getChildCount();i++){
+            android.view.View child=box.getChildAt(i);
+            if(child instanceof Button) Panels.style((Button)child,false);
+            else if(child instanceof TextView && ((TextView)child).getCurrentTextColor()!=Panels.MINT)
+                ((TextView)child).setTextColor(Panels.MUTED);
+        }
+        Dialog panel=Panels.sheet(a,screen?"Kilit ekranı":"Vakit bildirimleri",box,()->{
+            SharedPreferences.Editor edit=prefs.edit();
+            boolean active;
+            if(screen){
+                active=lock.isChecked();
+                edit.putBoolean(LockScreen.KEY,active).putBoolean(LockScreen.BRIDGE,bridge.isChecked());
+            }else{
                 int mask=0;
                 for(int i=0;i<6;i++) if(checks[i].isChecked()) mask|=1<<i;
-                String location=(String)city.getTag();
-                boolean changed=!location.equals(Widget.city(a));
-                prefs.edit().putString("city",location).putBoolean(LockScreen.KEY,lock.isChecked()).remove("plan").putInt("mask",mask).putInt("leadIndex",lead.getSelectedItemPosition()).apply();
-                if(changed) a.sendBroadcast(new Intent(a,Widget.class).setAction("city"));
-                refresh(a);
-                if((mask!=0 || lock.isChecked()) && Build.VERSION.SDK_INT>=33 && a.checkSelfPermission("android.permission.POST_NOTIFICATIONS")!=0)
-                    a.requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"},3);
-                else Toast.makeText(a,changed?"Konum ve seçimler kaydedildi":mask==0 && !lock.isChecked()?"Bildirimler kapalı":"Seçimler kaydedildi",Toast.LENGTH_SHORT).show();
-            }).show();
+                active=mask!=0;
+                edit.remove("plan").putInt("mask",mask).putInt("leadIndex",lead.getSelectedItemPosition());
+            }
+            edit.apply();
+            refresh(a);
+            if(active && Build.VERSION.SDK_INT>=33 && a.checkSelfPermission("android.permission.POST_NOTIFICATIONS")!=0)
+                a.requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"},3);
+            else Toast.makeText(a,"Seçimler kaydedildi",Toast.LENGTH_SHORT).show();
+        });
+        panel.show();
         Runnable update=()->{
             boolean exact=Build.VERSION.SDK_INT<31 || a.getSystemService(AlarmManager.class).canScheduleExactAlarms();
             String state=prefs.getInt("mask",0)==0?"Hatırlatmalar kapalı":!enabled(nm)?"Bildirim izni veya Vakitler kanalı kapalı":
                 prefs.getString("plan","Plan hazırlanıyor…");
-            if(prefs.getBoolean(LockScreen.KEY,false))
-                state+=nm.areNotificationsEnabled() && LockScreen.channel(nm).getImportance()!=NotificationManager.IMPORTANCE_NONE
-                    ? "\nKilit ekranı seçili" : "\nKilit ekranı için bildirim izni gerekli";
+            if(screen){
+                status.setText(!prefs.getBoolean(LockScreen.KEY,false)?"Kilit ekranı kapalı":
+                    nm.areNotificationsEnabled() && LockScreen.channel(nm).getImportance()!=NotificationManager.IMPORTANCE_NONE
+                    ?"Kilit ekranı açık":"Kilit ekranı için bildirim izni gerekli");
+                return;
+            }
             status.setText(state+"\n"+(exact?"Dakik alarm izni açık":"Yaklaşık zamanlama · Gecikme olabilir")
                 +"\n"+prefs.getString("history","Henüz bildirim yok"));
         };
         SharedPreferences.OnSharedPreferenceChangeListener listener=(p,key)->update.run();
         prefs.registerOnSharedPreferenceChangeListener(listener);
         panel.setOnDismissListener(d->prefs.unregisterOnSharedPreferenceChangeListener(listener));
-        scroll.getViewTreeObserver().addOnWindowFocusChangeListener(focused->{if(focused) update.run();});
+        box.getViewTreeObserver().addOnWindowFocusChangeListener(focused->{if(focused) update.run();});
         update.run();
     }
 
@@ -189,7 +219,10 @@ public class Reminders extends BroadcastReceiver {
         if(probe) return;
         PendingResult result=goAsync();
         new Thread(()->{
-            try { schedule(c.getApplicationContext()); }
+            try {
+                if(LockScreen.BRIDGE.equals(intent.getAction())) LockScreen.update(c.getApplicationContext());
+                else schedule(c.getApplicationContext());
+            }
             finally { result.finish(); }
         }).start();
     }

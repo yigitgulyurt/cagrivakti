@@ -1,15 +1,17 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="tr.com.cagrivakti.widget" android:versionName="1.21" android:versionCode="22">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="tr.com.cagrivakti.widget" android:versionName="1.30" android:versionCode="31">
     <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="35"/>
+    <queries><package android:name="com.appsfolder.livebridge"/><package android:name="com.locnall.KimGiSa"/></queries>
     <uses-permission android:name="android.permission.INTERNET"/>
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES"/>
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+    <uses-permission android:name="android.permission.POST_PROMOTED_NOTIFICATIONS"/>
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM"/>
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>
     <uses-permission android:name="android.permission.CAMERA"/>
     <uses-feature android:name="android.hardware.camera" android:required="false"/>
     <uses-feature android:name="android.hardware.camera.autofocus" android:required="false"/>
-    <application android:label="Çağrı Vakti" android:icon="@mipmap/launcher" android:theme="@android:style/Theme.Material.NoActionBar" android:allowBackup="false" android:usesCleartextTraffic="false">
+    <application android:label="Çağrı Vakti" android:icon="@mipmap/launcher_pwa" android:roundIcon="@mipmap/launcher_pwa" android:theme="@android:style/Theme.Material.NoActionBar" android:allowBackup="false" android:usesCleartextTraffic="false">
         <receiver android:name=".Reminders" android:exported="false">
             <intent-filter>
                 <action android:name="android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED"/>
@@ -22,13 +24,22 @@
         <activity android:name=".UpdateActivity" android:exported="false" android:launchMode="singleTop" android:theme="@android:style/Theme.Material.Dialog.Alert" android:configChanges="orientation|screenSize|keyboardHidden"/>
         <receiver android:name=".UpdateActivity$Result" android:exported="false"/>
         <activity android:name=".Settings" android:exported="false" android:windowSoftInputMode="adjustResize"/>
-        <activity android:name=".MainActivity" android:exported="true" android:windowSoftInputMode="adjustResize">
+        <activity android:name=".MainActivity" android:exported="true" android:windowSoftInputMode="adjustResize"/>
+        <activity-alias android:name=".ColorLauncher" android:targetActivity=".MainActivity"
+            android:enabled="true" android:exported="true" android:icon="@mipmap/launcher_pwa">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
-        </activity>
-        <receiver android:name=".Widget" android:exported="false">
+        </activity-alias>
+        <activity-alias android:name=".ThemeLauncher" android:targetActivity=".MainActivity"
+            android:enabled="false" android:exported="true" android:icon="@mipmap/launcher">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <receiver android:name=".Widget" android:label="Namaz vakitleri" android:exported="false">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
                 <action android:name="android.intent.action.BOOT_COMPLETED"/>
@@ -44,15 +55,15 @@
         </receiver>
         <receiver android:name=".Cards$Religious" android:label="Dini günler" android:exported="false">
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter>
-            <meta-data android:name="android.appwidget.provider" android:resource="@xml/card"/>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/religious"/>
         </receiver>
         <receiver android:name=".Cards$National" android:label="Milli günler" android:exported="false">
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter>
-            <meta-data android:name="android.appwidget.provider" android:resource="@xml/card"/>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/national"/>
         </receiver>
         <receiver android:name=".Cards$Compass" android:label="Kıble pusulası" android:exported="false">
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter>
-            <meta-data android:name="android.appwidget.provider" android:resource="@xml/card"/>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/compass"/>
         </receiver>
     </application>
 </manifest>

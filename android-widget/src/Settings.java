@@ -5,6 +5,7 @@ import android.app.*;
 import android.os.Bundle;
 import android.widget.*;
 import android.content.*;
+import android.content.pm.PackageManager;
 import android.view.*;
 import java.io.*;
 import java.util.*;
@@ -24,12 +25,12 @@ public class Settings extends Activity {
         });
         setContentView(box);
         TextView title = new TextView(this);
-        title.setText("☾  Çağrı Vakti");
+        title.setText("Konum");
         title.setTextSize(26);
         title.setTextColor(0xffffd18a);
         box.addView(title);
         TextView help = new TextView(this);
-        help.setText("İl seçip merkez veya ilçeye dokunun. İlçe adını doğrudan da arayabilirsiniz. Seçim namaz vakitleri için geçerlidir.");
+        help.setText("Widget, bildirimler ve kilit ekranı için il veya ilçe seçin.");
         help.setPadding(0,dp(12),0,dp(12));
         help.setTextColor(0xffc9dbe2);
         box.addView(help);
@@ -38,27 +39,61 @@ public class Settings extends Activity {
         selected.setTextSize(18);
         selected.setText("Seçili konum · "+Widget.city(this).split("\\|")[2]);
         box.addView(selected);
-        AppWidgetManager mgr = getSystemService(AppWidgetManager.class);
-        Button updates=new Button(this);
-        updates.setAllCaps(false);
-        updates.setText("Güncellemeleri kontrol et");
-        updates.setOnClickListener(v->Updates.check(this,null));
-        box.addView(updates);
-        if (mgr.isRequestPinAppWidgetSupported()) {
-            Button add = new Button(this);
-            add.setText("Widget seç ve ekle");
-            add.setOnClickListener(v -> new AlertDialog.Builder(this).setTitle("Ana ekrana ekle")
-                .setItems(Cards.NAMES,(d,i)->mgr.requestPinAppWidget(new ComponentName(this,Cards.TYPES[i]),null,null))
-                .show());
-            box.addView(add);
-        }
         addPicker(this,box,help,row->saveLocation(row,selected));
+    }
+
+    static void widgets(Activity a){
+        AppWidgetManager mgr=a.getSystemService(AppWidgetManager.class);
+        LinearLayout box=Panels.column(a);
+        boolean pin=mgr.isRequestPinAppWidgetSupported();
+        Panels.text(box,pin?"Ana ekrana eklemek istediğiniz widget’ı seçin.":"Ana ekrana basılı tutup Widget’lar bölümünden Çağrı Vakti’ni seçin.",15,Panels.MUTED);
+        Dialog panel=Panels.sheet(a,"Widget’lar",box,null);
+        for(int i=0;i<Cards.NAMES.length;i++){
+            Class<?> type=Cards.TYPES[i];
+            if(pin) Panels.row(box,Cards.NAMES[i],()->{
+                if(mgr.requestPinAppWidget(new ComponentName(a,type),null,null)) panel.dismiss();
+                else Toast.makeText(a,"Ana ekrandaki Widget’lar menüsünü kullanın.",Toast.LENGTH_LONG).show();
+            });
+            else Panels.text(box,Cards.NAMES[i],16,Panels.WHITE);
+        }
+        panel.show();
+    }
+
+    @android.annotation.TargetApi(33)
+    static void iconChoice(Activity a) {
+        LinearLayout box=Panels.column(a);
+        Panels.text(box,"Varsayılan simge orijinal renklerini kullanır. Temalı simgenin renklerini telefonunuz belirler.",15,Panels.MUTED);
+        PackageManager pm=a.getPackageManager();
+        ComponentName color=new ComponentName(a,a.getPackageName()+".ColorLauncher");
+        ComponentName theme=new ComponentName(a,a.getPackageName()+".ThemeLauncher");
+        CheckBox option=new CheckBox(a);
+        option.setText("Telefon temasına uyumlu simge");
+        option.setChecked(pm.getComponentEnabledSetting(theme)==PackageManager.COMPONENT_ENABLED_STATE_ENABLED);
+        option.setOnClickListener(v->{
+            boolean themed=option.isChecked();
+            int flags=PackageManager.DONT_KILL_APP;
+            try {
+                // Change both aliases together. Widget and notification intents still target MainActivity.
+                pm.setComponentEnabledSettings(Arrays.asList(
+                    new PackageManager.ComponentEnabledSetting(themed?theme:color,PackageManager.COMPONENT_ENABLED_STATE_ENABLED,flags),
+                    new PackageManager.ComponentEnabledSetting(themed?color:theme,PackageManager.COMPONENT_ENABLED_STATE_DISABLED,flags)));
+                Toast.makeText(a,themed?"Temalı simge seçildi":"Renkli simge seçildi",Toast.LENGTH_SHORT).show();
+            } catch(IllegalArgumentException | SecurityException error) {
+                option.setChecked(!themed);
+                Toast.makeText(a,"Simge değiştirilemedi",Toast.LENGTH_SHORT).show();
+            }
+        });
+        Panels.style(option,false);
+        box.addView(option);
+        Panels.sheet(a,"Uygulama simgesi",box,null).show();
     }
 
     static void addPicker(Activity activity,LinearLayout box,TextView help,java.util.function.Consumer<String> choose){
         EditText search = new EditText(activity);
         search.setHint("İl, ilçe veya şehir ara");
         search.setSingleLine();
+        Panels.style(search,false);
+        search.setHintTextColor(Panels.MUTED);
         box.addView(search);
         ListView list = new ListView(activity);
         box.addView(list,new LinearLayout.LayoutParams(-1,0,1));
@@ -76,6 +111,8 @@ public class Settings extends Activity {
             }
         } catch(IOException ex) { help.setText("Şehirler okunamadı."); }
         ArrayAdapter<String> adapter = new ArrayAdapter<>(activity,android.R.layout.simple_list_item_1,new ArrayList<>());
+        list.setDivider(new android.graphics.drawable.ColorDrawable(0xff203743));
+        list.setDividerHeight(1);
         list.setAdapter(adapter);
         search.addTextChangedListener(new android.text.TextWatcher(){
             public void beforeTextChanged(CharSequence s,int start,int count,int after){}
@@ -103,10 +140,13 @@ public class Settings extends Activity {
                 String display=children.get(j);
                 choices[j+1]=display.substring(display.indexOf(" › ")+3,display.lastIndexOf(" · "));
             }
-            new AlertDialog.Builder(activity).setTitle(name.split(" · ")[0]+" · İlçe seç")
-                .setItems(choices,(dialog,index)->choose.accept(
-                    cities.get(index==0?name:children.get(index-1))))
-                .setNegativeButton("Vazgeç",null).show();
+            LinearLayout options=Panels.column(activity);
+            Dialog panel=Panels.sheet(activity,name.split(" · ")[0]+" · İlçe seç",options,null);
+            for(int i=0;i<choices.length;i++){
+                String row=cities.get(i==0?name:children.get(i-1));
+                Panels.row(options,choices[i],()->{choose.accept(row); panel.dismiss();});
+            }
+            panel.show();
         });
     }
     void saveLocation(String row, TextView selected){

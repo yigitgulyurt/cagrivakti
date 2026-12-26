@@ -49,7 +49,7 @@ public class MainActivity extends Activity {
         tab.setCompoundDrawablePadding(dp(4));
         tab.setFocusable(true);
         tab.setOnClickListener(v -> {
-            if (path == null) showTools(tab);
+            if (path == null) showTools();
             else web.loadUrl(SITE + path);
         });
         bar.addView(tab,new LinearLayout.LayoutParams(0,dp(55),1));
@@ -78,21 +78,28 @@ public class MainActivity extends Activity {
             path.startsWith("/sehir") || path.startsWith("/ilce/") ? 1 : -1);
     }
 
-    void showTools(TextView anchor) {
-        PopupMenu menu=new PopupMenu(this,anchor);
-        menu.getMenu().add("Widget").setOnMenuItemClickListener(item -> {
+    void showTools() {
+        LinearLayout box=Panels.column(this);
+        android.app.Dialog menu=Panels.sheet(this,"Diğer",box,null);
+        Panels.text(box,"VAKİTLER",12,Panels.MINT);
+        Panels.row(box,"Konum · "+Widget.city(this).split("[|]")[2],()->{
+            menu.dismiss();
             startActivity(new Intent(this,Settings.class));
-            return true;
         });
-        menu.getMenu().add("Bildirim").setOnMenuItemClickListener(item -> {
-            Reminders.settings(this);
-            return true;
-        });
-        menu.getMenu().add("Yenile").setOnMenuItemClickListener(item -> {
-            web.reload();
-            return true;
-        });
+        Panels.row(box,"Vakit bildirimleri",()->{menu.dismiss(); Reminders.settings(this,false);});
+        Panels.row(box,"Kilit ekranı ve LiveBridge",()->{menu.dismiss(); Reminders.settings(this,true);});
+        Panels.text(box,"UYGULAMA",12,Panels.MINT);
+        Panels.row(box,"Widget’lar",()->{menu.dismiss(); Settings.widgets(this);});
+        if(android.os.Build.VERSION.SDK_INT>=33)
+            Panels.row(box,"Uygulama simgesi",()->{menu.dismiss(); Settings.iconChoice(this);});
+        Panels.row(box,"Güncellemeler · "+getStringVersion(),()->{menu.dismiss(); Updates.check(this,null);});
+        Panels.row(box,"Sayfayı yenile",()->{menu.dismiss(); web.reload();});
         menu.show();
+    }
+
+    String getStringVersion(){
+        try {return getPackageManager().getPackageInfo(getPackageName(),0).versionName;}
+        catch(android.content.pm.PackageManager.NameNotFoundException e){return "";}
     }
 
     @Override public void onCreate(Bundle state) {
@@ -129,7 +136,7 @@ public class MainActivity extends Activity {
         s.setAllowFileAccess(false);
         s.setAllowContentAccess(false);
         s.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
-        s.setUserAgentString(s.getUserAgentString()+" CagriVaktiAndroid/1.21");
+        s.setUserAgentString(s.getUserAgentString()+" CagriVaktiAndroid/1.30");
         web.setDownloadListener((url,ua,name,type,size) -> external(Uri.parse(url)));
         web.setWebViewClient(new WebViewClient() {
             @Override public void doUpdateVisitedHistory(WebView view,String url,boolean reload) {

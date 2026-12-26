@@ -11,6 +11,34 @@ final class LockScreen {
     static final String KEY="lockScreen";
     static final String CHANNEL="next_prayer";
     static final int ID=71;
+    static final String BRIDGE="liveBridge";
+    // The Samsung edition of LiveBridge 2.1.4 uses a different package.
+    // Discovery is only for the shortcut, never a prerequisite for progress.
+    static Intent bridgeLauncher(Context c){
+        android.content.pm.PackageManager pm=c.getPackageManager();
+        for(String pkg:new String[]{"com.locnall.KimGiSa","com.appsfolder.livebridge"}){
+            try {
+                android.content.pm.ApplicationInfo app=pm.getApplicationInfo(pkg,0);
+                String label=pm.getApplicationLabel(app).toString().replace(" ","");
+                if(!app.enabled || !label.equalsIgnoreCase("LiveBridge")) continue;
+                Intent launch=pm.getLaunchIntentForPackage(pkg);
+                if(launch!=null) return launch;
+            } catch(android.content.pm.PackageManager.NameNotFoundException ignored){}
+        }
+        return null;
+    }
+
+    private static long intervalStart(Context c,String[] f,LocalDate today,ZoneId zone,String[] times,int next){
+        if(next>0) return PrayerAlarm.due(today,times[next-1],zone,0);
+        // Avoid an extra network request when the previous month's data is missing.
+        LocalDate yesterday=today.minusDays(1);
+        String key=f[1]+"-"+f[0]+"-"+YearMonth.from(yesterday);
+        try {
+            String cached=c.getSharedPreferences("schedule",0).getString(key,"{}");
+            String yatsi=new JSONObject(cached).getJSONObject(yesterday.toString()).getString("yatsi");
+            return PrayerAlarm.due(yesterday,yatsi,zone,0);
+        } catch(Exception missing){return today.atStartOfDay(zone).toInstant().toEpochMilli();}
+    }
 
     static NotificationChannel channel(NotificationManager nm){
         NotificationChannel channel=new NotificationChannel(CHANNEL,"Kilit ekranı",NotificationManager.IMPORTANCE_LOW);
@@ -21,11 +49,13 @@ final class LockScreen {
         return nm.getNotificationChannel(CHANNEL);
     }
 
-    static void update(Context c){
+    static synchronized void update(Context c){
         SharedPreferences prefs=c.getSharedPreferences("prefs",0);
         NotificationManager nm=c.getSystemService(NotificationManager.class);
         AlarmManager alarms=c.getSystemService(AlarmManager.class);
         PendingIntent tick=Reminders.token(c,ID,new Intent(c,Reminders.class).setAction("lockScreen"));
+        PendingIntent progressTick=Reminders.token(c,ID+1,new Intent(c,Reminders.class).setAction(BRIDGE));
+        alarms.cancel(progressTick);
         if(!prefs.getBoolean(KEY,false) || !nm.areNotificationsEnabled() ||
                 channel(nm).getImportance()==NotificationManager.IMPORTANCE_NONE){
             alarms.cancel(tick);
@@ -59,6 +89,31 @@ final class LockScreen {
                 .setVisibility(Notification.VISIBILITY_PUBLIC).setOngoing(true).setOnlyAlertOnce(true)
                 .setWhen(at).setUsesChronometer(true).setChronometerCountDown(true)
                 .setTimeoutAfter(change-now);
+            if(prefs.getBoolean(BRIDGE,false)){
+                long start=intervalStart(c,f,today,zone,times,next);
+                card.setCategory(Notification.CATEGORY_PROGRESS)
+                    .setProgress(1000,PrayerAlarm.progress(start,now,at),false)
+                    .setContentText("Sıradaki vakit · "+(tomorrow?"Yarın İmsak":Widget.NAMES[next])+" "+time);
+                nm.notify(ID,card.build());
+                // Non-wakeup refreshes keep the actual prayer alarm independent.
+                long refresh=now+Math.max(60000L,Math.min(300000L,(at-start)/100));
+                if(refresh<change) alarms.set(AlarmManager.RTC,refresh,progressTick);
+                return;
+            }
+            // Android 16+ decides whether this same ongoing card can be promoted.
+            // Use the public EXTRA_REQUEST_PROMOTED_ONGOING key with compile SDK 35.
+            if(android.os.Build.VERSION.SDK_INT>=36 &&
+                    nm.getNotificationChannel(CHANNEL).getImportance()>=NotificationManager.IMPORTANCE_LOW){
+                android.os.Bundle extras=new android.os.Bundle();
+                extras.putBoolean("android.requestPromotedOngoing",true);
+                card.addExtras(extras);
+                try {
+                    nm.notify(ID,card.build());
+                    return;
+                } catch(SecurityException | IllegalArgumentException denied){
+                    card.getExtras().remove("android.requestPromotedOngoing");
+                }
+            }
             nm.notify(ID,card.build());
         } catch(Exception error){
             nm.cancel(ID);

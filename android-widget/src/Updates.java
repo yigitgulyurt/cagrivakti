@@ -78,10 +78,15 @@ final class Updates {
     }
 
     static void show(Activity a,String version,String notes){
-        new AlertDialog.Builder(a).setTitle("Çağrı Vakti "+version)
-            .setMessage(notes+"\n\nAndroid’in güncelleme isteğini onaylayın. İndirilenler klasöründe dosya kalmaz.")
-            .setNegativeButton("Daha sonra",(d,i)->defer(a,version))
-            .setPositiveButton("Güncelle",(d,i)->a.startActivity(
-                new Intent(a,UpdateActivity.class).putExtra("version",version))).show();
+        LinearLayout box=Panels.column(a);
+        Panels.text(box,notes,16,Panels.WHITE);
+        Panels.text(box,"Android’in güncelleme isteğini onaylayın. İndirilenler klasöründe dosya kalmaz.",15,Panels.MUTED);
+        Dialog panel=Panels.sheet(a,"Çağrı Vakti "+version,box,null);
+        Panels.row(box,"Güncelle",()->{
+            panel.dismiss();
+            a.startActivity(new Intent(a,UpdateActivity.class).putExtra("version",version));
+        });
+        Panels.row(box,"Daha sonra",()->{defer(a,version); panel.dismiss();});
+        panel.show();
     }
 }

@@ -12,6 +12,10 @@ final class PrayerAlarm {
             if(due(date,times[i],zone,0)>now) return i;
         return times.length;
     }
+    static int progress(long start,long now,long end){
+        if(end<=start || now<=start) return 0;
+        return (int)Math.min(999,1000L*(now-start)/(end-start));
+    }
     static int slot(LocalDate day,int index){
         // Keep yesterday's slots distinct even when an alarm arrives after midnight.
         return 100+6*Math.floorMod((int)day.toEpochDay(),DAYS+1)+index;

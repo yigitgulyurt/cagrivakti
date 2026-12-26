@@ -44,11 +44,11 @@ const PAGE_ASSETS = [
 
 // ── Cross-origin subdomain dosyaları (js. ve css.yigitgulyurt.net.tr) ────────
 const JS_ASSETS = [
-    'https://js.yigitgulyurt.net.tr/cagrivakti/inappredirect.cagrivakti.js',
+    `https://js.yigitgulyurt.net.tr/cagrivakti/inappredirect.cagrivakti.js?v=${CACHE_VERSION}`,
 ];
 
 const CSS_ASSETS = [
-    'https://css.yigitgulyurt.net.tr/cagrivakti/main.cagrivakti.css',
+    `https://css.yigitgulyurt.net.tr/cagrivakti/main.cagrivakti.css?v=${CACHE_VERSION}`,
 ];
 
 // JS_ASSETS ve CSS_ASSETS'i Request objelerine çevir
@@ -164,6 +164,7 @@ self.addEventListener('fetch', (event) => {
     if (url.pathname.startsWith('/admin') || url.pathname.endsWith('/imsakiye/ramazan.pdf')) return;
 
     if (url.origin === self.location.origin) {
+        if (url.pathname === '/api/ramazan-akisi') return;
         // Aynı simgenin her manifest okumasında yeniden doğrulanmasını önle.
         if (url.pathname.startsWith('/static/icons/') && url.pathname.endsWith('.png')) {
             event.respondWith(loadVersionedAsset(event.request));
@@ -284,7 +285,7 @@ self.addEventListener('fetch', (event) => {
         const targetCacheName = url.hostname === 'js.yigitgulyurt.net.tr' ? JS_CACHE : CSS_CACHE;
 
         event.respondWith(
-            caches.match(event.request, { ignoreSearch: true }).then((cachedResponse) => {
+            caches.match(event.request).then((cachedResponse) => {
                 const fetchPromise = fetch(event.request, { mode: 'cors', credentials: 'omit' })
                     .then((networkResponse) => {
                         if (networkResponse && networkResponse.status === 200) {
@@ -349,7 +350,7 @@ self.addEventListener('fetch', (event) => {
 
     // Statik dosyalar - Stale-While-Revalidate
     event.respondWith(
-        caches.match(event.request, { ignoreSearch: true }).then((cachedResponse) => {
+        caches.match(event.request).then((cachedResponse) => {
             const fetchPromise = fetch(event.request)
                 .then((networkResponse) => {
                     if (networkResponse && networkResponse.status === 200) {

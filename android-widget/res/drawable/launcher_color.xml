@@ -1,12 +1,3 @@
-<vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="108dp" android:height="108dp" android:viewportWidth="1024" android:viewportHeight="1024">
-    <group android:pivotX="512" android:pivotY="512" android:scaleX="0.54" android:scaleY="0.54">
-        <path android:fillColor="#FFFFFF" android:pathData="M512 46 A466 466 0 1 0 978 512 A397.58 397.58 0 1 1 512 46Z"/>
-        <path android:strokeColor="#FFD18A" android:strokeWidth="44" android:strokeLineCap="round" android:pathData="M590 92v42 M932 434h-42 M590 776v-42 M248 434h42"/>
-        <group android:translateX="590" android:translateY="434">
-            <group android:rotation="-55"><path android:fillColor="#FFD18A" android:pathData="M-23 -32 L-32 -138 L0 -193 L32 -138 L23 -32Z"/></group>
-            <group android:rotation="60"><path android:fillColor="#FFD18A" android:pathData="M-19 -32 L-20 -215 L0 -277 L20 -215 L19 -32Z"/></group>
-            <path android:fillColor="#FFD18A" android:strokeColor="#123344" android:strokeWidth="14" android:strokeLineJoin="round" android:fillType="evenOdd" android:pathData="M0 -65 19 -46 46 -46 46 -19 65 0 46 19 46 46 19 46 0 65 -19 46 -46 46 -46 19 -65 0 -46 -19 -46 -46 -19 -46Z M-14 0a14 14 0 1 0 28 0a14 14 0 1 0 -28 0Z"/>
-        </group>
-    </group>
-</vector>
+<!-- Match the themed layer: the PWA artwork uses 70% scale, here 70% × 77% = 53.9%. -->
+<inset xmlns:android="http://schemas.android.com/apk/res/android"
+    android:drawable="@drawable/pwa_launcher" android:inset="11.5%"/>

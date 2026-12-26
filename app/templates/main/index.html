@@ -355,14 +355,16 @@ function prevStep() {
        HERO
        -------------------------------------------------------- #}
     {% if preview_key %}
-    <nav style="text-align:center;padding:18px;color:var(--primary)" aria-label="Ramazan önizlemesi">
-        <strong>ÖNİZLEME · Ankara · {{ previews[preview_key][0] }} · Gerçek saat değildir</strong>
-        <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:16px;margin:14px">
-        {% for key, item in previews.items() %}
-        <a style="color:inherit;text-decoration:underline" href="{{ url_for('views.ramadan_preview', key=key) }}">{{ item[1] }}</a>
-        {% endfor %}
-        <a href="/" style="color:var(--mint)">Canlı vakitlere dön</a>
+    <nav class="fast-demo" aria-label="Ramazan önizlemesi">
+        <div><strong>Önizleme · Ankara · {{ previews[preview_key][0][-5:] }}</strong>
+            <a href="/">Canlı vakitlere dön →</a>
         </div>
+        <details>
+            <summary>{{ previews[preview_key][1] }} · Gerçek saat değildir</summary>
+            {% for key, item in previews.items() %}
+            <a href="{{ url_for('views.ramadan_preview', key=key) }}" {% if key == preview_key %}aria-current="page"{% endif %}>{{ item[1] }}</a>
+            {% endfor %}
+        </details>
     </nav>
     {% endif %}
     {% include 'main/_today.html' %}
@@ -500,8 +502,9 @@ document.addEventListener('DOMContentLoaded', function () {
             schedule.searchParams.set('tab', 'ramazan');
             schedule.searchParams.set('yil', today.slice(0,4));
             link.href = schedule.href;
-            link.textContent = (fasting.day ? 'Ramazan · ' + fasting.day + '/' + fasting.total : 'Yarın ilk oruç') +
-                ' · İmsakiye →';
+            const dayLabel = document.createElement('span');
+            dayLabel.textContent = fasting.day ? 'Ramazan · ' + fasting.day + '/' + fasting.total : 'Yarın ilk oruç';
+            link.replaceChildren(dayLabel, 'İmsakiye →');
             const friday = new Date(today + 'T12:00:00Z').getUTCDay() === 5;
             const prayers = slots.map(slot => {
                 const id = slot.dataset.prayer;

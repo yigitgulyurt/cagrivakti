@@ -169,6 +169,7 @@
     }
     </script>
     <link rel="stylesheet" href="{{ url_for('static', filename='ui/site.css', v=app_version) }}" media="screen">
+    <link rel="stylesheet" href="{{ url_for('static', filename='ui/ramazan.css', rev=3) }}" media="screen">
 </head>
 
 <body data-page="{{ page_layout or (request.endpoint.split('.')[-1] if request.endpoint else '') }}">
@@ -270,6 +271,23 @@
                style="color: #ff5252 !important; font-weight: 600;">Atatürk</a>
         </div>
     </nav>
+    {% if ramadan_info %}
+    {% set next_fast = ramadan_info.start_date or ramadan_info.next_ramadan_date %}
+    <aside id="cv-fast" hidden aria-label="Türkiye imsak ve iftar vakitleri"
+           data-start="{{ next_fast if not ramadan_info.is_ramadan else '' }}"
+           data-preview="{{ preview_epoch|default(0) }}"
+           data-url="{{ url_for('api.ramadan_ticker', preview=preview_key|default(none)) }}">
+        <button type="button" aria-controls="cv-fast-list" aria-expanded="false">
+            <span class="fast-label"></span><strong></strong><time></time><span aria-hidden="true">⌄</span>
+        </button>
+        <section id="cv-fast-list" hidden>
+            <header><b></b><span>TSİ <time></time></span></header>
+            <ol></ol>
+            <a href="{{ url_for('views.imsakiye_secimi') }}">İmsakiyeyi aç →</a>
+        </section>
+    </aside>
+    <script defer src="{{ url_for('static', filename='ui/ramazan.js', rev=2) }}"></script>
+    {% endif %}
 
     {# ================================================================
        MAIN CONTENT

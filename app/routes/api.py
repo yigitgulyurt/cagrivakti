@@ -490,3 +490,35 @@ def error_page(code):
     if code not in valid_codes:
         code = 404
     return render_template(f'errors/{code}.html'), code
+
+
+@cache.memoize(timeout=1800)
+def _ramadan_provinces(day):
+    from app.models import EzanVakti
+    from app.services.locations import DISTRICT_PARENT
+
+    rows = db.session.query(EzanVakti.sehir, EzanVakti.imsak, EzanVakti.aksam).filter_by(
+        country_code="TR", tarih=day
+    ).order_by(EzanVakti.id)
+    cities = {}
+    for code, dawn, sunset in rows:
+        if code in DISTRICT_PARENT or not all(
+            re.fullmatch(r"(?:[01]\d|2[0-3]):[0-5]\d", value or "") for value in (dawn, sunset)
+        ):
+            continue
+        cities[code] = [CITY_DISPLAY_NAME_MAPPING.get(code, code), dawn, sunset]
+    return list(cities.values())
+
+
+@api_bp.get('/ramazan-akisi')
+def ramadan_ticker():
+    if request.args.get('preview'):
+        from app.routes.views import preview_time
+        day = preview_time(request.args['preview']).date()
+    else:
+        day = datetime.now(ZoneInfo('Europe/Istanbul')).date()
+    info = RamadanService.get_ramadan_info(day)
+    rows = _ramadan_provinces(day) if info['is_ramadan'] else []
+    response = jsonify(day=day.isoformat(), cities=rows, active=info['is_ramadan'])
+    response.cache_control.no_store = True
+    return response

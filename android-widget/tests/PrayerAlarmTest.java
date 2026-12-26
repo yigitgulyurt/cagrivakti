@@ -19,6 +19,10 @@ public class PrayerAlarmTest {
             assert PrayerAlarm.nextIndex(date,times,zone,at)==i+1;
         }
         assert PrayerAlarm.nextIndex(date.plusDays(1),times,zone,PrayerAlarm.due(date.plusDays(1),"00:00",zone,0))==0;
+        assert PrayerAlarm.progress(500,500,1000)==0;
+        assert PrayerAlarm.progress(500,750,1000)==500;
+        assert PrayerAlarm.progress(500,1000,1000)==999;
+        assert PrayerAlarm.progress(500,500,500)==0;
         long prayer=due+300000;
         assert !PrayerAlarm.eligible(due-1,due,5,0);
         assert PrayerAlarm.eligible(due,due,5,0);

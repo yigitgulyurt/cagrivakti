@@ -21,17 +21,16 @@ public class UpdateActivity extends Activity {
 
     @Override public void onCreate(Bundle state){
         super.onCreate(state);
-        setTitle("Çağrı Vakti · Güncelleme");
-        LinearLayout box=new LinearLayout(this);
-        box.setOrientation(LinearLayout.VERTICAL);
-        int pad=(int)(20*getResources().getDisplayMetrics().density);
-        box.setPadding(pad,pad,pad,pad);
-        message=new TextView(this);
-        message.setTextSize(16);
-        box.addView(message);
+        requestWindowFeature(android.view.Window.FEATURE_NO_TITLE);
+        getWindow().setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(0));
+        LinearLayout box=Panels.column(this);
+        box.setBackground(Panels.surface(box,Panels.INK,22));
+        Panels.text(box,"Güncelleme",22,Panels.WHITE);
+        message=Panels.text(box,"",16,Panels.MUTED);
         progress=new ProgressBar(this,null,android.R.attr.progressBarStyleHorizontal);
         box.addView(progress,-1,-2);
         button=new Button(this);
+        Panels.style(button,true);
         box.addView(button);
         setContentView(box);
         start();
