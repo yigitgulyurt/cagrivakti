@@ -6,7 +6,6 @@ import android.graphics.BitmapRegionDecoder;
 import android.graphics.Rect;
 import android.appwidget.*;
 import android.content.*;
-import android.os.SystemClock;
 import android.view.View;
 import android.widget.RemoteViews;
 import org.json.*;
@@ -91,12 +90,13 @@ public class Widget extends AppWidgetProvider {
         String label=null;
         String mahya=null;
         int next=-1;
-        long update=System.currentTimeMillis()+900000;
+        ServerClock.sync(c);
+        long update=ServerClock.now(c)+900000;
         try{
             ZoneId zone=ZoneId.of(f[3]);
-            date=LocalDate.now(zone);
+            date=ServerClock.today(c,zone);
             JSONObject today=day(c,f,date,force);
-            long now=System.currentTimeMillis();
+            long now=ServerClock.now(c);
             int fasting=Ramadan.day(date);
             boolean tomorrowFast=Ramadan.day(date.plusDays(1))>0;
             for(int i=0;i<6;i++){
@@ -136,7 +136,7 @@ public class Widget extends AppWidgetProvider {
                 options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT,height),f[2],date,times,label,next,target,mahya,landmark);
             mgr.updateAppWidget(id,new RemoteViews(landscape,portrait));
         }
-        alarms.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP,update,tick);
+        alarms.setAndAllowWhileIdle(AlarmManager.ELAPSED_REALTIME_WAKEUP,ServerClock.elapsed(c,update),tick);
     }
 
     // The atlas contains nine columns. Decode only this province's tile.
@@ -215,7 +215,7 @@ public class Widget extends AppWidgetProvider {
         v.setTextViewTextSize(R.id.city,sp,large?18:compact?13:16);
         v.setViewVisibility(timer,meal?View.GONE:View.VISIBLE);
         v.setChronometerCountDown(timer,true);
-        v.setChronometer(timer,SystemClock.elapsedRealtime()+target-System.currentTimeMillis(),null,!meal);
+        v.setChronometer(timer,ServerClock.elapsed(c,target),null,!meal);
         if(full){
             int pad=Math.round((large?(height>=205?6:3):2)*c.getResources().getDisplayMetrics().density);
             for(int i=0;i<6;i++){

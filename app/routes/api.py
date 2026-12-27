@@ -2,6 +2,7 @@ from app.services.imsakiye import complete_schedule
 from app.services.locations import CITY_ALIAS_MAPPING
 from flask import Blueprint, jsonify, request, current_app, abort, render_template
 import logging
+import time
 import hashlib
 from pathlib import Path
 
@@ -13,6 +14,13 @@ from functools import wraps
 import re
 
 api_bp = Blueprint('api', __name__)
+
+@api_bp.route('/time')
+def server_time():
+    response = jsonify(utc_ms=time.time_ns() // 1_000_000)
+    response.headers['Cache-Control'] = 'no-store, max-age=0'
+    return response
+
 
 @api_bp.route('/')
 def api_anasayfa():
@@ -347,7 +355,7 @@ def public_api_vakitler():
     country_code = request.args.get('ulke', 'TR').upper()
     tarih = request.args.get('tarih')
     ay = request.args.get('ay')
-    yil = request.args.get('yil', datetime.now(ZoneInfo('Europe/Istanbul')).year)
+    yil = request.args.get('yil')
     tip_param = request.args.get('tip')
     is_ramadan_request = request.args.get('ramazan') == 'true'
 
@@ -364,6 +372,10 @@ def public_api_vakitler():
         # Timezone bilgisini al
         from app.services import get_timezone_for_city
         timezone_str = get_timezone_for_city(sehir, country_code)
+
+        local_today = datetime.now(ZoneInfo(timezone_str)).date()
+        if yil is None:
+            yil = local_today.year
 
         if is_ramadan_request:
             if not re.fullmatch(r'[1-9][0-9]{3}', str(yil)) or int(yil)>9998:
@@ -387,7 +399,7 @@ def public_api_vakitler():
             })
 
         if ay or tip_param == 'aylik':
-            ay = int(ay) if ay else datetime.now().month
+            ay = int(ay) if ay else local_today.month
             yil = int(yil)
             start_date = date(yil, ay, 1)
             end_date = (date(yil + 1, 1, 1) if ay == 12 else date(yil, ay + 1, 1)) - timedelta(days=1)
@@ -434,7 +446,7 @@ def public_api_vakitler():
         if vakitler and vakitler.get('imsak') != "--:--":
             # Bugünün tarihi ve ertesi günün imsak vakti aynı yerel takvimi kullanır.
             tz_info = vakitler.get('timezone') or timezone_str
-            tarih = tarih or datetime.now(ZoneInfo(tz_info)).date().isoformat()
+            tarih = tarih or local_today.isoformat()
             
             # Vakitleri kronolojik sıraya göre düzenle
             sirali_vakitler = {}

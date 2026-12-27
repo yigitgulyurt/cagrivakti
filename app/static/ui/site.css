@@ -91,7 +91,10 @@ body[data-page] .navbar .nav-link {
 .cv-slot strong {font-size:clamp(20px,2vw,29px);font-weight:650;font-variant-numeric:tabular-nums;letter-spacing:-.04em}
 .cv-slot.upcoming {background:#ffcf8712;border-color:#ffce8366;color:var(--primary)}
 .cv-slot.upcoming span {color:inherit}
-.cv-slot.upcoming span::before {content:'';display:inline-block;width:7px;height:7px;border-radius:50%;background:currentColor;margin:0 7px 2px 0}
+.cv-time-label {display:flex;align-items:center;justify-content:center;gap:6px;color:var(--gray);margin-bottom:4px}
+.cv-time-icon {width:1.1em;height:1.1em;flex:none}
+.cv-slot.upcoming .cv-time-label {color:var(--primary)}
+@media(max-width:400px){.cv-time-label {gap:3px}.cv-time-icon {width:14px;height:14px}}
 .cv-tools {justify-content:center;gap:28px;flex-wrap:wrap;padding:20px 0}
 .cv-tools :is(a,button) {color:var(--gray);background:none;border:0;font-size:13px;padding:6px 0}
 .cv-tools .icon {color:var(--mint)}
@@ -300,28 +303,13 @@ body[data-page] #main-content .imsakiye-tabs {margin-inline:auto}
 }
 
 /* Yazılar ve bilgilendirme sayfaları */
-.cv-reading {width:min(var(--measure),92%);margin:38px auto 60px}
-.cv-reading .ramadan-hero {text-align:left;padding:0;margin:0 0 28px}
-.cv-reading .hero-icon {width:52px;height:52px;border-radius:16px;margin:0 0 14px;box-shadow:none;background:#ffd18a14}
-.cv-reading .hero-icon svg {width:25px;height:25px;fill:var(--primary)}
-.cv-reading .hero-icon.danger svg {fill:#f99}
-.cv-reading .ramadan-hero h1,.contact-wrapper .contact-header h1,.download-wrapper .download-header h1,
+.contact-wrapper .contact-header h1,.download-wrapper .download-header h1,
 .comparison-container .hero-section h1,.builder-container .page-title {
     font-size:clamp(30px,4vw,46px);line-height:1.2;letter-spacing:-.04em;color:var(--text);margin:0 0 12px
 }
-.cv-reading .ramadan-hero p,.contact-wrapper .contact-header p,.comparison-container .hero-section p,.download-wrapper .download-header p {
+.contact-wrapper .contact-header p,.comparison-container .hero-section p,.download-wrapper .download-header p {
     font-size:clamp(15px,1.6vw,18px);color:var(--gray);line-height:1.6
 }
-.cv-reading .ramadan-hero p {margin:0}
-.cv-reading .info-content-grid {gap:18px}
-.cv-reading .info-card,.cv-reading .info-card:hover {
-    padding:clamp(20px,2.5vw,32px);background:var(--panel);border-radius:20px;
-    border:1px solid var(--line);transform:none;box-shadow:none
-}
-.cv-reading .info-card-header {gap:12px;margin-bottom:18px}
-.cv-reading .info-card-header h2 {font-size:clamp(19px,2vw,24px);line-height:1.3}
-.cv-reading .card-icon-wrapper {width:42px;height:42px;flex:none;border-radius:12px}
-.cv-reading .info-card-body :is(p,li) {font-size:16px;line-height:1.8;color:#c5d3db}
 .guide-detail-container .article-card {border-radius:22px}
 .guide-detail-container .article-header {background:linear-gradient(115deg,#163b44,#112532)}
 .guide-detail-container .article-header h1,.policy-card h1 {font-size:clamp(28px,4vw,42px);line-height:1.25;letter-spacing:-.03em}
@@ -346,10 +334,6 @@ body[data-page] #main-content .btn-primary:hover {background-color:var(--primary
 body[data-page] .qibla-warning {color:var(--gray);border-color:var(--line)}
 .comparison-container .comp-card.our-site {background:linear-gradient(135deg,#183938,#10212d)}
 @media(max-width:720px){
-    .cv-reading {margin-top:24px}
-    .cv-reading .info-content-grid {grid-template-columns:minmax(0,1fr);gap:14px}
-    .cv-reading .info-card.full-width {grid-column:auto}
-    .cv-reading .info-card-body :is(p,li) {font-size:15px}
     body[data-page] :is(.contact-wrapper,.guide-detail-container,.policy-container,.comparison-container,.download-wrapper) {padding:28px 4% 48px;width:100%}
     .guide-detail-container :is(.article-header,.article-body,.article-footer) {padding:24px 18px}
     .guide-detail-container .article-body {font-size:16px}
@@ -402,16 +386,33 @@ body[data-page] .qibla-warning {color:var(--gray);border-color:var(--line)}
 .cv-story .icon {position:absolute;top:calc(50% - 8px);right:22px;color:var(--mint)}
 .cv-book {position:absolute;right:-24px;bottom:0;width:28%;color:#ffd18a;opacity:.55;transform:rotate(-12deg);z-index:-1}
 .cv-read {margin-top:12px}
-.cv-platform-intro {max-width:78ch;color:#c3d2da;line-height:1.65;font-size:15px;margin:0 0 20px}
-.cv-platforms {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.cv-platforms a {display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto 1fr auto;gap:10px 12px;padding:22px 24px;align-items:baseline;background:var(--panel);border-radius:18px;border:1px solid var(--line)}
-.cv-platforms a:hover,.cv-platforms a:focus-visible {border-color:var(--mint)}
+#access-section {
+    display:grid;grid-template-columns: .92fr 1.08fr;overflow:hidden;
+    border-radius:24px;border:1px solid var(--line);background:var(--panel);
+}
+#access-section[hidden] {display:none}
+.cv-app-intro {
+    display:flex;flex-direction:column;justify-content:center;align-items:flex-start;
+    position:relative;isolation:isolate;padding:clamp(24px,3.5vw,48px);
+    background:linear-gradient(120deg,#163f46,#102735);
+}
+.cv-app-intro::before {
+    content:"";position:absolute;inset:0;z-index:-1;background:url(selcuk.svg) right top/62px;
+    opacity:.14;mask-image:linear-gradient(225deg,black,transparent 58%);
+}
+.cv-app-intro img {margin-bottom:24px}
+.cv-app-intro h2 {font:700 clamp(32px,3.3vw,48px)/1.03 'Crimson Pro',Georgia,serif;letter-spacing:-.035em;margin:12px 0}
+.cv-app-intro p {color:#c3d2da;font-size:15px;line-height:1.65;margin:0;max-width:40ch}
+.cv-platforms {display:grid;padding:8px 26px}
+.cv-platforms a {display:grid;grid-template-columns:auto 1fr auto;gap:16px;padding:18px 0;align-items:center}
+.cv-platforms a+a {border-top:1px solid var(--line)}
+.cv-platforms .icon,.cv-shortcuts .icon {box-sizing:content-box;font-size:20px;color:var(--mint);padding:10px;border-radius:12px;background:#8adecb10}
+.cv-platforms span {font-size:21px}
+.cv-platforms h3 {font-size:17px}
+.cv-platforms p {font-size:14px;line-height:1.45;margin-top:4px}
 .cv-sections .cv-bot-link {display:inline-flex;align-items:center;gap:8px;color:var(--mint);font-size:14px;margin-top:16px}
 .cv-bot-link:hover {text-decoration:underline}
-.cv-platforms .icon {font-size:22px;color:var(--mint)}
-.cv-platforms :is(p,span) {grid-column:1/-1}
-.cv-platforms span {margin-top:5px;align-self:end}
-.cv-facts {display:flex;justify-content:space-evenly;color:var(--gray);font-size:15px}
+.cv-facts {display:flex;border-block:1px solid var(--line);padding:24px 0;justify-content:space-evenly;color:var(--gray);font-size:15px}
 .cv-facts b {font-size:clamp(23px,3vw,36px);color:var(--text);letter-spacing:-.04em;margin-right:6px}
 
 /* Site alt bilgisi */
@@ -438,7 +439,7 @@ body[data-page] .qibla-warning {color:var(--gray);border-color:var(--line)}
     .cv-about {grid-column:1/-1}
     .cv-about p {max-width:none;margin:8px 0}
     .cv-shortcuts a {padding:16px;gap:9px;font-size:14px}
-    .cv-platforms a {padding-inline:18px}
+    .cv-shortcuts .icon {padding:5px;font-size:17px}
 }
 @media(max-width:760px){
     .cv-sections {margin-block:24px 36px}
@@ -448,17 +449,21 @@ body[data-page] .qibla-warning {color:var(--gray);border-color:var(--line)}
     .cv-shortcuts a {padding:16px 12px;font-size:13px}
     .cv-shortcuts span {display:none}
     .cv-shortcuts .icon {font-size:16px}
-    .cv-stories,.cv-platforms {grid-template-columns:1fr;gap:10px}
+    .cv-stories {grid-template-columns:1fr;gap:10px}
     .cv-story {padding:18px 38px 18px 18px;border-radius:16px}
     .cv-story:first-child {padding:22px;grid-row:auto}
     .cv-story:first-child p {max-width:85%}
     .cv-story h3,.cv-platforms h3 {font-size:17px}
     .cv-story .icon {right:14px;width:12px}
     .cv-book {opacity:.35}
-    .cv-platform-intro {font-size:14px;margin-bottom:14px}
-    .cv-platforms a {padding:16px;gap:6px 12px}
-    .cv-platforms :is(p,span) {grid-column:2;font-size:14px}
-    .cv-platforms .icon {width:22px}
+    #access-section {grid-template-columns:1fr;border-radius:18px}
+    .cv-app-intro img {display:none}
+    .cv-app-intro {padding:22px}
+    .cv-app-intro p {font-size:14px}
+    .cv-platforms {padding:0 16px}
+    .cv-platforms a {gap:10px;padding:16px 0}
+    .cv-platforms p {font-size:13px}
+    .cv-platforms .icon {padding:8px;font-size:17px}
     .cv-facts {font-size:13px;justify-content:space-around;text-align:center}
     .cv-facts b {display:block;margin:0}
     .cv-foot-inner {padding-block:28px}
@@ -593,5 +598,105 @@ body[data-page] .qibla-warning {color:var(--gray);border-color:var(--line)}
     }
     .cv-tabs a[aria-current] {color:#ffda98;background:#ffd38a12}
     .cv-tabs a:active {background:#ffffff19}
-    body:has(input:focus,textarea:focus,:fullscreen) .cv-tabs {display:none}
+    body:has(input:focus:not([type="checkbox"],[type="radio"]),textarea:focus,:fullscreen) .cv-tabs {display:none}
+}
+
+/* Şehir ve imsakiye seçimi */
+.country-group {
+    position:relative;min-height:10rem;min-width:0;border:1px solid var(--line);border-radius:17px;
+    background:linear-gradient(145deg,rgba(138,222,203,.09),transparent 85%),var(--panel);
+}
+.country-group[hidden] {display:none}
+.country-group summary {
+    position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;
+    align-items:flex-start;padding:14px;cursor:pointer;list-style:none;overflow-wrap:anywhere;overflow:hidden;
+}
+.country-group summary::-webkit-details-marker {display:none}
+.country-group summary::after {
+    content:'';position:absolute;top:21px;right:18px;width:7px;height:7px;
+    border:solid var(--mint);border-width:0 2px 2px 0;transform:rotate(45deg);
+}
+.country-group summary small {font-size:13px;color:var(--mint);margin-top:4px}
+.country-preview {width:100%;margin-top:14px;padding-top:11px;border-top:1px solid var(--line);color:var(--gray);font-size:13px;line-height:1.55}
+.country-group:hover,.country-group[open] {border-color:#8adecb77}
+/* Keep the same grid footprint while the city list replaces the preview. */
+.country-group summary .city-name,.country-preview {
+    display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;
+}
+.country-group[open] summary {bottom:auto;height:2.8rem}
+.country-group summary::after {top:18px;right:15px}
+.country-group[open] summary {justify-content:flex-start;padding:12px 34px 0 14px}
+.country-group[open] summary::after {transform:rotate(225deg)}
+.country-group[open] summary .city-name {
+    width:100%;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;margin:0;
+}
+.country-group[open] summary :is(small,.country-preview) {display:none}
+.country-group .city-grid {
+    position:absolute;inset:2.8rem 5px 5px;display:flex;flex-direction:column;
+    gap:3px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;
+    scrollbar-color:var(--mint) transparent;border-top:1px solid var(--line);padding-top:3px;
+}
+.country-group .city-card {
+    flex:none;min-height:44px;padding:4px 9px;border:0;border-radius:10px;
+    background:var(--hover-color);
+}
+.country-group .city-card:hover {transform:none;background:#8adecb1a}
+.country-group .city-card::after {top:5px;right:9px;font-size:17px}
+.country-group .city-name {font-size:14px}
+.country-group .vakit-bilgisi {margin:1px 0 0;padding:0;border:0;line-height:1.1}
+.country-group .vakit-bilgisi div {gap:1px}
+.country-group .vakit-bilgisi span {font-size:10px}
+.country-group .vakit-bilgisi b {font-size:13px}
+@media (prefers-reduced-motion:no-preference) {
+    .country-group[open] .city-grid {animation:country-in .16s ease-out}
+    @keyframes country-in {from {opacity:0;transform:translateY(4px)}}
+}
+
+.fav-star {
+    border:1px solid var(--line);background:var(--panel);color:var(--primary);font:26px/1 sans-serif;
+    width:44px;height:44px;flex:none;vertical-align:middle;cursor:pointer;border-radius:50%;
+}
+.fav-star:hover,.fav-star[aria-pressed=true]{border-color:#ffd18a88;background:#ffd18a18}
+.fav-strip:not([hidden]){width:min(92%,var(--measure));display:flex;gap:10px;overflow:auto;margin:14px auto 0;padding:6px}
+.fav-strip a{flex:none;border:1px solid var(--line);border-radius:24px;padding:10px 16px;background:var(--panel);color:var(--text);font-size:14px;text-decoration:none}
+.fav-strip a:first-child,.fav-strip a:hover{color:var(--primary)}
+.fav-strip:not([hidden])+.cv-today{margin-top:14px}
+.favorite-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+.favorite-heading a{color:var(--mint);font-size:14px;font-weight:600}
+body[data-page] #main-content .category-tab[data-category=favorites]:not(.active){color:var(--primary)}
+@media(max-width:370px){
+    body[data-page] #main-content .category-tabs:has([data-category=favorites]){display:grid;grid-template-columns:1fr 1fr}
+}
+
+/* Şehir ve imsakiye seçiminde il silüetleri */
+.category-content .city-card:has(.cv-province) {
+    --city-art:48px;
+    background-image:radial-gradient(ellipse 64px 52px at right 34px top 26px,#34727955,transparent);
+}
+.category-content .city-card:has(.cv-province)::after {display:none}
+.category-content .city-card .cv-province {
+    position:absolute;right:10px;top:50%;transform:translateY(-50%);
+}
+.category-content .city-card .cv-province ~ .city-name {margin-right:var(--city-art)}
+.category-content .city-card:has(.vakit-bilgisi) .cv-province {
+    top:auto;bottom:calc(100% - 55px);transform:none;
+}
+@media(max-width:720px){
+    .category-content .city-card:has(.cv-province) {--city-art:38px}
+    .category-content .city-card .cv-province {right:6px}
+    .category-content .city-card:has(.vakit-bilgisi) .cv-province {bottom:calc(100% - 46px)}
+}
+
+.category-content .country-group .city-card:has(.cv-province) {
+    --city-art:25px;
+    background-image:none;
+}
+.category-content .country-group .city-card .cv-province {
+    top:3px;right:4px;bottom:auto;transform:none;
+}
+.category-content .country-group .cv-province ~ .city-name {min-height:26px}
+.category-content .country-group .cv-province ~ .vakit-bilgisi {flex-wrap:wrap}
+@media(max-width:370px){
+    #countries-grid > .city-card:has(.cv-province) {--city-art:31px}
+    #countries-grid > .city-card .city-name {font-size:14px;letter-spacing:-.02em}
 }

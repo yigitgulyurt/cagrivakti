@@ -89,6 +89,7 @@
         font-weight: 500;
     }
 
+    .article-card .library-action {display:block;margin:0 7% 24px;color:var(--primary);font-weight:600}
     .article-body {
         padding: 60px;
         color: var(--text);
@@ -244,7 +245,7 @@
     <nav class="back-nav">
         <a href="{{ url_for('views.bilgi_kosesi_liste') }}" class="back-btn">
             <svg class="icon" style="width:16px;height:16px;"><use xlink:href="{{ sprite_url }}#fa-chevron-left-solid"></use></svg>
-            Tüm Bilgi Köşesi Yazıları
+            Bilgi Köşesi
         </a>
     </nav>
 
@@ -262,6 +263,9 @@
             {{ guide.content|safe }}
         </div>
 
+        {% if guide.category == 'Oruç Kılavuzu' %}
+        <a class="library-action" href="{{ url_for('views.orucu_bozan_durumlar') }}">Günlük örneklerle Oruç Rehberi →</a>
+        {% endif %}
         <footer class="article-footer">
             <span>Son Güncelleme: {{ guide.last_updated }}</span>
             <span>Çağrı Vakti Bilgi Köşesi</span>
@@ -269,12 +273,15 @@
     </article>
 
     <section class="suggested-section">
-        <h2><svg class="icon" style="width:24px;height:24px;color:var(--guide-primary);"><use xlink:href="{{ sprite_url }}#fa-star"></use></svg> İlginizi Çekebilir</h2>
+        <h2><svg class="icon" style="width:24px;height:24px;color:var(--guide-primary);"><use xlink:href="{{ sprite_url }}#fa-star"></use></svg> İlgili yazılar</h2>
         <div class="suggested-grid">
-            {% for other in guides if other.slug != guide.slug %}
+            {% set related = guides|rejectattr('slug','equalto',guide.slug)|list %}
+            {% set same = related|selectattr('category','equalto',guide.category)|list %}
+            {% set rest = related|rejectattr('category','equalto',guide.category)|list %}
+            {% for other in (same + rest)[:3] %}
             <a href="{{ url_for('views.bilgi_kosesi_detay', slug=other.slug) }}" class="suggested-card">
                 <h3>{{ get_display_name(other.title) }}</h3>
-                <span>Göz At <svg class="icon" style="width:14px;height:14px;"><use xlink:href="{{ sprite_url }}#fa-chevron-right"></use></svg></span>
+                <span>Oku <svg class="icon" style="width:14px;height:14px;"><use xlink:href="{{ sprite_url }}#fa-chevron-right"></use></svg></span>
             </a>
             {% endfor %}
         </div>

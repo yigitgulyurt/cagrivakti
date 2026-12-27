@@ -27,20 +27,50 @@ function Page(delta)
     SKIN:Bang("!Redraw")
 end
 
+local previous, previousPage
+
+function Country(code)
+    if previous then return end
+    previous, previousPage = matches, page
+    matches, page = {}, 0
+    for index, entry in ipairs(names) do
+        if entry[2] == code then table.insert(matches, index) end
+    end
+    SKIN:Bang("!SetOption","Clear","Text","< Geri")
+    SKIN:Bang("!UpdateMeter","Clear")
+    Page(0)
+end
+
+function Clear()
+    if previous then
+        matches, page, previous = previous, previousPage, nil
+        SKIN:Bang("!SetOption","Clear","Text","Temizle")
+        SKIN:Bang("!UpdateMeter","Clear")
+        Page(0)
+    else
+        SKIN:Bang("!SetVariable","Query","")
+        SKIN:Bang("!UpdateMeasure","Search")
+    end
+end
+
 function Update()
     local input = SKIN:GetVariable("Query","")
     if input ~= last then
+        previous = nil
+        SKIN:Bang("!SetOption","Clear","Text","Temizle")
+        SKIN:Bang("!UpdateMeter","Clear")
         last = input
         local key = normalize(input)
         matches, page = {}, 0
         for index, entry in ipairs(names) do
             local name, kind = entry[1], entry[2]
-            local visible = key ~= "" or kind == "city" or kind == "province"
+            local visible = kind == "city" or kind == "province"
+                or (key == "" and kind == "country") or (key ~= "" and kind ~= "country")
             if visible and not (kind == "province" and key == name) and name:find(key,1,true) then
                 table.insert(matches,index)
             end
         end
-        local label = key=="" and "Il veya ilce ara..." or "Ara: "..key
+        local label = key=="" and "Sehir veya ulke ara..." or "Ara: "..key
         if #matches==0 then label = "Sonuc yok: "..key end
         SKIN:Bang("!SetOption","Find","Text",label)
         SKIN:Bang("!UpdateMeter","Find")

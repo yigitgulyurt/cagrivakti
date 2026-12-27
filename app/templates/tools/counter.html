@@ -1,0 +1,79 @@
+{% extends "tools/base.html" %}
+{% block intro %}Hedefinizi seçin. Her dokunuşta bir sayı ilerleyin.{% endblock %}
+{% block tool %}
+<section id="dhikr">
+    <div class="tool-row" id="goals">
+        {% for value in [33,99,100] %}<button type="button" data-goal="{{ value }}">{{ value }}</button>{% endfor %}
+        <form><input type="number" min="1" max="99999" required placeholder="Özel" aria-label="Özel hedef"><button>Uygula</button></form>
+    </div>
+    <button id="count-up" aria-label="Bir artır"><span>Toplam</span><strong>0</strong><span id="remaining"></span></button>
+    <p role="status" id="count-status"></p>
+    <div class="tool-row"><button id="undo">−1 Geri al</button><button id="reset">Sıfırla</button></div>
+    <div id="buzz-settings" hidden>
+        <label for="buzz">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+                <rect x="7" y="3" width="10" height="18" rx="2.5"/>
+                <path d="M4 8v8M1 10v4M20 8v8M23 10v4M11 18h2"/>
+            </svg>
+            Titreşim
+            <input type="checkbox" role="switch" id="buzz">
+        </label>
+        <small id="buzz-info" role="status"></small>
+    </div>
+    <p id="memory">Sayaç bu cihazda saklanır. Bilgisayarda boşluk tuşuyla da sayabilirsiniz.</p>
+</section>
+<script>
+(() => {
+    const $=id=>document.getElementById(id), key='cv-zikir';
+    let count=0, goal=33, confirmTimer;
+    try {
+        const saved=JSON.parse(localStorage.getItem(key));
+        if(Number.isSafeInteger(saved?.count) && saved.count>=0) count=saved.count;
+        if(Number.isInteger(saved?.goal) && saved.goal>0 && saved.goal<=99999) goal=saved.goal;
+        $('buzz').checked=!!saved?.buzz;
+    } catch {}
+    const canBuzz=typeof navigator.vibrate==='function';
+    $('buzz-settings').hidden=!canBuzz;
+    function vibrate(pattern){
+        if(!canBuzz) return;
+        try {
+            if(navigator.vibrate(pattern)) return;
+        } catch {}
+        $('buzz-info').textContent='Titreşim başlatılamadı. Cihazın dokunma geri bildirimi ayarını kontrol edin.';
+    }
+    function draw(){
+        clearTimeout(confirmTimer);
+        $('reset').textContent='Sıfırla';
+        $('undo').disabled=$('reset').disabled=count===0;
+        $('count-up').style.setProperty('--fill', Math.min(1,count/goal)*100+'%');
+        $('count-up').querySelector('strong').textContent=count;
+        $('remaining').textContent='Hedef '+goal;
+        $('count-status').textContent=count>=goal?'Hedef tamamlandı ✓':(goal-count)+' kaldı';
+        document.querySelectorAll('[data-goal]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.goal===goal));
+        try{localStorage.setItem(key,JSON.stringify({count,goal,buzz:$('buzz').checked}));}
+        catch{$('memory').textContent='Depolama kapalı. Sayfadan ayrılınca sayaç silinebilir.';}
+    }
+    $('count-up').onclick=()=>{
+        count++; draw();
+        if($('buzz').checked) vibrate(count===goal?[120,70,180]:65);
+    };
+    $('buzz').onchange=()=>{
+        $('buzz-info').textContent='';
+        vibrate($('buzz').checked?140:0);
+        draw();
+    };
+    $('undo').onclick=()=>{count=Math.max(0,count-1);draw();};
+    $('reset').onclick=()=>{
+        if($('reset').textContent==='Onayla'){count=0;draw();return;}
+        $('reset').textContent='Onayla';
+        confirmTimer=setTimeout(()=>{$('reset').textContent='Sıfırla';},4000);
+    };
+    document.querySelectorAll('[data-goal]').forEach(b=>b.onclick=()=>{goal=+b.dataset.goal;draw();});
+    document.querySelector('#goals form').onsubmit=e=>{e.preventDefault();goal=+e.target.querySelector('input').value;draw();};
+    document.addEventListener('keydown',e=>{
+        if(e.code==='Space' && e.target===document.body){e.preventDefault();if(!e.repeat)$('count-up').click();}
+    });
+    draw();
+})();
+</script>
+{% endblock %}

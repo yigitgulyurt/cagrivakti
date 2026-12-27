@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="tr">
-<meta charset="utf-8">
+<meta charset="UTF-8">
+    <script>{% include '_clock.js' %}</script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Çağrı Vakti · Masaüstü</title>
 <style>
@@ -9,7 +10,7 @@ body{margin:0;background:#0c162e;color:#fff;font:clamp(11px,3.5vw,17px)/1.3 "Seg
 main{height:100vh;padding:5vh 3.5vw;display:flex;flex-direction:column;justify-content:space-between;gap:2vh;border-radius:18px;background:linear-gradient(145deg,var(--top,#192e54),#0c162e);overflow:hidden}
 header,.middle{display:flex;align-items:center;justify-content:space-between;gap:2vw}
 header b{font-size:1.25em}small{color:#cedaf4;font-size:.9em}
-.center{text-align:center;display:grid;align-content:center;flex:1;background:url('/static/data/widget-sky.svg') center/100% 100% no-repeat}
+.center{text-align:center;display:grid;align-content:center;flex:1;background:url('/static/ui/horizon.svg') right bottom/auto 100% no-repeat}
 #label,h2,footer,.active{color:var(--accent)}
 #timer{font-weight:600;font-size:min(10vw,19vh);font-variant-numeric:tabular-nums}
 .slots{display:grid;grid-template-columns:repeat(6,1fr);text-align:center}
@@ -44,8 +45,43 @@ body.light{background:#fff;color:#192b46}
 @media(max-width:340px){.middle h1{font-size:5.6vw}footer{font-size:.88em}}
 .center.ramadan{background-image:var(--mahya, url('/static/ui/mahya-v3.svg?v=2#welcome')),url('/static/ui/horizon.svg'),url('/static/ui/ramazan.svg');background-size:auto 100%,auto 100%,auto 75%;background-position:right bottom,right bottom,left top}
 
-.center {position:relative}
-.center .cv-province {position:absolute;left:1%;bottom:6%;max-width:23%;max-height:93%;height:auto;filter:drop-shadow(0 0 6px #ffcd7638)}
+.center {position:relative;min-height:0;overflow:hidden}
+.vakitler header b {overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.vakitler header small {flex:none}
+.vakitler .slots {font-variant-numeric:tabular-nums}
+.vakitler #label,.vakitler #timer {position:relative;text-shadow:0 1px 6px #0c162e}
+@media (max-aspect-ratio: 3/2) {
+    .vakitler {padding:clamp(12px,4vh,32px) 4vw;gap:clamp(6px,2vh,18px)}
+    .center {border-radius:12px;align-content:start;padding-top:clamp(6px,4vh,36px);
+        background-size:auto min(54vw,55%)}
+    .center.ramadan {
+        background-size:auto min(54vw,55%),auto min(54vw,55%),auto min(30vw,32%);
+    }
+    .vakitler #timer {font-size:min(12vw,12vh);line-height:1.15}
+    .vakitler .slots div {padding:clamp(5px,1.4vh,16px) 0}
+}
+@media (max-aspect-ratio: 1/1) {
+    .vakitler {font-size:clamp(13px,4.1vw,22px)}
+    .vakitler .slots {grid-template-columns:repeat(3,minmax(0,1fr));gap:1vh 1vw}
+    .vakitler .slots div {background-color:#ffffff09;border-radius:10px}
+    .vakitler .slots div.active {background-color:#ffc34d30}
+    .vakitler .slots b {font-size:1.4em}
+    .center {padding-top:min(6vh,10vw)}
+}
+@media (max-aspect-ratio: 3/4) {
+    .center {padding-top:max(8vh,calc(26vh - 24vw));background-size:100% auto}
+    .center.ramadan {background-size:100% auto,100% auto,auto min(38vw,30%)}
+    .vakitler #timer {font-size:14vw}
+    .vakitler .slots div {padding:2vh 0}
+}
+@media (min-aspect-ratio: 3/2) {
+    .vakitler #timer {font-size:min(9vw,18vh)}
+    .center {background-size:auto min(100%,22vw)}
+    .center.ramadan {background-size:auto min(100%,22vw),auto min(100%,22vw),auto min(72%,16vw)}
+    .vakitler #label {max-width:46vw;justify-self:center;font-size:min(3.5vw,7vh,17px)}
+}
+
+.center .cv-province {position:absolute;left:1%;bottom:min(6%,4vw);max-width:23%;max-height:93%;height:auto;filter:drop-shadow(0 0 6px #ffcd7638)}
 .center.ramadan .cv-province {max-height:70%}
 </style>
 <body class="{{ 'light' if light else 'dark' }}">
@@ -87,13 +123,19 @@ body.light{background:#fff;color:#192b46}
 <script>
 const demoStart={{ preview_epoch|default(0) }}*1000;
 const opened=performance.now();
-const cardNow=()=>demoStart ? demoStart+performance.now()-opened : Date.now();
+const cardNow=()=>demoStart ? demoStart+performance.now()-opened : cvClock.now();
 const rollover={{ rollover }}*1000;
+let beforeRollover = false;
 function refreshDay(){
-    if(cardNow()>=rollover) location.reload();
-    else setTimeout(refreshDay,Math.min(60000,rollover-cardNow()+1000));
+    // A device ahead of the rendered day must not trigger a reload loop.
+    if(!beforeRollover && cardNow()>=rollover && cvClock.usingDevice && !demoStart) setTimeout(refreshDay,60000);
+    else if(cardNow()>=rollover) location.reload();
+    else {
+        beforeRollover = true;
+        setTimeout(refreshDay,Math.min(60000,rollover-cardNow()+1000));
+    }
 }
-refreshDay();
+cvClock.ready.then(refreshDay);
 {% if kind=='vakitler' and times %}
 {% include 'embed/_fasting.js' %}
 const fasting={{ fasting|tojson }};
@@ -124,8 +166,7 @@ function tick(){
     const seconds=i<0?0:Math.ceil(times[i][1]-now/1000);
     document.getElementById('timer').textContent=i<0?'': [Math.floor(seconds/3600),Math.floor(seconds/60)%60,seconds%60].map(v=>String(v).padStart(2,'0')).join(':');
 }
-tick();
-setInterval(tick,1000);
+cvClock.ready.then(()=>{tick();setInterval(tick,1000);});
 {% elif kind=='vakitler' %}
 setTimeout(()=>location.reload(),300000);
 {% elif kind=='icerik' %}

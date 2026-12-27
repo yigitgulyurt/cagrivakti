@@ -5,12 +5,34 @@
     const search = document.querySelector('.search-box');
     const normalize = value => value.toLocaleLowerCase('tr').replaceAll('ı', 'i')
         .normalize('NFD').replace(/[\u0300-\u036f]/g, '').replaceAll('-', ' ');
-    const cards = [...document.querySelectorAll('.city-card')].map(card => ({
+    const favorites = document.querySelector('#favorites .city-grid');
+    function loadFavorites() {
+        if (!favorites) return;
+        const originals = new Map([...document.querySelectorAll('#turkey .city-card, #countries .city-card')]
+            .map(card=>[card.dataset.city,card]));
+        favorites.replaceChildren();
+        try {
+            for(const item of JSON.parse(localStorage.getItem('cv-favorites') || '[]')) {
+                const card = originals.get(item.key)?.cloneNode(true);
+                if (!card) continue;
+                card.hidden=false;
+                if(card.dataset.parent) card.querySelector('.city-name').textContent =
+                    card.dataset.parent + ' › ' + card.querySelector('.city-name').textContent;
+                favorites.append(card);
+            }
+        } catch {}
+    }
+    loadFavorites();
+    const getCards = () => [...document.querySelectorAll('.city-card')].map(card => ({
         card, text: normalize([card.dataset.city, card.dataset.country, card.dataset.parent,
                                card.querySelector('.city-name').textContent].join(' '))
     }));
 
+    let cards = getCards();
     function select(category) {
+        document.querySelector('.cv-empty').textContent=category==='favorites' && !favorites.childElementCount
+            ? 'Henüz favoriniz yok. Şehir sayfasındaki yıldızla ekleyebilirsiniz.'
+            : 'Eşleşen şehir bulunamadı. Başka bir ad deneyin.';
         tabs.forEach(tab => tab.classList.toggle('active', tab.dataset.category === category));
         sections.forEach(section => section.classList.toggle('active', section.id === category));
         document.querySelector('.cv-empty').hidden = !!document.querySelector('.category-content.active .city-card:not([hidden])');
@@ -29,13 +51,27 @@
     window.addEventListener('hashchange', fromHash);
     fromHash();
 
+    const groups = [...document.querySelectorAll('.country-group')];
+    let expanded = null;
     search.addEventListener('input', () => {
         const query = normalize(search.value.trim());
         for (const {card, text} of cards) card.hidden = !text.includes(query);
         document.querySelectorAll('.region-title').forEach(title => {
             title.hidden = !title.nextElementSibling.querySelector('.city-card:not([hidden])');
         });
-        if (!query) return fromHash();
+        if (query && !expanded) expanded = new Set(groups.filter(group => group.open));
+        for (const group of groups) {
+            const matches = group.querySelectorAll('.city-card:not([hidden])').length;
+            group.hidden = !matches;
+            if (query) group.querySelector('.city-grid').scrollTop = 0;
+            group.querySelector('small').textContent = matches + ' şehir';
+            if (query) group.open = matches > 0;
+            else if (expanded) group.open = expanded.has(group);
+        }
+        if (!query) {
+            expanded = null;
+            return fromHash();
+        }
         if (!document.querySelector('.category-content.active .city-card:not([hidden])')) {
             const first = document.querySelector('.city-card:not([hidden])');
             if (first) select(first.closest('section').id);
@@ -45,6 +81,16 @@
         }
     });
 
+    function refreshFavorites(){
+        loadFavorites();
+        cards=getCards();
+        fromHash();
+        search.dispatchEvent(new Event('input'));
+    }
+    if(favorites){
+        window.addEventListener('storage',e=>{if(e.key==='cv-favorites') refreshFavorites();});
+        window.addEventListener('pageshow',e=>{if(e.persisted) refreshFavorites();});
+    }
     {% if show_times %}
     document.addEventListener('click', event => {
         const card = event.target.closest('a.city-card');

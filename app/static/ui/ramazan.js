@@ -33,7 +33,7 @@
     let rotation = 0, rotateAt = 0;
     function expand(open) {
         if (open === !panel.hidden) return;
-        if (!open) rotateAt = Date.now() + 5000;
+        if (!open) rotateAt = cvClock.now() + 5000;
         panel.hidden = !open;
         button.setAttribute('aria-expanded', String(open));
         if (!bar.hidden) tick();
@@ -100,12 +100,12 @@
     async function tick() {
         clearTimeout(timer);
         if (document.hidden || loading) return;
-        const [day, now] = clock.format(preview ? new Date(preview) : new Date()).split(' ');
+        const [day, now] = clock.format(preview ? new Date(preview) : cvClock.date()).split(' ');
         if (day < bar.dataset.start) {
             timer = setTimeout(tick, 30000);
             return;
         }
-        if (day !== loaded && Date.now() >= retry) {
+        if (day !== loaded && cvClock.now() >= retry) {
             bar.hidden = true;
             expand(false);
             schedules = null;
@@ -131,7 +131,7 @@
                     space.removeAttribute('aria-hidden');
                     space.textContent = 'İl vakitleri alınamadı. Tekrar denenecek.';
                 }
-                retry = Date.now() + 60000;
+                retry = cvClock.now() + 60000;
             } finally {
                 clearTimeout(timeout);
                 loading = false;
@@ -140,17 +140,17 @@
         if (schedules) {
             if (bar.hidden) {
                 rotation = 0;
-                rotateAt = Date.now() + 5000;
-            } else if (panel.hidden && !reduced.matches && Date.now() >= rotateAt) {
+                rotateAt = cvClock.now() + 5000;
+            } else if (panel.hidden && !reduced.matches && cvClock.now() >= rotateAt) {
                 rotation++;
-                rotateAt = Date.now() + 5000;
+                rotateAt = cvClock.now() + 5000;
             }
             render(now);
             bar.hidden = false;
             if (bar.nextElementSibling?.classList.contains('cv-fast-error')) bar.nextElementSibling.remove();
         }
-        const minute = 60000 - Date.now() % 60000;
-        const delay = panel.hidden && !reduced.matches ? Math.max(0, rotateAt - Date.now()) : minute;
+        const minute = 60000 - cvClock.now() % 60000;
+        const delay = panel.hidden && !reduced.matches ? Math.max(0, rotateAt - cvClock.now()) : minute;
         timer = setTimeout(tick, schedules ? Math.min(delay, minute) : 30000);
     }
     button.addEventListener('click', () => expand(panel.hidden));
@@ -160,5 +160,12 @@
     });
     window.addEventListener('resize', tick);
     document.addEventListener('visibilitychange', tick);
-    tick();
+    window.addEventListener('cv-clock-sync',()=>{
+        if (loaded) {
+            rotateAt = cvClock.now()+5000;
+            retry=0;
+            tick();
+        }
+    });
+    cvClock.ready.then(tick);
 })();

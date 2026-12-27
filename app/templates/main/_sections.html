@@ -28,6 +28,9 @@
                 <svg class="icon" aria-hidden="true"><use xlink:href="{{ sprite_url }}#fa-file-code"/></svg>
                 Sitene ekle<span aria-hidden="true">↗</span>
             </a>
+            {% for target, text, icon in [('favoriler','Favoriler','star'),('camiler','Camiler','mosque'),('zikirmatik','Zikirmatik','circle-check-solid'),('iftar_haritasi','İftar haritası','moon')] %}
+            <a href="{{ url_for('views.' ~ target) }}"><svg class="icon" aria-hidden="true"><use href="{{ sprite_url }}#{{ 'fa-' ~ icon }}"/></svg>{{ text }}<span aria-hidden="true">↗</span></a>
+            {% endfor %}
         </div>
         <details class="cv-instructions">
             <summary>Şehrimi nasıl seçerim?</summary>
@@ -40,40 +43,36 @@
     </section>
 
     <section id="access-section" aria-labelledby="access-heading">
-        <div class="cv-heading"><h2 id="access-heading">Uygulamalar ve widget’lar</h2></div>
-        <p class="cv-platform-intro">Sıradaki vakte ne kadar kaldığını uygulamayı açmadan görebilirsiniz. Android ve Windows’ta günün içeriği, dinî ve millî günler için kartlar ve kıble pusulası kısayolu da var.</p>
-        <div class="cv-platforms">
-            <a href="{{ url_for('views.indir', _anchor='apk') }}">
-                <svg class="icon" aria-hidden="true"><use xlink:href="{{ sprite_url }}#fa-mobile-screen-button"/></svg>
-                <h3>Android</h3>
-                <p>Uygulamada şehrinizi seçin. Ana ekranınıza geri sayım veya altı vakti gösteren bir widget ekleyin.</p>
-                <span>APK ve kurulum rehberi →</span>
+        <div class="cv-app-intro">
+            <img src="/static/icons/cagri-vakti.svg" alt="" width="64" height="64">
+            <span class="cv-kicker">Uygulamalar ve widget’lar</span>
+            <h2 id="access-heading">Vakitler ana ekranınızda</h2>
+            <p>Telefonunuzda veya masaüstünüzde günün altı vaktini ve geri sayımı bir bakışta görün.</p>
+            <a class="cv-bot-link" href="https://t.me/cagrivaktibot" target="_blank" rel="noopener noreferrer">
+                <svg class="icon" aria-hidden="true"><use xlink:href="{{ sprite_url }}#fa-telegram"/></svg>
+                Telegram’da hatırlatma al ↗
             </a>
-            <a href="{{ url_for('views.indir', _anchor='pwa') }}">
+        </div>
+        <div class="cv-platforms">
+            {% for title, description, icon, path in [
+                ('Android', 'APK, bildirimler ve ana ekran widget’ları', '#fa-mobile-screen-button', url_for('views.indir', _anchor='apk')),
+                ('Web uygulaması', 'iPhone, Android ve bilgisayar için tarayıcıdan kurulum', 'globe', url_for('views.indir', _anchor='pwa')),
+                ('Windows', 'Rainmeter ile masaüstü widget’ları', '#fa-tools', url_for('views.indir', _anchor='rainmeter')),
+                ('Web siteniz', 'Vakit kartını tasarlayın ve kodunu alın', '#fa-file-code', url_for('views.sitene_ekle'))
+            ] %}
+            <a href="{{ path }}">
+                {% if icon == 'globe' %}
                 <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" style="fill:none;stroke:currentColor;stroke-width:1.7">
                     <circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4" ry="10"/><path d="M2 12h20"/>
                 </svg>
-                <h3>Web uygulaması</h3>
-                <p>iPhone, iPad, Android veya bilgisayarınızda Çağrı Vakti’ni tarayıcıdan yükleyin. Vakitlere uygulama simgesinden ulaşın.</p>
-                <span>Tarayıcıdan yükle →</span>
+                {% else %}
+                <svg class="icon" aria-hidden="true"><use xlink:href="{% if icon == '#fa-tools' %}{{ sprite_url }}#fa-tools{% elif icon == '#fa-file-code' %}{{ sprite_url }}#fa-file-code{% else %}{{ sprite_url }}#fa-mobile-screen-button{% endif %}"/></svg>
+                {% endif %}
+                <div><h3>{{ title }}</h3><p>{{ description }}</p></div>
+                <span aria-hidden="true">→</span>
             </a>
-            <a href="{{ url_for('views.indir', _anchor='rainmeter') }}">
-                <svg class="icon" aria-hidden="true"><use xlink:href="{{ sprite_url }}#fa-tools"/></svg>
-                <h3>Windows masaüstü</h3>
-                <p>Rainmeter menüsünden istediğiniz kartları açın. Boyutlarını ayarlayıp masaüstünüzde dilediğiniz yere taşıyın.</p>
-                <span>Rainmeter kurulumunu göster →</span>
-            </a>
-            <a href="{{ url_for('views.sitene_ekle') }}">
-                <svg class="icon" aria-hidden="true"><use xlink:href="{{ sprite_url }}#fa-file-code"/></svg>
-                <h3>Web siteniz</h3>
-                <p>Ziyaretçileriniz için altı görünümden birini seçin. Temayı ve boyutu ayarlayıp hazır kodu sitenize yapıştırın.</p>
-                <span>Widget’ı önizle ve kodu al →</span>
-            </a>
+            {% endfor %}
         </div>
-        <a class="cv-bot-link" href="https://t.me/cagrivaktibot" target="_blank" rel="noopener noreferrer">
-            <svg class="icon" aria-hidden="true"><use xlink:href="{{ sprite_url }}#fa-telegram"/></svg>
-            Telegram’da vakit hatırlatması al ↗
-        </a>
     </section>
 
     {% if guides %}

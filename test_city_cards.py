@@ -2,6 +2,7 @@ import json
 from datetime import date, datetime, timezone
 from pathlib import Path
 import unittest
+from xml.etree import ElementTree
 
 from flask import Flask
 from sqlalchemy import event
@@ -9,7 +10,7 @@ from sqlalchemy import event
 from app.extensions import db
 from app.models import EzanVakti
 from app.services.locations import DISTRICTS, DISTRICT_PARENT, calendar_location, normalize_city_name
-from app.services.city_cards import REGIONS, INTERNATIONAL, COUNTRIES, card_times
+from app.services.city_cards import COUNTRY_GROUPS, REGIONS, INTERNATIONAL, COUNTRIES, card_times
 
 
 class CityCardsTests(unittest.TestCase):
@@ -21,6 +22,24 @@ class CityCardsTests(unittest.TestCase):
         cities.extend(DISTRICT_PARENT)
         self.assertEqual(set(cities), {c for c, code in COUNTRIES.items() if code == "TR"})
         self.assertCountEqual(cities + INTERNATIONAL, COUNTRIES.keys())
+
+    def test_international_groups(self):
+        self.assertNotIn("TR", COUNTRY_GROUPS)
+        self.assertCountEqual([city for cities in COUNTRY_GROUPS.values() for city in cities], INTERNATIONAL)
+        for code, cities in COUNTRY_GROUPS.items():
+            self.assertEqual({COUNTRIES[city] for city in cities}, {code})
+
+    def test_capitals_are_standalone_cards(self):
+        from app.services.city_cards import CAPITAL_CARDS, international_cards
+        cards = list(international_cards())
+        self.assertCountEqual([city for _, names in cards for city in names], INTERNATIONAL)
+        for code, cities in COUNTRY_GROUPS.items():
+            if len(cities) > 1:
+                self.assertTrue(CAPITAL_CARDS.intersection(cities), code)
+        for city in CAPITAL_CARDS:
+            self.assertIn((COUNTRIES[city], [city]), cards)
+        self.assertIn(('DE', ['Frankfurt', 'Munich']), cards)
+        self.assertIn(('AZ', ['Nakhchivan']), cards)
 
     def test_district_aliases(self):
         for alias in ("İskilip", "İskilip (Çorum)", "çorum iskilip", "Corum Iskilip"):
@@ -58,6 +77,15 @@ class CityCardsTests(unittest.TestCase):
             self.assertEqual(cards["Cankaya"], cards["Ankara"])
             self.assertNotIn("Polatli", cards)
             self.assertEqual(cards["Ankara"], ("06:10", "17:20", False))
+
+    def test_world_silhouettes(self):
+        path = Path(__file__).parent / "app/static/ui/world-cities.svg"
+        root = ElementTree.parse(path).getroot()
+        places = root.find("{*}g[@class='places']")
+        self.assertCountEqual([g.get("id") for g in places], INTERNATIONAL)
+        ids = {node.get("id") for node in root.iter() if node.get("id")}
+        for use in root.findall(".//{*}use"):
+            self.assertIn(use.get("{http://www.w3.org/1999/xlink}href")[1:], ids)
 
     def test_manifest_icons(self):
         root = Path(__file__).parent / "app"

@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}{{ title }} | Çağrı Vakti{% endblock %}
+{% block og_title %}{{ title }} | Çağrı Vakti{% endblock %}
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static',filename='ui/tools.css',v=app_version) }}">
+{% block maps %}{% endblock %}
+{% endblock %}
+{% block content %}
+<div class="cv-tool">
+    <header><a class="cv-kicker" href="/">‹ Çağrı Vakti</a>
+    <h1>{{ title }}</h1><p>{% block intro %}{% endblock %}</p></header>
+    {% block tool %}{% endblock %}
+</div>
+{% endblock %}

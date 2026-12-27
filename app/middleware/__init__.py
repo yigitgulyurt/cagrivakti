@@ -62,6 +62,8 @@ def setup_middleware(app):
                 "worker-src 'self' blob:; "
                 "media-src 'self' blob:;"
             )
+            if request.endpoint == 'views.camiler':
+                csp = csp.replace("connect-src 'self'", "connect-src 'self' https://overpass-api.de")
             response.headers['Content-Security-Policy'] = csp
             response.headers['X-Frame-Options'] = 'SAMEORIGIN'
 

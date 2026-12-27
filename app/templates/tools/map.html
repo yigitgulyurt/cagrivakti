@@ -1,0 +1,32 @@
+{% extends 'tools/base.html' %}
+{% block maps %}
+<link rel="stylesheet" href="/static/leaflet/leaflet.css">
+<script src="/static/leaflet/leaflet.js"></script>
+{% endblock %}
+{% block intro %}{% if mosques %}2 km çevrenizdeki camileri kuş uçuşu mesafeye göre sıralayın.{% else %}Saatler her şehrin yerel saatidir. Ramazan dışında akşam vakitleri gösterilir.{% endif %}{% endblock %}
+{% block tool %}
+{% if mosques %}<div class="mosque-search"><div class="radar-icon" aria-hidden="true">☾</div><div>{% endif %}
+<div class="tool-row">
+{% if mosques %}
+<button id="locate">Konumumu kullan</button>
+<a href="https://www.google.com/maps/search/?api=1&amp;query=cami" target="_blank" rel="noopener noreferrer">Google Haritalar’da ara ↗</a>
+{% else %}
+<input type="search" id="city-filter" placeholder="Şehir veya ülke ara" aria-label="Şehir veya ülke ara">
+<button id="all-world">Dünya görünümü</button>
+<span class="legend">● Sıradaki</span><span class="past">● Vakti geldi</span>
+{% endif %}
+</div>
+{% if mosques %}
+<small>Arama için yaklaşık konumunuz Overpass’a, uyduyu açarsanız görüntülenen bölge Esri’ye iletilir. Konumunuz sitemizde saklanmaz.</small></div></div>
+{% endif %}
+<p role="status" id="map-status"></p>
+<div class="map-layout" {% if mosques %}hidden{% endif %}>
+{% if mosques %}<div class="mosque-view">
+<div class="tool-row layers"><button id="radar" aria-pressed="true">Radar</button><button id="sat" aria-pressed="false">Uydu</button><button id="center-me">◎ Konumum</button></div>
+<small id="layer-note" role="status"></small>{% endif %}
+<div id="tool-map" aria-label="{{ title }}"></div>
+{% if mosques %}<p class="legend">🔵 Siz · 🟠 Cami · <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap</a></p></div>{% endif %}
+<div id="results" tabindex="0" aria-label="Sonuçlar"></div>
+</div>
+<script defer src="{{ url_for('static',filename='tools/map.js',v=app_version) }}"></script>
+{% endblock %}

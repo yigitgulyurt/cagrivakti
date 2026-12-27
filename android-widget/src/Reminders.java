@@ -133,9 +133,9 @@ public class Reminders extends BroadcastReceiver {
                     else permission.performClick();
                     return;
                 }
-                long due=System.currentTimeMillis()+60000;
+                long due=ServerClock.now(a)+60000;
                 Intent probe=new Intent(a,Reminders.class).setAction("probe").putExtra("due",due);
-                arm(a.getSystemService(AlarmManager.class),due,token(a,50,probe));
+                arm(a,a.getSystemService(AlarmManager.class),due,token(a,50,probe));
                 test.setText("Deneme kuruldu · Ekranı kilitleyebilirsiniz");
                 test.setEnabled(false);
             });
@@ -230,7 +230,7 @@ public class Reminders extends BroadcastReceiver {
     static void deliver(Context c,Intent intent,boolean probe){
         SharedPreferences prefs=c.getSharedPreferences("prefs",0);
         int lead=LEADS[prefs.getInt("leadIndex",0)];
-        long due=intent.getLongExtra("due",0), now=System.currentTimeMillis();
+        long due=intent.getLongExtra("due",0), now=ServerClock.now(c);
         int i=intent.getIntExtra("index",-1);
         if(!probe && (i<0 || i>=6 || !config(c,prefs).equals(intent.getStringExtra("config")))) return;
         String[] city=Widget.city(c).split("\\|");
@@ -277,12 +277,13 @@ public class Reminders extends BroadcastReceiver {
             prefs.edit().putString("configured",config).remove("plan").apply();
         }
         alarms.cancel(retry);
+        if(mask!=0) ServerClock.sync(c);
         LockScreen.update(c);
         if(mask==0){alarms.cancel(repair);return;}
-        long now=System.currentTimeMillis();
-        alarms.setInexactRepeating(AlarmManager.RTC,now+21600000,21600000,repair);
+        long now=ServerClock.now(c);
+        alarms.setInexactRepeating(AlarmManager.ELAPSED_REALTIME,android.os.SystemClock.elapsedRealtime()+21600000,21600000,repair);
         ZoneId zone=ZoneId.of(f[3]);
-        LocalDate today=LocalDate.now(zone);
+        LocalDate today=ServerClock.today(c,zone);
         long first=Long.MAX_VALUE;
         String label="";
         boolean incomplete=false;
@@ -300,25 +301,26 @@ public class Reminders extends BroadcastReceiver {
                 if(at<=now) continue;
                 Intent event=new Intent(base).putExtra("config",config).putExtra("due",at)
                     .putExtra("index",i).putExtra("time",time);
-                arm(alarms,at,token(c,PrayerAlarm.slot(date,i),event));
+                arm(c,alarms,at,token(c,PrayerAlarm.slot(date,i),event));
                 if(at<first){first=at;label=Widget.NAMES[i];}
             }
         }
         String state=first==Long.MAX_VALUE?"Vakitler bekleniyor":"Sıradaki bildirim · "+label+" · "+stamp(first,zone);
         if(incomplete){
             state+="\nEksik vakitler 15 dakika sonra tekrar alınacak.";
-            alarms.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP,now+900000,retry);
+            alarms.setAndAllowWhileIdle(AlarmManager.ELAPSED_REALTIME_WAKEUP,android.os.SystemClock.elapsedRealtime()+900000,retry);
         }
         prefs.edit().putString("plan",state).apply();
     }
 
-    static void arm(AlarmManager alarms,long at,PendingIntent alarm){
+    static void arm(Context c,AlarmManager alarms,long utc,PendingIntent alarm){
+        long at=ServerClock.elapsed(c,utc);
         try {
             if(Build.VERSION.SDK_INT<31 || alarms.canScheduleExactAlarms()){
-                alarms.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP,at,alarm);
+                alarms.setExactAndAllowWhileIdle(AlarmManager.ELAPSED_REALTIME_WAKEUP,at,alarm);
                 return;
             }
         } catch(SecurityException revoked){ /* Permission changed during scheduling. */ }
-        alarms.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP,at,alarm);
+        alarms.setAndAllowWhileIdle(AlarmManager.ELAPSED_REALTIME_WAKEUP,at,alarm);
     }
 }

@@ -1,10 +1,10 @@
-{% macro grid(names, id, province=None) -%}
-<div class="city-grid" id="{{ id }}">
-{% for city in names -%}
+{% from '_province_icon.html' import icon %}
+{% macro city_card(city, province=None, standalone=false) -%}
     {% set code = countries[city] -%}
     <a class="city-card content-loaded" href="{{ location_url(city, code, calendar=not show_times) }}" data-city="{{ city }}" data-parent="{{ get_display_name(province) if province else '' }}" data-code="{{ code }}" data-country="{{ country_names.get(code, code) }}">
+        {{ icon(province or city, code, "var(--city-art)") }}
         <div class="city-name">{{ get_display_name(city) }}</div>
-        {% if code != "TR" %}<small class="cv-country">{{ country_names.get(code,code) }}</small>{% endif %}
+        {% if standalone %}<small class="cv-country">{{ country_names[code] }}</small>{% endif %}
         {% if show_times -%}
         <div class="vakit-bilgisi">
             {%- if city in times -%}
@@ -17,6 +17,12 @@
         </div>
         {%- endif %}
     </a>
+{%- endmacro %}
+
+{% macro grid(names, id, province=None) -%}
+<div class="city-grid" id="{{ id }}">
+{% for city in names -%}
+    {{ city_card(city, province) }}
 {% endfor -%}
 </div>
 {%- endmacro %}
@@ -39,5 +45,20 @@
     {% endfor %}
 </section>
 <section class="category-content" id="countries">
-    {{ grid(international, 'countries-grid') }}
+    <div class="city-grid" id="countries-grid">
+    {% for code, names in country_groups %}
+        {% if names|length == 1 %}
+            {{ city_card(names[0], standalone=true) }}
+        {% else %}
+        <details class="country-group">
+            <summary>
+                <strong class="city-name">{{ country_names[code] }}</strong>
+                <small>{{ names|length }} şehir</small>
+                <span class="country-preview">{{ get_display_name(names[0]) }} · {{ get_display_name(names[1]) }}{{ ' …' if names|length > 2 }}</span>
+            </summary>
+            {{ grid(names, 'country-' ~ code) }}
+        </details>
+        {% endif %}
+    {% endfor %}
+    </div>
 </section>

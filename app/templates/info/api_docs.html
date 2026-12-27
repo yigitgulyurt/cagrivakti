@@ -709,7 +709,7 @@ $data = <span class="code-function">json_decode</span>($response, <span class="c
             cityList.appendChild(opt);
         });
 
-        const today = new Date().toISOString().split('T')[0];
+        const today = cvClock.date().toISOString().split('T')[0];
         document.getElementById('pg-tarih').value = today;
 
         // Listeners

@@ -23,7 +23,12 @@
         <button class="category-tab active" data-category="biggest">Büyük şehirler</button>
         <button class="category-tab" data-category="turkey">Türkiye</button>
         <button class="category-tab" data-category="countries">Ülkeler</button>
+        <button class="category-tab" data-category="favorites">★ Favoriler</button>
     </nav>
+    <section class="category-content" id="favorites">
+        <div class="favorite-heading"><strong>Kaydedilen şehirler</strong><a href="/favoriler">Favorileri düzenle ›</a></div>
+        <div class="city-grid"></div>
+    </section>
 
     <p class="cv-empty" role="status" hidden>Eşleşen şehir bulunamadı. Başka bir ad deneyin.</p>
     {% include 'city/_cards.html' %}

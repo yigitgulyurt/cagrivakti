@@ -82,7 +82,7 @@
     let ramadan = {{ (fasting.day or 0)|tojson }} > 0;
     let lastDay;
     function refresh() {
-        const now = preview ? new Date(preview*1000) : new Date();
+        const now = preview ? new Date(preview*1000) : cvClock.date();
         const date = calendar.format(now);
         const holiday = holidays[date.slice(5)];
         sky.classList.toggle('mahya-holiday', Boolean(holiday));
@@ -120,7 +120,7 @@
         refresh();
         if (!preview) {
             const midnight = Date.parse(lastDay + 'T00:00:00+03:00') + 86400000;
-            timer = setTimeout(schedule, Math.max(1000, midnight - Date.now()));
+            timer = setTimeout(schedule, Math.max(1000, midnight - cvClock.now()));
         }
     }
     function setSeason(active) {
@@ -142,7 +142,8 @@
         ramadan = event.detail;
         schedule();
     });
+    window.addEventListener('cv-clock-sync', schedule);
     document.addEventListener('visibilitychange', schedule);
-    schedule();
+    cvClock.ready.then(schedule);
 })();
 </script>

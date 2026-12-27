@@ -350,6 +350,7 @@ function prevStep() {
    ============================================================ #}
 {% block content %}
 <div class="landing-wrapper">
+    {% if request.endpoint == "views.ekran_koruyucu" %}{% include "tools/screen.html" %}{% endif %}
 
     {# --------------------------------------------------------
        HERO
@@ -367,6 +368,7 @@ function prevStep() {
         </details>
     </nav>
     {% endif %}
+    {% if request.endpoint == 'views.index' %}<nav class="fav-strip" hidden aria-label="Favori şehirler"></nav>{% endif %}
     {% include 'main/_today.html' %}
     {% include 'main/_daily_mahya.html' %}
     {% if preview_key %}
@@ -429,7 +431,7 @@ document.addEventListener('DOMContentLoaded', function () {
     const initial = {...{{ vakitler | tojson }}, fasting:{{ fasting | tojson }}};
     const previewEpoch = {{ preview_epoch|default(0) }} * 1000;
     const baseTime = performance.now();
-    const nowAtCity = () => previewEpoch ? new Date(previewEpoch + performance.now() - baseTime) : new Date();
+    const nowAtCity = () => previewEpoch ? new Date(previewEpoch + performance.now() - baseTime) : cvClock.date();
     const city = previewEpoch ? serverCity : readPreference('user_city') || serverCity;
     const country = city === serverCity ? serverCountry : (readPreference('user_country') || 'TR');
     const cacheKey = `cagri_vakitleri-v={{ app_version }}|${city}_${country}`;
@@ -448,8 +450,8 @@ document.addEventListener('DOMContentLoaded', function () {
 
     function usable(data, date) {
         if (!data?.timezone || !data.fasting || !slots.every(slot => validTime(data[slot.dataset.prayer]))) return false;
-        return localDate(data.timezone).format() === date &&
-            (localClock(data.timezone).format() < (data.fasting.tomorrow ? data.aksam : data.yatsi) || validTime(data.yarin?.imsak));
+        return localDate(data.timezone).format(nowAtCity()) === date &&
+            (localClock(data.timezone).format(nowAtCity()) < (data.fasting.tomorrow ? data.aksam : data.yatsi) || validTime(data.yarin?.imsak));
     }
 
     async function loadTimes() {
@@ -464,7 +466,7 @@ document.addEventListener('DOMContentLoaded', function () {
         } catch { /* Ignore a stale or incomplete cache entry. */ }
 
         const query = new URLSearchParams({v: '{{ app_version }}', sehir: city, ulke: country});
-        if (timezone) query.set('tarih', localDate(timezone).format());
+        if (timezone) query.set('tarih', localDate(timezone).format(nowAtCity()));
         const controller = new AbortController();
         const timeout = setTimeout(() => controller.abort(), 15000);
         let response;
@@ -487,6 +489,7 @@ document.addEventListener('DOMContentLoaded', function () {
             const tz = times.timezone;
             const date = localDate(tz);
             const clock = localClock(tz);
+            const screenClock = document.getElementById('screen-clock');
             const today = date.format(nowAtCity());
             const cityEl = document.getElementById('active-city-name');
             const names = {{ CITY_DISPLAY_NAME_MAPPING | tojson }};
@@ -526,21 +529,13 @@ document.addEventListener('DOMContentLoaded', function () {
 
             slots.forEach(slot => slot.classList.remove('upcoming'));
             let highlighted = null;
-            // Convert local times once per target, including offset changes overnight.
-            function epoch(day, start) {
-                const wall = Date.parse(day+'T00:00:00Z') + start*1000;
-                let instant = wall;
-                for(let i=0;i<3;i++){
-                    const local = Date.parse(date.format(instant)+'T00:00:00Z') + seconds(clock.format(instant))*1000;
-                    if(local === wall) break;
-                    instant += wall-local;
-                }
-                return instant;
-            }
+            const epoch=cvClock.zone(tz).target;
             let target;
             function tick() {
                 const now = nowAtCity();
-                const current = seconds(clock.format(now));
+                const localTime = clock.format(now);
+                if (screenClock) screenClock.textContent = localTime;
+                const current = seconds(localTime);
                 window.paintPrayerSky(times, current);
                 const index = prayers.findIndex(prayer => prayer.start > current);
                 const focus = fastingTarget(fasting,index);
@@ -582,8 +577,7 @@ document.addEventListener('DOMContentLoaded', function () {
             setTimeout(initHomeCountdown, 60000);
         }
     }
-    initHomeCountdown();
-
+    cvClock.ready.then(initHomeCountdown);
 }); // end DOMContentLoaded
 </script>
 {% endblock %}{# /extra_js #}

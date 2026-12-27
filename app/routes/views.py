@@ -3,7 +3,7 @@ from flask import Blueprint, render_template, request, redirect, url_for, sessio
 from functools import wraps
 from app.services import RamadanService, UserService, PrayerService, get_timezone_for_city, get_daily_content, get_guide_summaries, get_guide_by_slug, get_country_for_city, CITY_DISPLAY_NAME_MAPPING, normalize_city_name
 from app.services.locations import WORLD_CITIES, PROVINCE_CALENDAR, ALL_CANONICAL_CITIES, DISTRICTS, DISTRICT_PARENT
-from app.services.city_cards import card_times, city_groups
+from app.services.city_cards import COUNTRY_GROUPS, COUNTRY_NAME_MAPPING, card_times, city_groups
 from app.services.dini_gunler_service import DiniGunlerService
 from app.services.milli_gunler_service import MilliGunlerService
 from app.models import ContactMessage, DailyContent, Guide
@@ -77,6 +77,46 @@ def ramadan_preview(key):
     response.headers['X-Robots-Tag'] = 'noindex'
     response.cache_control.no_store = True
     return response
+
+
+@views_bp.route('/iftar-haritasi')
+def iftar_haritasi():
+    return render_template('tools/map.html', title='Dünya İftar Haritası')
+
+
+@views_bp.route('/iftar-haritasi/vakitler')
+@cache.cached(timeout=60)
+def iftar_data():
+    from app.services.iftar_map import sunset_rows, POINTS
+    return jsonify(points=sunset_rows(), total=len(POINTS))
+
+
+@views_bp.route('/yakindaki-camiler')
+def camiler():
+    return render_template('tools/map.html', title='Yakınımdaki camiler', mosques=True)
+
+
+@views_bp.route('/zikirmatik')
+def zikirmatik():
+    return render_template('tools/counter.html', title='Zikirmatik')
+
+
+@views_bp.route('/favoriler')
+def favoriler():
+    locations = []
+    for city in ALL_CANONICAL_CITIES:
+        code = get_country_for_city(city)
+        name = CITY_DISPLAY_NAME_MAPPING.get(city, city)
+        if city in DISTRICT_PARENT:
+            name = CITY_DISPLAY_NAME_MAPPING.get(DISTRICT_PARENT[city], DISTRICT_PARENT[city]) + ' › ' + name
+        locations.append(dict(key=city, code=code, name=name, url=location_url(city,code),
+                              country=COUNTRY_NAME_MAPPING[code]))
+    return render_template('tools/favorites.html', title='Favori şehirler', locations=locations)
+
+
+@views_bp.route('/ekran-koruyucu')
+def ekran_koruyucu():
+    return index()
 
 
 @views_bp.route('/')
@@ -195,6 +235,7 @@ def sehir_sayfasi(sehir, il=None):
     description = f"{sehir_adi} ezan vakitleri. {sehir_adi} günlük ezan vakitleri ve aylık imsakiye."
 
     response = make_response(render_template('city/city_page.html',
+                                             favorite_url=location_url(canonical_sehir, country_code),
                            parent=DISTRICT_PARENT.get(canonical_sehir), districts=DISTRICTS, calendar=False,
                                              sehir=canonical_sehir,
                                              country_code=country_code,
@@ -239,7 +280,7 @@ def sehir_secimi():
 def ramazan_nedir():
     og_image_url = url_for(
         'og.og_image',
-        title     = 'Ramazan Nedir?',
+        title     = 'Ramazan Rehberi',
         subtitle  = 'Ramazan ayının önemi, ibadetleri ve fazileti hakkında bilgi edinin.',
         theme     = 'ramadan',
         icon      = r'\udb82\udd79',
@@ -248,7 +289,7 @@ def ramazan_nedir():
         _external = True,
     )
 
-    title       = f"Ramazan Nedir? — Çağrı Vakti" 
+    title       = f"Ramazan Rehberi — Çağrı Vakti"
     description = f"Ramazan ayının önemi, ibadetleri ve fazileti hakkında bilgi edinin."
     return render_template('imsakiye/what_is_ramadan.html', og_image_url=og_image_url, seo_title=title, seo_description=description)
 
@@ -259,7 +300,7 @@ def orucu_bozan_durumlar():
     og_image_url = url_for(
         'og.og_image',
         title     = 'Orucu Bozan Durumlar',
-        subtitle  = 'Hangi durumlar orucu bozar? Detaylı İslami bilgi.',
+        subtitle  = 'Orucu bozan durumlar, kaza, kefaret ve fidye.',
         theme     = 'ramadan-fasting',
         icon      = r'\udb82\udd79',
         prompt    = 'Ramazan Ayı Mübarek Olsun',
@@ -267,8 +308,8 @@ def orucu_bozan_durumlar():
         _external = True,
     )
 
-    title       = f"Orucu Bozan Durumlar — Çağrı Vakti"
-    description = f"Hangi durumlar orucu bozar? Varışca Slami bilgi."
+    title       = f"Oruç Rehberi | Orucu Bozan Durumlar — Çağrı Vakti"
+    description = f"Orucu bozan ve bozmayan durumları örneklerle inceleyin. Kaza, kefaret ve fidye arasındaki farkı öğrenin."
     return render_template('imsakiye/things_that_break_fast.html', og_image_url=og_image_url, seo_title=title, seo_description=description)
 
 
@@ -527,7 +568,7 @@ def sitene_ekle():
 
     return render_template('embed/builder.html',
                            shared_calendars=sorted(PROVINCE_CALENDAR),
-                           city_groups=[('Türkiye', provinces), ('Yurt dışı', sorted(UserService.get_sehirler('INT')))],
+                           city_groups=[('Türkiye', provinces), *((COUNTRY_NAME_MAPPING[code], cities) for code, cities in COUNTRY_GROUPS.items())],
                            districts=DISTRICTS,
                            seo_title=title,
                            seo_description=description,
@@ -562,9 +603,10 @@ def embed_widget(sehir):
     country_code = request.args.get('country') or get_country_for_city(canonical_sehir) or 'TR'
 
     try:
-        vakitler = PrayerService.get_vakitler(canonical_sehir, country_code)
+        local_now = datetime.now(ZoneInfo(get_timezone_for_city(canonical_sehir, country_code)))
+        vakitler = dict(PrayerService.get_vakitler(canonical_sehir, country_code, local_now))
         try:
-            yarin         = (datetime.now() + timedelta(days=1)).strftime('%Y-%m-%d')
+            yarin = (local_now.date() + timedelta(days=1)).isoformat()
             yarin_vakitler = PrayerService.get_vakitler(canonical_sehir, country_code, yarin)
             if yarin_vakitler:
                 vakitler['yarin'] = {'imsak': yarin_vakitler.get('imsak')}
@@ -579,7 +621,7 @@ def embed_widget(sehir):
 
     display_name    = CITY_DISPLAY_NAME_MAPPING.get(canonical_sehir, canonical_sehir.replace('-', ' ').title())
     widget_version  = current_app.config.get('APP_VERSION', '1.0')
-    current_date    = datetime.now().strftime('%Y-%m-%d')
+    current_date    = local_now.date().isoformat()
     version_string  = f"{widget_version}-{canonical_sehir}-{current_date}-{theme}-{bg_color}-{text_color}"
     etag            = hashlib.md5(version_string.encode('utf-8')).hexdigest()
 
@@ -1195,6 +1237,7 @@ def serve_sitemap():
         'views.iletisim', 'views.ilkelerimiz', 'views.lisans',
         'views.bilgi_kosesi_liste', 'views.prime_number',
         'views.under_the_red_sky', 'views.dini_gunler', 'views.milli_gunler',
+        'views.iftar_haritasi', 'views.camiler', 'views.zikirmatik', 'views.ekran_koruyucu',
     ]
     for rule in static_urls:
         pages.append({

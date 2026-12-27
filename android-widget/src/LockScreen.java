@@ -62,23 +62,24 @@ final class LockScreen {
             nm.cancel(ID);
             return;
         }
+        ServerClock.sync(c);
         String city=Widget.city(c);
         String[] f=city.split("\\|");
         try {
             ZoneId zone=ZoneId.of(f[3]);
-            LocalDate today=LocalDate.now(zone);
+            LocalDate today=ServerClock.today(c,zone);
             JSONObject data=Widget.day(c,f,today,false);
             String[] times=new String[6];
             for(int i=0;i<6;i++) times[i]=data.getString(Widget.KEYS[i]);
-            int next=PrayerAlarm.nextIndex(today,times,zone,System.currentTimeMillis());
+            int next=PrayerAlarm.nextIndex(today,times,zone,ServerClock.now(c));
             boolean tomorrow=next==6;
             String time=tomorrow ? Widget.day(c,f,today.plusDays(1),false).getString("imsak") : times[next];
             long at=PrayerAlarm.due(tomorrow?today.plusDays(1):today,time,zone,0);
             long midnight=today.plusDays(1).atStartOfDay(zone).toInstant().toEpochMilli();
             long change=Math.min(midnight,at);
-            long now=System.currentTimeMillis();
+            long now=ServerClock.now(c);
             if(!prefs.getBoolean(KEY,false) || !city.equals(Widget.city(c))) return;
-            Reminders.arm(alarms,Math.max(now+1000,change+500),tick);
+            Reminders.arm(c,alarms,Math.max(now+1000,change+500),tick);
             if(change<=now){nm.cancel(ID);return;}
             PendingIntent open=PendingIntent.getActivity(c,ID,new Intent(c,MainActivity.class)
                 .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP|Intent.FLAG_ACTIVITY_SINGLE_TOP),PendingIntent.FLAG_IMMUTABLE);
@@ -87,7 +88,7 @@ final class LockScreen {
                 .setContentTitle((tomorrow?"Yarın İmsak":Widget.NAMES[next])+" · "+time)
                 .setContentText("Seçili konumda sıradaki vakit")
                 .setVisibility(Notification.VISIBILITY_PUBLIC).setOngoing(true).setOnlyAlertOnce(true)
-                .setWhen(at).setUsesChronometer(true).setChronometerCountDown(true)
+                .setWhen(ServerClock.wall(c,at)).setUsesChronometer(true).setChronometerCountDown(true)
                 .setTimeoutAfter(change-now);
             if(prefs.getBoolean(BRIDGE,false)){
                 long start=intervalStart(c,f,today,zone,times,next);
@@ -97,7 +98,7 @@ final class LockScreen {
                 nm.notify(ID,card.build());
                 // Non-wakeup refreshes keep the actual prayer alarm independent.
                 long refresh=now+Math.max(60000L,Math.min(300000L,(at-start)/100));
-                if(refresh<change) alarms.set(AlarmManager.RTC,refresh,progressTick);
+                if(refresh<change) alarms.set(AlarmManager.ELAPSED_REALTIME,ServerClock.elapsed(c,refresh),progressTick);
                 return;
             }
             // Android 16+ decides whether this same ongoing card can be promoted.
@@ -119,7 +120,7 @@ final class LockScreen {
             nm.cancel(ID);
             Log.w("LockScreen","Vakit kartı hazırlanamadı",error);
             if(prefs.getBoolean(KEY,false))
-                alarms.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP,System.currentTimeMillis()+900000,tick);
+                alarms.setAndAllowWhileIdle(AlarmManager.ELAPSED_REALTIME_WAKEUP,android.os.SystemClock.elapsedRealtime()+900000,tick);
         }
     }
 }

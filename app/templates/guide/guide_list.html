@@ -1,19 +1,33 @@
-{% extends "base.html" %}
-
-{% block title %}Dini Kılavuz ve Bilgi Köşesi | Çağrı Vakti{% endblock %}
-{% block description %}Kadir Gecesi, Teravih Namazı, Oruç ve diğer dini konular hakkında ayrıntılı kılavuzlar ve bilgiler.{% endblock %}
-
-{% block content %}
-<div class="cv-list-page">
-    <header class="cv-list-title">
-        <div>
-            <span class="cv-kicker"><svg class="icon" aria-hidden="true"><use xlink:href="{{ sprite_url }}#fa-book-open-solid"/></svg> Rehberler</span>
-            <h1>Bilgi Köşesi</h1>
+{% extends "guide/_library.html" %}
+{% block heading %}Bilgi Köşesi{% endblock %}
+{% block lead %}Namaz, oruç ve ibadetlerle ilgili yazıları keşfedin. Bir konuyu seçin veya merak ettiğiniz sözcüğü arayın.{% endblock %}
+{% block sources %}{% endblock %}
+{% block reading %}
+    <div class="library-filter" hidden>
+        <input type="search" placeholder="Örneğin abdest, fitre, teravih…" aria-label="Yazılarda ara">
+        <div role="group" aria-label="Konular">
+            <button type="button" data-topic="" aria-pressed="true">Tümü</button>
+            {% for category in (['Vakitler'] + (guides|map(attribute='category')|list))|unique %}
+            <button type="button" data-topic="{{ category }}" aria-pressed="false">{{ get_display_name(category) }}</button>
+            {% endfor %}
         </div>
-    </header>
+        <p role="status"></p>
+    </div>
     <div class="guides-grid">
+        <article class="guide-card" data-topic="Vakitler">
+            <div class="guide-category">Vakitler</div>
+            <h2>İmsak ve güneş arasındaki fark nedir?</h2>
+            <p>İmsak, sabah namazı vaktinin ve orucun başlangıcıdır. Güneş saati ise sabah namazı vaktinin sonunu gösterir. Sahur için ilk sütuna bakın.</p>
+            <div class="guide-footer"><a href="{{ url_for('views.ramazan_nedir') }}">Örnek imsakiyeyi incele →</a></div>
+        </article>
+        <article class="guide-card" data-topic="Vakitler">
+            <div class="guide-category">Vakitler</div>
+            <h2>İki takvim neden farklı saat gösterir?</h2>
+            <p>Önce tarihi ve ilçe seçimini karşılaştırın. Türkiye’de il merkeziyle ilçenin vakitleri farklı olabilir. Yurt dışında saat dilimini ve hesaplama yöntemini de kontrol edin.</p>
+            <div class="guide-footer"><a href="{{ url_for('views.sehir_secimi') }}">İl ve ilçe vakitlerine bak →</a></div>
+        </article>
         {% for guide in guides %}
-        <a href="{{ url_for('views.bilgi_kosesi_detay', slug=guide.slug) }}" class="guide-card">
+        <a href="{{ url_for('views.bilgi_kosesi_detay', slug=guide.slug) }}" class="guide-card" data-topic="{{ guide.category }}">
             <div class="guide-category">
                 <svg class="icon" style="width:14px;height:14px;"><use xlink:href="{{ sprite_url }}#fa-tag-solid"></use></svg>
                 {{ get_display_name(guide.category) }}
@@ -22,10 +36,40 @@
             <p>{{ get_display_name(guide.description if guide.description else "") }}</p>
             <div class="guide-footer">
                 <span class="read-more">Yazıyı oku <svg class="icon" style="width:16px;height:16px;"><use xlink:href="{{ sprite_url }}#fa-chevron-right"></use></svg></span>
-                <span class="update-date">{{ guide.last_updated }}</span>
+                {% if guide.last_updated %}<time datetime="{{ guide.last_updated }}">{{ guide.last_updated.split('-')|reverse|join('.') }}</time>{% endif %}
             </div>
         </a>
         {% endfor %}
     </div>
-</div>
+{% endblock %}
+{% block footer_js %}
+<script>
+(() => {
+    const filter = document.querySelector('.library-filter');
+    const input = filter.querySelector('input');
+    const buttons = filter.querySelectorAll('button');
+    const normalize = s => s.toLocaleLowerCase('tr').replaceAll('ı','i').normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+    const items = Array.from(document.querySelectorAll('.library .guide-card'), card => ({
+        card, text: normalize(card.dataset.topic + ' ' + card.querySelector('h2').textContent + ' ' + card.querySelector('p').textContent)
+    }));
+    let topic = '';
+    function update() {
+        const terms = normalize(input.value.trim()).split(/\s+/);
+        let count = 0;
+        for (const {card,text} of items) {
+            card.hidden = (topic && card.dataset.topic !== topic) || !terms.every(term => text.includes(term));
+            if (!card.hidden) count++;
+        }
+        filter.querySelector('p').textContent = count ? count+' yazı' : 'Yazı bulunamadı. Tüm konuları seçin veya başka bir sözcük deneyin.';
+    }
+    for (const button of buttons) button.addEventListener('click', () => {
+        topic = button.dataset.topic;
+        buttons.forEach(item => item.setAttribute('aria-pressed', String(item === button)));
+        update();
+    });
+    input.addEventListener('input', update);
+    filter.hidden = false;
+    update();
+})();
+</script>
 {% endblock %}

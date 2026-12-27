@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block extra_css %}<link rel="stylesheet" href="{{ url_for('static', filename='ui/library.css', v=app_version) }}">{% endblock %}
+{% block title %}{{ seo_title }}{% endblock %}
+{% block description %}{{ seo_description }}{% endblock %}
+{% block og_title %}{{ seo_title }}{% endblock %}
+{% block og_description %}{{ seo_description }}{% endblock %}
+{% block content %}
+<div class="library cv-list-page">
+    <header class="library-cover">
+        <span class="cv-kicker"><svg class="icon" aria-hidden="true"><use href="{{ sprite_url }}#fa-book-open-solid"/></svg> Çağrı Vakti</span>
+        <h1>{% block heading %}{% endblock %}</h1>
+        <p>{% block lead %}{% endblock %}</p>
+    </header>
+    <nav class="library-nav" aria-label="Rehberler">
+        {% for endpoint, name in [('views.bilgi_kosesi_liste','Bilgi Köşesi'),('views.ramazan_nedir','Ramazan Rehberi'),('views.orucu_bozan_durumlar','Oruç Rehberi')] %}
+        <a href="{{ url_for(endpoint) }}" {% if request.endpoint == endpoint %}aria-current="page"{% endif %}>{{ name }}</a>
+        {% endfor %}
+    </nav>
+    {% block reading %}{% endblock %}
+    {% block sources %}
+    <aside class="library-source">
+        <h2><svg class="icon" aria-hidden="true"><use href="{{ sprite_url }}#fa-link-solid"/></svg> Kaynaklar</h2>
+        <a href="https://kuran.diyanet.gov.tr/tefsir/Bakara-suresi/192/185-ayet-tefsiri">Bakara suresi, 185. ayet ve tefsiri ↗</a>
+        <a href="https://kuran.diyanet.gov.tr/tefsir/Bakara-suresi/194/187-187-ayet-tefsiri">Bakara suresi, 187. ayet ve tefsiri ↗</a>
+        <a href="https://dijital.diyanet.gov.tr/File/Download?id=395&amp;path=oruc_sikca_sorulanlar.pdf">Diyanet · Oruç Sıkça Sorulanlar (PDF) ↗</a>
+    </aside>
+    {% endblock %}
+</div>
+{% endblock %}

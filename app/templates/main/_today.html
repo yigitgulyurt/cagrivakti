@@ -3,6 +3,7 @@
         {% include "_landscape.html" %}
         <div class="cv-copy">
             <div class="cv-date cv-line" id="local-date"></div>
+            {% if request.endpoint == 'views.ekran_koruyucu' %}<time id="screen-clock"></time>{% endif %}
             <h1 id="today-title">
                 <a href="{{ url_for('views.sehir_sayfasi', sehir=sehir, country=country_code) }}" id="active-city-name">{{ get_display_name(sehir) }}</a>
             </h1>
@@ -24,12 +25,26 @@
     <div class="cv-schedule">
         {% for key, title in [('imsak','İmsak'),('gunes','Güneş'),('ogle','Cuma' if is_friday_in_timezone(vakitler.timezone) else 'Öğle'),('ikindi','İkindi'),('aksam','İftar' if ramadan_info.is_ramadan else 'Akşam'),('yatsi','Yatsı')] %}
         <div class="cv-slot" data-prayer="{{ key }}">
-            <span>{{ title }}</span>
+            <div class="cv-time-label">
+                <svg class="cv-time-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                    {% if key in ('imsak','yatsi') %}
+                    <path d="M20 15A9 9 0 0 1 9 4a9 9 0 1 0 11 11Z"/>
+                    {% if key=='imsak' %}<path d="M16 3v6m-3-3h6"/>{% endif %}
+                    {% elif key in ('gunes','aksam') %}
+                    <path d="M2 18h20M5 21h14M6 16a6 6 0 0 1 12 0M12 8V2M3 10l2 2m14 0 2-2"/>
+                    <path d="{{ 'M9 5l3-3 3 3' if key=='gunes' else 'M9 5l3 3 3-3' }}"/>
+                    {% else %}
+                    <circle cx="12" cy="12" r="5"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/>
+                    {% if key=='ikindi' %}<path d="M12 10v2l2 1"/>{% endif %}
+                    {% endif %}
+                </svg><span>{{ title }}</span>
+            </div>
             <strong>{{ vakitler[key] }}</strong>
         </div>
         {% endfor %}
     </div>
     <div class="cv-tools">
+        {% if not preview_key %}<a href="{{ url_for('views.ekran_koruyucu') }}">⛶ Ekran koruyucu</a>{% endif %}
         <a id="city-schedule" href="{{ url_for('views.imsakiye_detay', sehir=sehir, country=country_code) }}"><svg class="icon" aria-hidden="true"><use xlink:href="{{ sprite_url }}#fa-calendar-days-solid"/></svg>Vakit çizelgesi</a>
         {% if ramadan_info.status in ('upcoming', 'active') %}
         <a href="{{ url_for('views.ramazan_nedir') }}"><svg class="icon" aria-hidden="true"><use xlink:href="{{ sprite_url }}#fa-moon"/></svg>

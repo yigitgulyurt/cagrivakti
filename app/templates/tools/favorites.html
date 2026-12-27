@@ -1,0 +1,8 @@
+{% extends "tools/base.html" %}
+{% block intro %}Şehir ve ilçelerinizi yıldızla kaydedin. Favoriler bu cihazda saklanır ve ana sayfada görünür.{% endblock %}
+{% block tool %}
+<input type="search" id="place-search" placeholder="İl, ilçe veya ülke ara" aria-label="Konum ara">
+<p role="status" id="place-count"></p>
+<div id="places"></div>
+<script type="application/json" id="place-data">{{ locations|tojson }}</script>
+{% endblock %}

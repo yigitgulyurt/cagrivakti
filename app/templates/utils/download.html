@@ -48,7 +48,7 @@
 .sample[data-size="1"] .times,.sample[data-size="1"] .place span,.sample[data-size="2"] .place,.sample[data-size="2"] .times{display:none}
 .sample[data-size="4"] strong{font:600 clamp(26px,8vw,39px)/1.15 system-ui;color:white;font-variant-numeric:tabular-nums}
 .sample[data-size="4"] .count{
-    background:url("{{ url_for('static', filename='data/widget-sky.svg') }}") center/100% 100% no-repeat;
+    background:url("{{ url_for('static', filename='data/widget-sky.svg', v=2) }}") center bottom/contain no-repeat;
     min-height:108px;flex-direction:column;justify-content:center;gap:2px;font-size:14px
 }
 .sample[data-size="4"] .times b{font-size:1.22em}

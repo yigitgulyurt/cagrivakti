@@ -1,4 +1,6 @@
 """Native Rainmeter settings. Only predefined city values become bang arguments."""
+from collections import Counter
+from pathlib import Path
 import re
 import json
 import unicodedata
@@ -7,7 +9,12 @@ import unicodedata
 def settings(cities, refresh):
     provinces = {row[2].split(' › ')[0] for row in cities if ' › ' in row[2]}
     codes = {name: code for code, country, name, _ in cities if country == 'TR'}
-    rows = sorted(cities, key=lambda row: (row[1] != 'TR', ' › ' in row[2], row[0]))
+    catalog = Path(__file__).resolve().parents[1] / 'android-widget/assets/countries.txt'
+    countries = dict(line.split('|') for line in catalog.read_text(encoding='utf8').splitlines())
+    order = {code: i for i, code in enumerate(countries)}
+    counts = Counter(row[1] for row in cities)
+    rows = sorted(cities, key=lambda row: (-1 if row[1]=='TR' else order[row[1]], ' › ' in row[2], row[0]))
+    seen = set()
     parts = ["""[Rainmeter]
 Update=400
 AccurateText=1
@@ -72,8 +79,8 @@ DefaultValue=
 Measure=Script
 ScriptFile=#@#Search.lua
 """)
-    button('Find','İl veya ilçe ara...',14,90,260,'[!CommandMeasure Input "Query"]',gold=True)
-    button('Clear','Temizle',280,90,94,'[!SetVariable Query ""][!UpdateMeasure Search]',gold=True)
+    button('Find','Şehir veya ülke ara...',14,90,260,'[!CommandMeasure Input "Query"]',gold=True)
+    button('Clear','Temizle',280,90,94,'[!CommandMeasure Search "Clear()"]',gold=True)
     def fold(value):
         return re.sub('[^a-z0-9]', '', unicodedata.normalize('NFKD',value.lower().replace('ı','i')))
 
@@ -89,7 +96,15 @@ ScriptFile=#@#Search.lua
         province, _, district = display.partition(' › ')
         path = f'ilce/{codes[province]}/{city}' if district else f'sehir/{city}'
         action = save(Sehir=city, Ulke=country, Konum=display, VakitYolu=path)
-        if display in provinces and country == 'TR':
+        if country != 'TR':
+            label = countries[country]
+            if counts[country] > 1 and country not in seen:
+                option(f'{label}  ·  {counts[country]} şehir  ›', label, 'country',
+                       f'[!CommandMeasure Search "Country(\'{country}\')"]')
+                seen.add(country)
+            kind = country if counts[country] > 1 else 'city'
+            option(f'{display} · {country}', f'{display} {city} {label} {country}', kind, action)
+        elif display in provinces:
             option(display+'  ›  İlçeler', display, 'province',
                    f'[!SetVariable Query "{city}"][!UpdateMeasure Search]')
             option(display+' › Merkez', display+' Merkez', 'center', action)

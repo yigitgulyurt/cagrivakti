@@ -1,0 +1,91 @@
+<style>
+body[data-page="ekran_koruyucu"]{overflow:hidden;padding:0}
+body[data-page="ekran_koruyucu"] > :not(main){display:none!important}
+#screen-bar{position:fixed;top:calc(env(safe-area-inset-top) + 10px);right:4vw;display:flex;gap:8px;z-index:2;transition:opacity .3s}
+#screen-bar>*{background:#10212d;color:var(--mint);border-radius:24px;padding:12px 16px;font:600 14px sans-serif;border:1px solid var(--line);cursor:pointer;text-decoration:none}
+#screen-bar.idle:not(:focus-within){opacity:0;pointer-events:none}
+#screen-bar ~ :not(.cv-today),#screen-bar ~ .cv-today :is(.cv-tools,.cv-actions,#fasting-link){display:none}
+#screen-bar ~ .cv-today{position:fixed;inset:0;width:100%;margin:0;display:flex;flex-direction:column;overflow:auto;background:var(--dark)}
+#screen-bar ~ .cv-today .cv-sky{flex:1 0 auto;display:flex;align-items:center;border:0;border-radius:0}
+#screen-bar ~ .cv-today .cv-copy{padding:60px 5vw 28px;width:100%;box-sizing:border-box}
+#screen-bar ~ .cv-today h1{font-size:min(9vw,12vh)}
+#screen-bar ~ .cv-today .cv-next strong{font-size:min(10vw,14vh);text-shadow:0 2px 16px #09151e}
+#screen-bar ~ .cv-today :is(.cv-date,.cv-next,.cv-slot span){font-size:clamp(14px,2vw,32px)}
+#screen-bar ~ .cv-today .cv-schedule{border-radius:0;padding-bottom:max(14px,env(safe-area-inset-bottom))}
+#screen-bar ~ .cv-today .cv-slot strong{font-size:clamp(20px,3.6vw,72px)}
+@media(max-height:500px){
+ #screen-bar ~ .cv-today .cv-schedule{grid-template-columns:repeat(6,1fr);padding:4px}
+ #screen-bar ~ .cv-today .cv-slot{padding:4px 0}
+ #screen-bar ~ .cv-today .cv-copy{padding:20px 4vw}
+}
+#screen-bar>[hidden],#screen-clock{display:none}
+#screen-bar.android ~ .cv-today #screen-clock{
+    display:block;color:var(--mint);font:600 min(8vw,8vh)/1.25 monospace;margin-top:10px
+}
+#screen-bar.android ~ .cv-today{transition:opacity .35s ease}
+#screen-bar.dim ~ .cv-today{opacity:.45}
+#screen-bar button[aria-pressed=true]{color:var(--primary);border-color:currentColor}
+@media(orientation:landscape) and (max-height:540px){
+    #screen-bar.android ~ .cv-today .cv-schedule{grid-template-columns:repeat(6,1fr);padding:4px}
+    #screen-bar.android ~ .cv-today .cv-copy{padding:10px 5vw;max-width:68%}
+    #screen-bar.android ~ .cv-today h1{font-size:min(6vw,10vh);margin:4px 0}
+    #screen-bar.android ~ .cv-today #screen-clock{margin:2px 0;font-size:7vh}
+    #screen-bar.android ~ .cv-today .cv-time-icon{display:none}
+    #screen-bar.android ~ .cv-today .cv-slot{padding:4px 0}
+    #screen-bar.android ~ .cv-today .cv-slot strong{font-size:min(3.6vw,6vh)}
+    #screen-bar.android ~ .cv-today .cv-slot span{font-size:13px}
+}
+</style>
+<div id="screen-bar">
+    <button type="button" id="dim-screen" aria-pressed="false" hidden>☾ Loş</button>
+    <button type="button" id="fullscreen">Tam ekran</button>
+    <a href="/">Çıkış ×</a>
+</div>
+<script>
+(() => {
+    const bar=document.getElementById('screen-bar'), button=document.getElementById('fullscreen');
+    let timer, lock;
+    function reveal(){
+        bar.classList.remove('idle');
+        clearTimeout(timer);
+        timer=setTimeout(()=>bar.classList.add('idle'),5000);
+    }
+    ['pointermove','pointerdown','keydown'].forEach(event=>document.addEventListener(event,reveal));
+    reveal();
+    const android=navigator.userAgent.includes('CagriVaktiAndroid/');
+    const immersive=android && navigator.userAgent.includes('ImmersiveClock/');
+    button.hidden=immersive || !document.fullscreenEnabled;
+    if(android){
+        bar.classList.add('android');
+        const dim=document.getElementById('dim-screen');
+        dim.hidden=false;
+        dim.onclick=()=>{
+            dim.setAttribute('aria-pressed',bar.classList.toggle('dim'));
+            dim.blur();
+            reveal();
+        };
+        bar.querySelector('a').onclick=e=>{
+            e.preventDefault();
+            if(history.length>1) history.back();
+            else location.replace('/');
+        };
+    }
+    button.onclick=async()=>{
+        try {
+            if(document.fullscreenElement) await document.exitFullscreen();
+            else await document.documentElement.requestFullscreen();
+            button.blur();
+        } catch { button.textContent='Tam ekran açılamadı'; }
+    };
+    document.addEventListener('fullscreenchange',()=>button.textContent=document.fullscreenElement?'Küçült':'Tam ekran');
+    if(immersive) return;
+    async function keepAwake(){
+        if(!document.hidden && (!lock || lock.released)) {
+            try { lock=await navigator.wakeLock?.request('screen'); } catch {}
+        }
+    }
+    document.addEventListener('visibilitychange',keepAwake);
+    window.addEventListener('pageshow',keepAwake);
+    window.addEventListener('pagehide',()=>lock?.release());
+})();
+</script>

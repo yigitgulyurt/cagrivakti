@@ -737,7 +737,7 @@
     const KAABA = [21.4224779, 39.8251832];
 
     function logDebug(msg) {
-        const now = new Date().toLocaleTimeString();
+        const now = cvClock.date().toLocaleTimeString();
         debugPanel.innerHTML = `[${now}] ${msg}<br>` + debugPanel.innerHTML;
     }
 

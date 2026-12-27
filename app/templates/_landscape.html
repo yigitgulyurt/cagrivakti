@@ -31,8 +31,8 @@
     const landmark = sky.querySelector('.cv-landmark');
     window.setPrayerLandscape = (city, country) => {
         sky.dataset.city = city;
-        landmark.style.backgroundImage = country === 'TR' && /^[A-Z][a-z]+$/.test(city)
-            ? `url("/static/ui/provinces.svg?v=2#${city}")` : 'none';
+        landmark.style.backgroundImage = country && /^[A-Za-z.-]+$/.test(city)
+            ? `url("/static/ui/${country === 'TR' ? 'provinces.svg?v=2' : 'world-cities.svg?v=1'}#${city}")` : 'none';
     };
     window.setPrayerLandscape(sky.dataset.city, {{ country_code | default('TR', true) | tojson }});
     const sun = sky.querySelector('.cv-sun');

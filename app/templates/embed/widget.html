@@ -2,6 +2,7 @@
 <html lang="tr">
 <head>
     <meta charset="UTF-8">
+    <script>{% include '_clock.js' %}</script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{{ display_name }} Namaz Vakitleri Widget</title>
     <link rel="icon" type="image/png" href="{{ favicon_uri }}">
@@ -385,11 +386,9 @@
 
             const tz = ezanVakitleri.timezone || 'Europe/Istanbul';
             
-            // Yerel saati ve şehir saatini al
-            const now = new Date();
-            const cityNowStr = now.toLocaleString("en-US", {timeZone: tz});
-            const cityNow = new Date(cityNowStr);
-            
+            const cityNow = cvClock.now();
+            const zone = cvClock.zone(tz);
+            const day = zone.day(cityNow);
             let nextVakitName = null;
             let nextVakitTime = null;
             let minDiff = Infinity;
@@ -401,8 +400,7 @@
                 if (!saat || saat === "--:--" || saat.includes('skeleton')) return;
                 
                 const [hours, minutes] = saat.split(":").map(Number);
-                const vakitDate = new Date(cityNow);
-                vakitDate.setHours(hours, minutes, 0, 0);
+                const vakitDate = zone.target(day,hours*3600+minutes*60);
                 
                 // Navbar için en yakın gelecek vakti bul
                 const diffForNavbar = vakitDate - cityNow;
@@ -436,31 +434,10 @@
             // Eğer tüm vakitler geçtiyse (Yatsı sonrası), sonraki vakit yarın İmsak'tır
             const afterIsha = minDiff === Infinity;
             if (afterIsha) {
-                let targetDate = null;
-                let nextImsakTime = null;
-
-                // 1. Öncelik: Yarın verisi varsa onu kullan
-                if (ezanVakitleri.yarin && ezanVakitleri.yarin.imsak) {
-                     nextImsakTime = ezanVakitleri.yarin.imsak;
-                     const [hours, minutes] = nextImsakTime.split(":").map(Number);
-                     targetDate = new Date(cityNow);
-                     targetDate.setHours(hours, minutes, 0, 0);
-                     
-                     // Eğer saat geçmişse (örneğin gece yarısından sonra), bir sonraki günü hedefle
-                     if (targetDate < cityNow) {
-                         targetDate.setDate(targetDate.getDate() + 1);
-                     }
-                } 
-                // 2. Öncelik: Fallback (Yarın verisi yoksa bugünün imsak saatine 1 gün ekle)
-                else if (ezanVakitleri.imsak) {
-                     nextImsakTime = ezanVakitleri.imsak;
-                     const [hours, minutes] = nextImsakTime.split(":").map(Number);
-                     targetDate = new Date(cityNow);
-                     targetDate.setDate(targetDate.getDate() + 1); // Kesinlikle yarın
-                     targetDate.setHours(hours, minutes, 0, 0);
-                }
-
-                if (targetDate) {
+                const nextImsakTime = ezanVakitleri.yarin?.imsak || ezanVakitleri.imsak;
+                if (nextImsakTime && nextImsakTime !== '--:--') {
+                     const [hours,minutes] = nextImsakTime.split(':').map(Number);
+                     const targetDate = zone.target(day,86400+hours*3600+minutes*60);
                      minDiff = targetDate - cityNow;
                      nextVakitName = 'imsak';
                      nextVakitTime = nextImsakTime;
@@ -500,12 +477,7 @@
                 }
 
                 // Render matching city page design
-        const isFriday = (() => {
-            const tz = ezanVakitleri.timezone || 'Europe/Istanbul';
-            const now = new Date();
-            const cityNow = new Date(now.toLocaleString('en-US', { timeZone: tz }));
-            return cityNow.getDay() === 5; // Sunday=0, Friday=5
-        })();
+                const isFriday = zone.friday(day);
             const map = {'imsak': 'İmsak', 'gunes': 'Güneş', 'ogle': isFriday ? 'Cuma' : 'Öğle', 'ikindi': 'İkindi', 'aksam': 'Akşam', 'yatsi': 'Yatsı'};
                 let displayName = map[nextVakitName] || nextVakitName;
 
@@ -528,8 +500,15 @@
             }
         }
 
-        setInterval(updateCountdowns, 1000);
-        updateCountdowns();
+        cvClock.ready.then(()=>{
+            const zone = new Intl.DateTimeFormat('sv-SE',{timeZone:ezanVakitleri.timezone || 'Europe/Istanbul'});
+            const day = zone.format(cvClock.now());
+            updateCountdowns();
+            setInterval(()=>{
+                if(zone.format(cvClock.now())!==day) location.reload();
+                else updateCountdowns();
+            },1000);
+        });
     </script>
 </body>
 </html>

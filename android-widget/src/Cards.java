@@ -29,7 +29,8 @@ public class Cards extends AppWidgetProvider {
 
     static synchronized JSONObject data(Context c) throws Exception {
         SharedPreferences prefs=c.getSharedPreferences(CACHE,0);
-        String day=LocalDate.now(ZoneId.of("Europe/Istanbul")).toString();
+        ServerClock.sync(c);
+        String day=ServerClock.today(c,ZoneId.of("Europe/Istanbul")).toString();
         if(day.equals(prefs.getString("day",""))) return new JSONObject(prefs.getString("feed","{}"));
         JSONObject feed=Feed.get("android-cards");
         prefs.edit().putString("day",feed.getString("day")).putString("feed",feed.toString()).apply();

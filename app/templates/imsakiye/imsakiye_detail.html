@@ -583,6 +583,7 @@
 
     const loadingRow = document.querySelector('#imsakiye-body tr').cloneNode(true);
     async function fetchVakitler() {
+        await cvClock.ready;
         const body = document.getElementById('imsakiye-body');
         const error = document.getElementById('error-message');
         const tableContainer = document.getElementById('imsakiye-table-container');
@@ -593,7 +594,7 @@
         pendingRequest = request;
         const timeout = setTimeout(() => request.abort(), 15000);
         body.setAttribute('aria-busy','true');
-        const today = cityDate.format();
+        const today = cityDate.format(cvClock.now());
         const useTodayYear = current_year === Number(today.slice(0, 4));
         const lastWeek = currentTab === 'haftalik' && useTodayYear && today.slice(5, 7) === '12';
         const rowCount = lastWeek ? Math.min(7, 32 - Number(today.slice(8))) : 7;
@@ -671,7 +672,7 @@
         const days = ['Pazar', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi'];
         const months = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
 
-        const today = cityDate.format();
+        const today = cityDate.format(cvClock.now());
         const isRamadanTab = currentTab === 'ramazan';
         vakitler.forEach((v, index) => {
             const date = new Date(v.tarih + 'T12:00:00');

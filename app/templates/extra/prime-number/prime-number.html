@@ -935,7 +935,7 @@ function pgCopy() {
 /* ── Tarih ── */
 document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('pg-today').textContent =
-    new Date().toLocaleDateString('tr-TR', { weekday:'long', year:'numeric', month:'long', day:'numeric' });
+    cvClock.date().toLocaleDateString('tr-TR', { weekday:'long', year:'numeric', month:'long', day:'numeric' });
 });
 
 /* ── Loader ── */

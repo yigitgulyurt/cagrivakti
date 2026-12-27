@@ -548,11 +548,15 @@
                     <label class="form-label" for="city-select">İl veya şehir</label>
                     <select id="city-select" class="form-control">
                         {% for label, cities in city_groups %}
+                        {% if cities|length == 1 %}
+                        <option value="{{ cities[0] }}">{{ get_display_name(cities[0]) }} · {{ label }}</option>
+                        {% else %}
                         <optgroup label="{{ label }}">
                             {% for city in cities %}
                             <option value="{{ city }}" {% if city == 'Istanbul' %}selected{% endif %}>{{ get_display_name(city) }}</option>
                             {% endfor %}
                         </optgroup>
+                        {% endif %}
                         {% endfor %}
                     </select>
                 </div>

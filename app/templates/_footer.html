@@ -38,7 +38,7 @@
             </details>
             <details open>
                 <summary>Şehirler</summary>
-                {% for city in ['Istanbul','Ankara','Izmir','Antalya','Trabzon','Erzurum','Diyarbakir'] %}
+                {% for city in ['Istanbul','Ankara','Izmir','Antalya','Trabzon'] %}
                 <a href="{{ url_for('views.sehir_sayfasi', sehir=city, country='TR') }}">{{ get_display_name(city) }}</a>
                 {% endfor %}
             </details>

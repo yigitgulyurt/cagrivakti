@@ -23,14 +23,46 @@ REGIONS = {
 }
 
 COUNTRIES = {city: get_country_for_city(city) for city in ALL_CANONICAL_CITIES}
+def _alphabetical(name):
+    alphabet = " abcçdefgğhıijklmnoöpqrsştuüvwxyz"
+    return tuple(alphabet.find(c) for c in name.replace("İ", "i").replace("I", "ı").lower())
+
+
 INTERNATIONAL = sorted(
     (city for city, code in COUNTRIES.items() if code != "TR"),
-    key=lambda city: (COUNTRY_NAME_MAPPING[COUNTRIES[city]], CITY_DISPLAY_NAME_MAPPING[city]),
+    key=lambda city: (_alphabetical(COUNTRY_NAME_MAPPING[COUNTRIES[city]]),
+                      _alphabetical(CITY_DISPLAY_NAME_MAPPING[city])),
 )
+COUNTRY_GROUPS = {}
+for city in INTERNATIONAL:
+    COUNTRY_GROUPS.setdefault(COUNTRIES[city], []).append(city)
+
+
+# Keep the full country index for dropdown menus. Only split the card grid.
+# Keys refer to the catalogue (Nur-Sultan is the stable key for Astana).
+CAPITAL_CARDS = frozenset("""
+Berlin Washington Canberra Baku Porto-Novo Abu-Dhabi London Sucre La-Paz Brasilia
+Gitega Beijing Ciudad-de-la-Paz Lobamba Mbabane Rabat Yamoussoukro East-Jerusalem
+Bloemfontein Cape-Town Pretoria New-Delhi Amsterdam Baghdad Tehran Madrid Bern Rome
+Ottawa Nur-Sultan Cairo Naypyidaw Abuja Tashkent Islamabad Moscow
+Sri-Jayewardenepura-Kotte Colombo Damascus Riyadh Sanaa Wellington
+""".split())
+
+
+def international_cards():
+    for code, cities in COUNTRY_GROUPS.items():
+        others = []
+        for city in cities:
+            if city in CAPITAL_CARDS:
+                yield code, [city]
+            else:
+                others.append(city)
+        if others:
+            yield code, others
 
 
 def city_groups():
-    return dict(districts=DISTRICTS, featured=FEATURED, regions=REGIONS, international=INTERNATIONAL,
+    return dict(districts=DISTRICTS, featured=FEATURED, regions=REGIONS, country_groups=list(international_cards()),
                 countries=COUNTRIES, country_names=COUNTRY_NAME_MAPPING)
 
 

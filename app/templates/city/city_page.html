@@ -85,7 +85,7 @@
         {% include "_landscape.html" %}
         <div>
             <div class="cv-kicker">Namaz vakitleri</div>
-            <h1>{{ get_display_name(sehir) }}</h1>
+            <h1>{{ get_display_name(sehir) }} <button type="button" class="fav-star" data-key="{{ sehir }}" data-code="{{ country_code }}" data-name="{{ get_display_name(sehir) }}" data-url="{{ favorite_url }}" aria-label="Favorilere ekle">☆</button></h1>
             <div id="cv-city-date" class="cv-line"></div>
         </div>
         <div class="header-buttons">
@@ -534,12 +534,7 @@ function msToHMS(ms) {
 
 /** Return the city-local date as "YYYY-MM-DD". */
 function getCityDateStr(tz) {
-    const d = new Date(new Date().toLocaleString('en-US', { timeZone: tz }));
-    return [
-        d.getFullYear(),
-        String(d.getMonth() + 1).padStart(2, '0'),
-        String(d.getDate()).padStart(2, '0'),
-    ].join('-');
+    return cvClock.zone(tz).day(cvClock.now());
 }
 
 
@@ -557,7 +552,7 @@ async function ezanVakitleriniYukle() {
     }
 
     try {
-        const res  = await fetch(`/api/cagri_vakitleri?v=${app_version}&sehir=${mevcutSehir}&ulke=${mevcutUlke}`);
+        const res  = await fetch(`/api/cagri_vakitleri?v=${app_version}&sehir=${mevcutSehir}&ulke=${mevcutUlke}&tarih=${getCityDateStr(_tz)}`);
         const data = await res.json();
 
         if (data.durum === 'basarili' && data.data?.vakitler) {
@@ -596,24 +591,16 @@ async function dailyContentYukle() {
 /* ================================================================
    Countdown engine  (called every second via setInterval)
    ================================================================ */
-const isFriday = (() => {
-            const tz = ezanVakitleri.timezone || 'Europe/Istanbul';
-            const now = new Date();
-            const cityNow = new Date(now.toLocaleString('en-US', { timeZone: tz }));
-            return cityNow.getDay() === 5; // Sunday=0, Friday=5
-        })();
-        const VAKIT_NAME_MAP = {
-            imsak: 'İmsak', gunes: 'Güneş', ogle: isFriday ? 'Cuma' : 'Öğle',
-            ikindi: 'İkindi', aksam: 'Akşam', yatsi: 'Yatsı',
-        };
-
 function updateCountdowns() {
     if (!ezanVakitleri) return;
-
-    const tz      = ezanVakitleri.timezone || 'Europe/Istanbul';
-    const cityNow = new Date(new Date().toLocaleString('en-US', { timeZone: tz }));
-
-    window.paintPrayerSky(ezanVakitleri, cityNow.getHours()*3600 + cityNow.getMinutes()*60);
+    const zone = cvClock.zone(ezanVakitleri.timezone || 'Europe/Istanbul');
+    const cityNow = cvClock.now();
+    const day = zone.day(cityNow);
+    const VAKIT_NAME_MAP = {
+        imsak: 'İmsak', gunes: 'Güneş', ogle: zone.friday(day) ? 'Cuma' : 'Öğle',
+        ikindi: 'İkindi', aksam: 'Akşam', yatsi: 'Yatsı',
+    };
+    window.paintPrayerSky(ezanVakitleri, zone.seconds(cityNow));
     let nextVakitId   = null;
     let nextVakitTime = null;
     let minDiff       = Infinity;
@@ -622,8 +609,7 @@ function updateCountdowns() {
         const value = ezanVakitleri[id];
         if (!/^([01]?\d|2[0-3]):[0-5]\d$/.test(value)) return NaN;
         const [hour, minute] = value.split(':').map(Number);
-        const date = new Date(cityNow);
-        return date.setHours(hour, minute, 0, 0);
+        return zone.target(day,hour*3600+minute*60);
     });
     // Today's Yatsı card refers to tonight, not the ongoing prayer before dawn.
     document.getElementById('night-prayer-note').hidden = !(cityNow < starts[0]);
@@ -673,27 +659,16 @@ function updateCountdowns() {
 
         const [tH, tM]      = tomorrowImsak.split(':').map(Number);
 
-        let targetDate = new Date(cityNow);
-        targetDate.setHours(tH, tM, 0, 0);
+        const targetDate=zone.target(day,86400+tH*3600+tM*60);
+        minDiff       = targetDate - cityNow;
+        nextVakitId   = 'imsak';
+        nextVakitTime = tomorrowImsak;
 
-        // Push to tomorrow if Isha has passed but we are still pre-midnight
-        const [yH, yM]  = ezanVakitleri['yatsi'].split(':').map(Number);
-        const yatsiDate = new Date(cityNow);
-        yatsiDate.setHours(yH, yM, 0, 0);
-
-        if (cityNow >= yatsiDate) {
-            if (targetDate < cityNow) targetDate.setDate(targetDate.getDate() + 1);
-
-            minDiff       = targetDate - cityNow;
-            nextVakitId   = 'imsak';
-            nextVakitTime = tomorrowImsak;
-
-            if (imsakEl)    imsakEl.textContent    = tomorrowImsak;
-            if (imsakCdEl) {
-                imsakCdEl.textContent          = msToHMS(minDiff);
-                imsakCdEl.style.color           = '';
-                imsakCdEl.style.backgroundColor = '';
-            }
+        if (imsakEl)    imsakEl.textContent    = tomorrowImsak;
+        if (imsakCdEl) {
+            imsakCdEl.textContent          = msToHMS(minDiff);
+            imsakCdEl.style.color           = '';
+            imsakCdEl.style.backgroundColor = '';
         }
     }
 
@@ -733,10 +708,11 @@ function updateCountdowns() {
    Initialisation
    ================================================================ */
 document.addEventListener('DOMContentLoaded', async function () {
+    await cvClock.ready;
     function showCityDate() {
         document.getElementById('cv-city-date').textContent = new Intl.DateTimeFormat('tr-TR', {
             weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: _tz
-        }).format(new Date());
+        }).format(cvClock.date());
     }
     showCityDate();
     updateCountdowns();
@@ -815,7 +791,7 @@ document.addEventListener('DOMContentLoaded', async function () {
         message.textContent = 'Görsel hazırlanıyor…';
         const timer = setTimeout(()=>request.abort(),15000);
         try {
-            const date = new Date().toLocaleDateString('tr-TR', {
+            const date = cvClock.date().toLocaleDateString('tr-TR', {
                 timeZone:_tz, day:'numeric',month:'long',year:'numeric',weekday:'long'
             });
             if (!VAKIT_IDS.every(k=>/^\d{1,2}:\d{2}$/.test(ezanVakitleri?.[k]))) {
@@ -901,7 +877,7 @@ function checkLaylatAlQadr() {
     if (!aksam || !imsak) return;
 
     const tz      = ezanVakitleri.timezone || 'Europe/Istanbul';
-    const cityNow = new Date(new Date().toLocaleString('en-US', { timeZone: tz }));
+    const cityNow = new Date(cvClock.date().toLocaleString('en-US', { timeZone: tz }));
 
     const [ah, am]  = aksam.split(':').map(Number);
     const aksamDate = new Date(cityNow);
