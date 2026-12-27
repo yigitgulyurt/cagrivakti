@@ -5,6 +5,9 @@ import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
 import android.webkit.*;
+import android.view.View;
+import android.view.WindowInsets;
+import android.view.WindowInsetsController;
 import android.widget.*;
 import static android.Manifest.permission.*;
 import static android.content.pm.PackageManager.PERMISSION_GRANTED;
@@ -12,7 +15,40 @@ import static android.content.pm.PackageManager.PERMISSION_GRANTED;
 public class MainActivity extends Activity {
     static final String SITE = "https://cagrivakti.com.tr";
     WebView web;
-    LinearLayout updateBanner;
+    LinearLayout updateBanner, controls;
+    boolean screenMode;
+    static final String SCREEN_PATH = "/ekran-koruyucu";
+
+    void applyScreenMode(boolean active) {
+        controls.setVisibility(active ? View.GONE : View.VISIBLE);
+        web.setKeepScreenOn(active);
+        View decor = getWindow().getDecorView();
+        if (android.os.Build.VERSION.SDK_INT >= 30) {
+            WindowInsetsController bars = getWindow().getInsetsController();
+            if (bars == null) return;
+            if (active) {
+                bars.setSystemBarsBehavior(WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
+                bars.hide(WindowInsets.Type.systemBars());
+            } else {
+                bars.setSystemBarsBehavior(WindowInsetsController.BEHAVIOR_DEFAULT);
+                bars.show(WindowInsets.Type.systemBars());
+            }
+        } else {
+            decor.setSystemUiVisibility(active ? View.SYSTEM_UI_FLAG_FULLSCREEN |
+                View.SYSTEM_UI_FLAG_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
+                : View.SYSTEM_UI_FLAG_VISIBLE);
+        }
+    }
+
+    @Override public void onWindowFocusChanged(boolean focused) {
+        super.onWindowFocusChanged(focused);
+        if (focused && screenMode) applyScreenMode(true);
+    }
+
+    @Override protected void onPause() {
+        web.setKeepScreenOn(false);
+        super.onPause();
+    }
     String origin;
     GeolocationPermissions.Callback location;
     PermissionRequest camera;
@@ -71,7 +107,13 @@ public class MainActivity extends Activity {
     }
 
     void selectPage(String url) {
-        String path=Uri.parse(url).getPath();
+        Uri uri=Uri.parse(url);
+        String path=uri.getPath();
+        boolean active=local(uri) && SCREEN_PATH.equals(path);
+        if (active != screenMode) {
+            screenMode=active;
+            applyScreenMode(active);
+        }
         if (path==null) path="";
         highlight(path.equals("/") ? 0 : path.contains("/imsakiye") ? 2 :
             path.startsWith("/kible-pusulasi") ? 3 :
@@ -88,6 +130,7 @@ public class MainActivity extends Activity {
         });
         Panels.row(box,"Vakit bildirimleri",()->{menu.dismiss(); Reminders.settings(this,false);});
         Panels.row(box,"Kilit ekranı ve LiveBridge",()->{menu.dismiss(); Reminders.settings(this,true);});
+        Panels.row(box,"Ekran koruyucu",()->{menu.dismiss(); web.loadUrl(SITE+SCREEN_PATH);});
         Panels.text(box,"UYGULAMA",12,Panels.MINT);
         Panels.row(box,"Widget’lar",()->{menu.dismiss(); Settings.widgets(this);});
         if(android.os.Build.VERSION.SDK_INT>=33)
@@ -117,7 +160,9 @@ public class MainActivity extends Activity {
         updateBanner.setVisibility(android.view.View.GONE);
         web = new WebView(this);
         root.addView(web,new LinearLayout.LayoutParams(-1,0,1));
-        root.addView(updateBanner,-1,-2);
+        controls = new LinearLayout(this);
+        controls.setOrientation(LinearLayout.VERTICAL);
+        controls.addView(updateBanner,-1,-2);
         LinearLayout bar = new LinearLayout(this);
         bar.setBackgroundColor(0xff0b1d28);
         bar.setPadding(dp(6),dp(4),dp(6),dp(4));
@@ -127,7 +172,8 @@ public class MainActivity extends Activity {
         addTab(bar,3,"Kıble",R.drawable.tab_compass,"/kible-pusulasi");
         addTab(bar,4,"Diğer",R.drawable.tab_more,null);
         highlight(-1);
-        root.addView(bar,-1,-2);
+        controls.addView(bar,-1,-2);
+        root.addView(controls,-1,-2);
         setContentView(root);
 
         WebSettings s = web.getSettings();
@@ -136,7 +182,7 @@ public class MainActivity extends Activity {
         s.setAllowFileAccess(false);
         s.setAllowContentAccess(false);
         s.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
-        s.setUserAgentString(s.getUserAgentString()+" CagriVaktiAndroid/1.31");
+        s.setUserAgentString(s.getUserAgentString()+" CagriVaktiAndroid/1.33 ImmersiveClock/1");
         web.setDownloadListener((url,ua,name,type,size) -> external(Uri.parse(url)));
         web.setWebViewClient(new WebViewClient() {
             @Override public void doUpdateVisitedHistory(WebView view,String url,boolean reload) {
@@ -198,6 +244,7 @@ public class MainActivity extends Activity {
 
     @Override protected void onResume(){
         super.onResume();
+        if (screenMode) applyScreenMode(true);
         android.content.SharedPreferences prefs=getSharedPreferences("prefs",0);
         if(prefs.getInt("mask",0)!=0 || prefs.getBoolean(LockScreen.KEY,false)) Reminders.refresh(this);
         Updates.check(this,updateBanner);
@@ -224,6 +271,7 @@ public class MainActivity extends Activity {
     }
     @Override public void onBackPressed() {
         if (web.canGoBack()) web.goBack();
+        else if (screenMode) web.loadUrl(SITE+"/");
         else super.onBackPressed();
     }
     @Override protected void onDestroy() {

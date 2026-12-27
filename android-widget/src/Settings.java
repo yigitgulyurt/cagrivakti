@@ -30,7 +30,7 @@ public class Settings extends Activity {
         title.setTextColor(0xffffd18a);
         box.addView(title);
         TextView help = new TextView(this);
-        help.setText("Widget, bildirimler ve kilit ekranı için il veya ilçe seçin.");
+        help.setText("Widget, bildirimler ve kilit ekranı için şehir veya ilçe seçin.");
         help.setPadding(0,dp(12),0,dp(12));
         help.setTextColor(0xffc9dbe2);
         box.addView(help);
@@ -90,26 +90,21 @@ public class Settings extends Activity {
 
     static void addPicker(Activity activity,LinearLayout box,TextView help,java.util.function.Consumer<String> choose){
         EditText search = new EditText(activity);
-        search.setHint("İl, ilçe veya şehir ara");
+        search.setHint("İl, ilçe, şehir veya ülke ara");
         search.setSingleLine();
         Panels.style(search,false);
         search.setHintTextColor(Panels.MUTED);
         box.addView(search);
         ListView list = new ListView(activity);
         box.addView(list,new LinearLayout.LayoutParams(-1,0,1));
-        Map<String,String> cities = new LinkedHashMap<>();
-        Map<String,List<String>> districts = new HashMap<>();
-        try (BufferedReader reader = new BufferedReader(new InputStreamReader(activity.getAssets().open("cities.txt"),"UTF-8"))) {
-            String line;
-            while ((line=reader.readLine())!=null) {
-                String[] f=line.split("\\|");
-                String name=f[2]+" · "+f[1];
-                cities.put(name,line);
-                int sep=f[2].indexOf(" › ");
-                if(sep>=0) districts.computeIfAbsent(f[2].substring(0,sep)+" · "+f[1],
-                        ignored -> new ArrayList<>()).add(name);
-            }
-        } catch(IOException ex) { help.setText("Şehirler okunamadı."); }
+        final CityPicker picker;
+        try (BufferedReader labels = new BufferedReader(new InputStreamReader(activity.getAssets().open("countries.txt"),"UTF-8"));
+             BufferedReader rows = new BufferedReader(new InputStreamReader(activity.getAssets().open("cities.txt"),"UTF-8"))) {
+            picker=new CityPicker(labels,rows);
+        } catch(IOException ex) { help.setText("Şehirler okunamadı."); return; }
+        Map<String,String> cities=picker.cities;
+        final int[] previous={0,0};
+        final String back="‹  Tüm konumlar";
         ArrayAdapter<String> adapter = new ArrayAdapter<>(activity,android.R.layout.simple_list_item_1,new ArrayList<>());
         list.setDivider(new android.graphics.drawable.ColorDrawable(0xff203743));
         list.setDividerHeight(1);
@@ -118,18 +113,30 @@ public class Settings extends Activity {
             public void beforeTextChanged(CharSequence s,int start,int count,int after){}
             public void onTextChanged(CharSequence s,int start,int before,int count){}
             public void afterTextChanged(android.text.Editable text){
-                String q=normalize(text.toString().trim());
                 adapter.clear();
-                for(String name:cities.keySet()) {
-                    if(q.isEmpty() && name.contains(" › ")) continue;
-                    if(normalize(name).contains(q)) adapter.add(name);
-                }
+                adapter.addAll(picker.results(text.toString()));
+                list.setSelection(0);
             }
         });
         search.setText("");
         list.setOnItemClickListener((parent,v,pos,id)->{
             String name=adapter.getItem(pos);
-            List<String> children=districts.get(name);
+            if (back.equals(name)) {
+                adapter.clear();
+                adapter.addAll(picker.root);
+                list.setSelectionFromTop(previous[0],previous[1]);
+                return;
+            }
+            if (picker.groups.containsKey(name)) {
+                previous[0]=list.getFirstVisiblePosition();
+                previous[1]=list.getChildAt(0).getTop();
+                adapter.clear();
+                adapter.add(back);
+                adapter.addAll(picker.groups.get(name));
+                list.setSelection(0);
+                return;
+            }
+            List<String> children=picker.districts.get(name);
             if(children==null){
                 choose.accept(cities.get(name));
                 return;
@@ -155,9 +162,5 @@ public class Settings extends Activity {
         sendBroadcast(new Intent(this,Widget.class).setAction("city"));
         Reminders.refresh(this);
         Toast.makeText(this,"Konum kaydedildi",Toast.LENGTH_SHORT).show();
-    }
-    static String normalize(String s){
-        return java.text.Normalizer.normalize(s.toLowerCase(Locale.ROOT),java.text.Normalizer.Form.NFD)
-                .replaceAll("\\p{M}","").replace('ı','i').replaceAll("[^a-z0-9]", "");
     }
 }
