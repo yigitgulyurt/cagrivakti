@@ -1,5 +1,5 @@
 from app.services.imsakiye import complete_schedule
-from app.services.locations import CITY_ALIAS_MAPPING
+from app.services.locations import CITY_ALIAS_MAPPING, ALL_CANONICAL_CITIES
 from flask import Blueprint, jsonify, request, current_app, abort, render_template
 import logging
 import time
@@ -291,6 +291,27 @@ def sonraki_vakti_getir():
         return jsonify({"error": "Gecersiz karakter iceren sehir veya ulke kodu"}), 400
     result = PrayerService.get_next_vakit(sehir, country_code)
     return jsonify(result)
+
+@api_bp.route('/rainmeter-vakitler')
+def rainmeter_schedule():
+    city = request.args.get('sehir', '')
+    country = request.args.get('ulke', '')
+    if city not in ALL_CANONICAL_CITIES or country != get_country_for_city(city):
+        abort(404)
+    zone = ZoneInfo(get_timezone_for_city(city, country))
+    today = datetime.now(zone).date()
+    events = []
+    for day in (today, today + timedelta(days=1)):
+        times = PrayerService.get_vakitler(city, country, day.isoformat()) or {}
+        for index, key in enumerate(('imsak', 'gunes', 'ogle', 'ikindi', 'aksam', 'yatsi'), 1):
+            value = times.get(key) or ''
+            if re.fullmatch(r'(?:[01]\d|2[0-3]):[0-5]\d', value):
+                instant = datetime.combine(day, datetime.strptime(value, '%H:%M').time(), zone)
+                events.append(f'{int(instant.timestamp())},{index},{value};')
+    return current_app.response_class(
+        f'{int(time.time())};' + ''.join(events), mimetype='text/plain',
+        headers={'Cache-Control': 'no-store'}, status=200 if events else 503)
+
 
 @api_bp.route('/rainmeter-release.json')
 def rainmeter_package():

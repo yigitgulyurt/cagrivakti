@@ -30,17 +30,36 @@ body[data-page] .navbar .nav-toggle {
 body[data-page] .navbar .nav-toggle:is(:hover,[aria-expanded=true]) {background:#213945;color:var(--primary)}
 body[data-page] .navbar .nav-links {
     display:none; position:absolute; top:calc(100% + 8px); right:max(5vw,(100vw - 1200px)/2);
-    grid-template-columns:1fr 1fr; gap:4px; padding:12px; width:min(460px,94vw); height:auto;
+    box-sizing:border-box; padding:14px; width:min(418px,94vw); height:auto;
+    overscroll-behavior:contain; scrollbar-width:thin; scrollbar-color:#456675 transparent;
     max-height:calc(100dvh - 94px); overflow:auto; background:#102531;
     border:1px solid #ffffff26; border-radius:18px; box-shadow:0 22px 56px #0007;
 }
-body[data-page] .navbar .nav-links.active { display:grid }
+body[data-page] .navbar .nav-links.active { display:block }
 body[data-page] .navbar .nav-link {
     font-size:14px; padding:12px; border:0; border-radius:10px;
     width:100%; line-height:1.45; color:var(--text); font-weight:550;
+    display:flex;gap:10px;align-items:center;text-decoration:none;box-sizing:border-box;white-space:normal;
+    min-height:44px;text-align:left;
 }
 .navbar .nav-link::after { display:none }
 .navbar .nav-link:hover { background:var(--hover-color) }
+#navLinks .menu-shortcuts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:12px}
+#navLinks .menu-shortcuts a{background:#193541;border:1px solid #90e7d418}
+#navLinks .icon{width:18px;height:18px;flex:none;fill:currentColor;color:var(--mint)}
+#navLinks summary{display:flex;align-items:center;gap:12px;padding:0 12px;min-height:52px;list-style:none;cursor:pointer;color:var(--text);font-size:14px;font-weight:650;border-radius:10px}
+#navLinks summary::-webkit-details-marker{display:none}
+#navLinks summary::after{content:"";width:7px;height:7px;flex:none;border:solid var(--gray);border-width:0 2px 2px 0;transform:rotate(45deg);margin:-4px 4px 0 auto}
+#navLinks details[open] summary::after{transform:rotate(225deg);margin-top:4px}
+#navLinks details+details{border-top:1px solid var(--line)}
+#navLinks details[open] summary,#navLinks .menu-install a,#navLinks a[aria-current]{color:var(--primary)}
+#navLinks details:has([aria-current]) summary .icon,#navLinks .menu-install .icon{color:var(--primary)}
+#navLinks .menu-items{border-left:1px solid #8adecb47;margin:0 0 10px 21px;padding-left:8px}
+#navLinks .menu-items a{color:#d0dfe7}
+#navLinks .menu-items .nav-link-ataturk{color:#ff8585}
+#navLinks .menu-install a{margin-top:10px;justify-content:center;background:#ffd18a0e;border:1px solid #ffd18a45}
+#navLinks :is(summary,a):hover,#navLinks a[aria-current]{background:#21414e}
+#navLinks :focus-visible{outline-offset:-2px}
 #navbar-vakit-countdown > div {animation:none!important}
 @media(max-width:1100px){
     .cv-countdown-slot { display:contents }
@@ -54,7 +73,7 @@ body[data-page] .navbar .nav-link {
     body[data-page] .nav-brand {font-size:17px; gap:7px}
     .navbar .nav-brand .icon { width:23px; height:23px }
     body[data-page] .navbar .nav-links { right:3vw }
-    body[data-page] .navbar .nav-link { padding:10px 7px; font-size:13px }
+    body[data-page] .navbar .nav-links {max-height:calc(100dvh - 152px - env(safe-area-inset-bottom));padding:10px}
     #navbar-vakit-countdown > span { display:none }
     #navbar-vakit-countdown {font-size:11px!important;gap:3px!important}
 }

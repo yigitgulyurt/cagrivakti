@@ -87,6 +87,7 @@
             <div class="cv-kicker">Namaz vakitleri</div>
             <h1>{{ get_display_name(sehir) }} <button type="button" class="fav-star" data-key="{{ sehir }}" data-code="{{ country_code }}" data-name="{{ get_display_name(sehir) }}" data-url="{{ favorite_url }}" aria-label="Favorilere ekle">☆</button></h1>
             <div id="cv-city-date" class="cv-line"></div>
+            {% include '_weather.html' %}
         </div>
         <div class="header-buttons">
             <button type="button" class="btn btn-secondary"
@@ -761,7 +762,33 @@ document.addEventListener('DOMContentLoaded', async function () {
     const alternative = shareDialog.querySelector('[data-alternative]');
     const linkField = alternative.querySelector('input');
     const hint = alternative.querySelector('p');
-    linkField.value = location.origin+location.pathname;
+    linkField.value = location.origin+location.pathname+location.search;
+    function shareText() {
+        const now=cvClock.now(), zone=cvClock.zone(_tz), date=zone.day(now);
+        const names=['İmsak','Güneş',zone.friday(date)?'Cuma':'Öğle','İkindi','Akşam','Yatsı'];
+        const lines=VAKIT_IDS.map((id,i)=>names[i]+' · '+ezanVakitleri[id]);
+        const next=VAKIT_IDS.findIndex(id=>{
+            const [h,m]=ezanVakitleri[id].split(':').map(Number);
+            return h*3600+m*60>zone.seconds(now);
+        });
+        if(next>=0) lines[next]='→ '+lines[next];
+        if(next<0 && ezanVakitleri.yarin?.imsak) lines.push('→ Yarın imsak · '+ezanVakitleri.yarin.imsak);
+        return [shareTitle,...lines,linkField.value].join('\n');
+    }
+    const copyText=shareDialog.querySelector('[data-text]');
+    const manual=alternative.querySelector('textarea');
+    copyText.onclick=async()=>{
+        const text=shareText();
+        try {
+            await navigator.clipboard.writeText(text);
+            copyText.textContent='Kopyalandı ✓';
+        } catch {
+            alternative.hidden=manual.hidden=false;
+            manual.value=text;
+            manual.select();
+            hint.textContent='Seçili metni kopyalayabilirsiniz.';
+        }
+    };
     alternative.querySelector('[data-copy]').onclick=async()=>{
         try {
             await navigator.clipboard.writeText(linkField.value);
@@ -771,10 +798,12 @@ document.addEventListener('DOMContentLoaded', async function () {
             hint.textContent='Seçili bağlantıyı basılı tutarak kopyalayabilirsiniz.';
         }
     };
-    const place = {{ get_display_name(sehir)|tojson }};
+    const place = {{ ((get_display_name(parent) ~ ' › ') if parent else '')|tojson }} + {{ get_display_name(sehir)|tojson }};
     let request, file, imageUrl, shareTitle;
 
     function clearShare() {
+        copyText.disabled=manual.hidden=true;
+        copyText.textContent='Metin kopyala';
         request?.abort();
         if (imageUrl) URL.revokeObjectURL(imageUrl);
         imageUrl = file = null;
@@ -784,6 +813,24 @@ document.addEventListener('DOMContentLoaded', async function () {
         download.disabled = send.disabled = true;
     }
 
+    async function withLandmark(blob) {
+        const city = {{ (parent or sehir)|tojson }};
+        const sheet = mevcutUlke === 'TR' ? 'provinces.svg?v=2' : 'world-cities.svg?v=1';
+        const mark = new Image(720,520);
+        mark.src = '/static/ui/'+sheet+'#'+encodeURIComponent(city);
+        try {
+            await mark.decode();
+            const base = await createImageBitmap(blob);
+            const canvas = document.createElement('canvas');
+            canvas.width=base.width;
+            canvas.height=base.height;
+            const ctx=canvas.getContext('2d');
+            ctx.drawImage(base,0,0);
+            base.close();
+            ctx.drawImage(mark,18,260,864,624);
+            return await new Promise(resolve=>canvas.toBlob(result=>resolve(result||blob),'image/png'));
+        } catch { return blob; }
+    }
     async function showCard() {
         clearShare();
         request = new AbortController();
@@ -798,16 +845,18 @@ document.addEventListener('DOMContentLoaded', async function () {
                 message.textContent = 'Vakitler yüklenince tekrar deneyin.';
                 return;
             }
+            shareTitle = place+' · '+date+' namaz vakitleri';
+            copyText.disabled=false;
             const params = new URLSearchParams({
                 sehir:mevcutSehir, tarih:date,
                 vakitler:VAKIT_IDS.map(k=>k+':'+ezanVakitleri[k]).join(',')
             });
             const response = await fetch('/paylas/vakit?'+params,{signal,cache:'no-store'});
             if (!response.ok || !response.headers.get('content-type')?.startsWith('image/png')) throw Error();
-            const blob = await response.blob();
+            const blob = await withLandmark(await response.blob());
             if (signal.aborted) return;
             file = new File([blob],mevcutSehir+'-'+getCityDateStr(_tz)+'-vakitler.png',{type:'image/png'});
-            shareTitle = place+' · '+date+' namaz vakitleri';
+
             imageUrl = URL.createObjectURL(blob);
             const reader = new FileReader();
             const dataUrl = await new Promise((resolve,reject)=>{
@@ -831,6 +880,7 @@ document.addEventListener('DOMContentLoaded', async function () {
         shareDialog.showModal();
         showCard();
     };
+    if(location.hash==='#paylas') cvClock.ready.then(()=>document.getElementById('cv-vakit-gorseli').click());
     shareDialog.querySelector('[data-close]').onclick=()=>shareDialog.close();
     shareDialog.addEventListener('close',clearShare);
     download.onclick=()=>{
@@ -847,7 +897,7 @@ document.addEventListener('DOMContentLoaded', async function () {
                     await navigator.share({files:[file],title:shareTitle});
                     return;
                 }
-                await navigator.share({title:shareTitle,url:linkField.value});
+                await navigator.share({title:shareTitle,text:shareText()});
                 return;
             } catch(error) {
                 if (error.name==='AbortError') return;

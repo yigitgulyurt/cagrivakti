@@ -2,8 +2,24 @@
 {% block maps %}
 <link rel="stylesheet" href="/static/leaflet/leaflet.css">
 <script src="/static/leaflet/leaflet.js"></script>
+{% if atlas %}
+<script src="{{ url_for('static',filename='tools/globe.js',v=app_version) }}" defer></script>
+<style>
+#earth{position:relative;isolation:isolate;height:clamp(360px,60vh,650px);border-radius:20px;overflow:hidden;border:1px solid var(--line);background:radial-gradient(circle at center,#206163,#081d2d 65%,#071322)}
+#earth:before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(#bdffef66 1px,transparent 1px) 8px 12px/83px 101px,radial-gradient(#d5ebff44 1px,transparent 1px) 17px 3px/49px 63px}
+#planet{width:100%;height:100%;touch-action:none;cursor:grab;display:block}
+#planet:active{cursor:grabbing}
+#earth-info{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);background:#061522ed;color:#ffdc9b;padding:7px 16px;border-radius:22px;white-space:nowrap;font-size:13px;pointer-events:none}
+#earth[hidden],#tool-map[hidden],#projection[hidden]{display:none}
+@media(max-width:800px){ #earth{height:clamp(285px,87vw,425px)}}
+@media(prefers-reduced-motion:no-preference){
+.leaflet-interactive.ezan-wave{transform-box:fill-box;transform-origin:center;animation:ezan-ring 2.6s ease-out infinite}
+@keyframes ezan-ring{from{stroke-width:3;stroke-opacity:.92}to{stroke-width:27;stroke-opacity:0}}
+}
+</style>
+{% endif %}
 {% endblock %}
-{% block intro %}{% if mosques %}2 km çevrenizdeki camileri kuş uçuşu mesafeye göre sıralayın.{% else %}Saatler her şehrin yerel saatidir. Ramazan dışında akşam vakitleri gösterilir.{% endif %}{% endblock %}
+{% block intro %}{% if atlas %}Şehirlerin yerel saatleriyle beş vakit. İmsak sabah vaktinin başlangıcıdır. Harita takvime dayanır, camilerden canlı ses almaz.{% elif mosques %}2 km çevrenizdeki camileri kuş uçuşu mesafeye göre sıralayın.{% else %}Saatler her şehrin yerel saatidir. Ramazan dışında akşam vakitleri gösterilir.{% endif %}{% endblock %}
 {% block tool %}
 {% if mosques %}<div class="mosque-search"><div class="radar-icon" aria-hidden="true">☾</div><div>{% endif %}
 <div class="tool-row">
@@ -12,8 +28,9 @@
 <a href="https://www.google.com/maps/search/?api=1&amp;query=cami" target="_blank" rel="noopener noreferrer">Google Haritalar’da ara ↗</a>
 {% else %}
 <input type="search" id="city-filter" placeholder="Şehir veya ülke ara" aria-label="Şehir veya ülke ara">
+{% if atlas %}<button id="projection" hidden>3D küre</button>{% endif %}
 <button id="all-world">Dünya görünümü</button>
-<span class="legend">● Sıradaki</span><span class="past">● Vakti geldi</span>
+<span class="legend">● Sıradaki</span><span class="past">● {% if atlas %}Son 5 dakikada vakti giren{% else %}Vakti geldi{% endif %}</span>
 {% endif %}
 </div>
 {% if mosques %}
@@ -24,9 +41,11 @@
 {% if mosques %}<div class="mosque-view">
 <div class="tool-row layers"><button id="radar" aria-pressed="true">Radar</button><button id="sat" aria-pressed="false">Uydu</button><button id="center-me">◎ Konumum</button></div>
 <small id="layer-note" role="status"></small>{% endif %}
+{% if atlas %}<div id="earth" hidden><canvas id="planet" tabindex="0" aria-label="3D Dünya. Sürükleyerek veya yön tuşlarıyla döndürün."></canvas><span id="earth-info">Sürükleyin veya bir şehir seçin</span></div>{% endif %}
 <div id="tool-map" aria-label="{{ title }}"></div>
 {% if mosques %}<p class="legend">🔵 Siz · 🟠 Cami · <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap</a></p></div>{% endif %}
 <div id="results" tabindex="0" aria-label="Sonuçlar"></div>
 </div>
-<script defer src="{{ url_for('static',filename='tools/map.js',v=app_version) }}"></script>
+{% if atlas %}<small>Altın halkalar son beş dakikada vakti giren şehirleri gösterir. Gece ve gündüz sınırı yaklaşık çizilir. Harita · <a href="https://naturalearthdata.com">Natural Earth</a> · <a href="https://geonames.org">GeoNames</a></small>{% endif %}
+<script defer data-mode="{{ 'atlas' if atlas else 'standard' }}" src="{{ url_for('static',filename='tools/map.js',v=app_version ~ "-atlas1") }}"></script>
 {% endblock %}

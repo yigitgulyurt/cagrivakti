@@ -258,26 +258,42 @@
         </button>
 
         <div class="nav-links" id="navLinks">
-            {% for target, text in [('favoriler','Favori şehirler'),('iftar_haritasi','Dünya İftar Haritası'),('camiler','Yakınımdaki camiler'),('zikirmatik','Zikirmatik'),('ekran_koruyucu','Ekran koruyucu')] %}
-            <a href="{{ url_for('views.' ~ target) }}" class="nav-link">{{ text }}</a>
+            {% macro menu_item(endpoint, label, icon='') %}
+            <a class="nav-link{% if endpoint == 'ataturk' %} nav-link-ataturk{% endif %}" href="{{ url_for('views.' ~ endpoint) }}"
+               {% if request.endpoint == 'views.' ~ endpoint %}aria-current="page"{% endif %}>
+                {% if icon %}<svg class="icon" aria-hidden="true"><use href="{{ sprite_url }}#fa-{{ icon }}"/></svg>{% endif %}
+                {{ label }}
+            </a>
+            {% endmacro %}
+            <div class="menu-shortcuts">
+                {{ menu_item('sehir_secimi','Şehirler','map-marker-alt') }}
+                {{ menu_item('favoriler','Favoriler','star') }}
+                {{ menu_item('imsakiye_secimi','İmsakiye','calendar-days-solid') }}
+                {{ menu_item('kible_pusulasi','Kıble','compass-solid') }}
+            </div>
+            {% set menu_groups = [
+                ('İbadet araçları','mosque', [
+                    ('zikirmatik','Zikirmatik'),('tesbihat','Tesbihat'),('esma','Esmaül Hüsna'),
+                    ('zekat','Zekât hesaplayıcı'),('camiler','Yakınımdaki camiler')]),
+                ('Haritalar ve saatler','clock', [
+                    ('ezan_atlasi','Dünya Ezan Atlası'),('iftar_haritasi','Dünya İftar Haritası'),
+                    ('osmanli_saati','Osmanlı saati'),('cami_ekrani','Cami ekranı'),('ekran_koruyucu','Ekran koruyucu')]),
+                ('Rehberler ve özel günler','book-open-solid', [
+                    ('bilgi_kosesi_liste','Bilgi Köşesi'),('ramazan_nedir','Ramazan Rehberi'),
+                    ('orucu_bozan_durumlar','Orucu Bozan Durumlar'),('dini_gunler','Dini Günler'),('milli_gunler','Millî Günler')]),
+                ('Çağrı Vakti','circle-info', [
+                    ('neden_biz','Neden Biz?'),('ilkelerimiz','İlkelerimiz'),('iletisim','İletişim'),
+                    ('ataturk','Atatürk')])
+            ] %}
+            {% for heading, icon, items in menu_groups %}
+            <details name="cv-menu-group">
+                <summary><svg class="icon" aria-hidden="true"><use href="{{ sprite_url }}#fa-{{ icon }}"/></svg>{{ heading }}</summary>
+                <div class="menu-items">
+                    {% for endpoint, label in items %}{{ menu_item(endpoint,label) }}{% endfor %}
+                </div>
+            </details>
             {% endfor %}
-            <a href="{{ url_for('views.sehir_secimi') }}"          class="nav-link" title="İl ve İlçe Seçerek Namaz Vakitlerini Öğrenin">Şehirler</a>
-            <a href="{{ url_for('views.imsakiye_secimi') }}"        class="nav-link" title="{{ current_year }} Ramazan İmsakiye Çizelgesi ve İftar Vakitleri">İmsakiye</a>
-            <a href="{{ url_for('views.kible_pusulasi') }}"         class="nav-link" title="Harita Üzerinden Kıble Yönünü Bulun">Kıble</a>
-            <a href="{{ url_for('views.ramazan_nedir') }}"          class="nav-link" title="Ramazan Ayı Hakkında Merak Edilenler">Ramazan Rehberi</a>
-            <a href="{{ url_for('views.orucu_bozan_durumlar') }}"   class="nav-link" title="Orucu Bozan ve Bozmayan Durumlar Rehberi">Orucu Bozan Durumlar</a>
-            <a href="{{ url_for('views.bilgi_kosesi_liste') }}"     class="nav-link" title="İslam ve Dini Konularda Yararlı Bilgiler">Bilgi Köşesi</a>
-            <a href="{{ url_for('views.dini_gunler') }}"             class="nav-link" title="Dini Günler ve Kandiller">Dini Günler</a>
-            <a href="{{ url_for('views.milli_gunler') }}"            class="nav-link" title="Türkiye'nin Milli ve Özel Günleri">Milli Günler</a>
-            <a href="{{ url_for('views.neden_biz') }}"              class="nav-link" title="Neden Çağrı Vakti'ni Tercih Etmelisiniz?">Neden Biz?</a>
-            <a href="{{ url_for('views.indir') }}"                  class="nav-link" title="Çağrı Vakti Mobil Uygulamasını Ücretsiz İndirin">Uygulamayı İndir</a>
-            <a href="{{ url_for('views.ilkelerimiz') }}"            class="nav-link" title="Yayın İlkelerimiz ve Değerlerimiz">İlkelerimiz</a>
-            <a href="{{ url_for('views.iletisim') }}"               class="nav-link" title="Görüş, Öneri ve İletişim">İletişim</a>
-            <a href="{{ url_for('views.under_the_red_sky') }}"      class="nav-link" title="Oyun">Oyun</a>
-            <a href="{{ url_for('views.ataturk') }}"
-               class="nav-link nav-link-ataturk"
-               title="Ulu Önder Mustafa Kemal Atatürk'ü Saygıyla Anıyoruz"
-               style="color: #ff5252 !important; font-weight: 600;">Atatürk</a>
+            <div class="menu-install">{{ menu_item('indir','Uygulamayı indir','mobile-screen-button') }}</div>
         </div>
     </nav>
     {% if ramadan_info %}
@@ -673,13 +689,17 @@
     if (navToggle && navLinks) {
         function setMenu(open) {
             navLinks.classList.toggle('active', open);
+            if (open) {
+                navLinks.querySelectorAll('details[open]').forEach(group => group.open = false);
+                navLinks.scrollTop = 0;
+            }
             navToggle.setAttribute('aria-expanded', String(open));
             navToggle.querySelector('use').setAttribute('href',
                 '{{ sprite_url }}#' + (open ? 'fa-xmark' : 'fa-bars'));
         }
         navToggle.addEventListener('click', () => setMenu(!navLinks.classList.contains('active')));
         document.addEventListener('click', e => {
-            if (navLinks.classList.contains('active') && !navToggle.contains(e.target)) setMenu(false);
+            if (navLinks.classList.contains('active') && !navToggle.contains(e.target) && !navLinks.contains(e.target)) setMenu(false);
         });
         document.addEventListener('keydown', e => {
             if (e.key === 'Escape' && navLinks.classList.contains('active')) {
@@ -687,8 +707,11 @@
                 navToggle.focus();
             }
         });
+        navLinks.addEventListener('click', e => {
+            if (e.target.closest('a')) setMenu(false);
+        });
         navLinks.addEventListener('focusout', e => {
-            if (!navLinks.contains(e.relatedTarget) && e.relatedTarget !== navToggle) setMenu(false);
+            if (e.relatedTarget && !navLinks.contains(e.relatedTarget) && e.relatedTarget !== navToggle) setMenu(false);
         });
     }
     </script>

@@ -1,4 +1,4 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="tr.com.cagrivakti.widget" android:versionName="1.34" android:versionCode="35">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="tr.com.cagrivakti.widget" android:versionName="1.35" android:versionCode="36">
     <uses-permission android:name="android.permission.VIBRATE"/>
     <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="35"/>
     <queries><package android:name="com.appsfolder.livebridge"/><package android:name="com.locnall.KimGiSa"/></queries>
@@ -13,6 +13,13 @@
     <uses-feature android:name="android.hardware.camera" android:required="false"/>
     <uses-feature android:name="android.hardware.camera.autofocus" android:required="false"/>
     <application android:label="Çağrı Vakti" android:icon="@mipmap/launcher_pwa" android:roundIcon="@mipmap/launcher_pwa" android:theme="@android:style/Theme.Material.NoActionBar" android:allowBackup="false" android:usesCleartextTraffic="false">
+        <service android:name=".PrayerTile" android:exported="true"
+                 android:permission="android.permission.BIND_QUICK_SETTINGS_TILE"
+                 android:icon="@drawable/notification" android:label="Çağrı Vakti">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE"/>
+            </intent-filter>
+        </service>
         <receiver android:name=".Reminders" android:exported="false">
             <intent-filter>
                 <action android:name="android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED"/>

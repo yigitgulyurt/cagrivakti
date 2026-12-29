@@ -132,6 +132,7 @@ public class MainActivity extends Activity {
         Panels.row(box,"Kilit ekranı ve LiveBridge",()->{menu.dismiss(); Reminders.settings(this,true);});
         Panels.row(box,"Ekran koruyucu",()->{menu.dismiss(); web.loadUrl(SITE+SCREEN_PATH);});
         Panels.text(box,"UYGULAMA",12,Panels.MINT);
+        Panels.row(box,"Hızlı ayarlara vakit ekle",()->{menu.dismiss(); PrayerTile.add(this);});
         Panels.row(box,"Widget’lar",()->{menu.dismiss(); Settings.widgets(this);});
         if(android.os.Build.VERSION.SDK_INT>=33)
             Panels.row(box,"Uygulama simgesi",()->{menu.dismiss(); Settings.iconChoice(this);});

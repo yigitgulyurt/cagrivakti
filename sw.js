@@ -3,7 +3,6 @@
 const CACHE_VERSION = '${VERSION}';
 const STATIC_CACHE = `cv-static-v${CACHE_VERSION}`;
 const API_CACHE    = `cv-api-v${CACHE_VERSION}`;
-const GAME_CACHE   = `cv-game-v${CACHE_VERSION}`;
 const JS_CACHE     = `cv-js-v${CACHE_VERSION}`;
 const CSS_CACHE    = `cv-css-v${CACHE_VERSION}`;
 
@@ -14,7 +13,7 @@ const SPRITE_URL = `/static/icons/sprite.svg?v=${CACHE_VERSION}`;
 const STATIC_ASSETS = [
     SPRITE_URL,
     "/static/ui/selcuk.svg",
-    "/static/ui/horizon.svg?v=2",
+    "/static/ui/horizon.svg?v=3",
     '/static/icons/cagri-vakti.svg',
     '/static/icons/android/mono-192.png?v=3',
     '/static/icons/android/mono-512.png?v=3',
@@ -67,7 +66,6 @@ const NO_CACHE_URLS = [
     '/api/daily_content',
     '/api/status',
     '/manifest.json',
-    '/kaynak/under-the-red-sky/jsons/saveState.json',
     '/stream/viewers',
     '/stream/ping',
     '/paylas/vakit',
@@ -109,7 +107,7 @@ self.addEventListener('activate', (event) => {
     // console.log('[SW] Activating...');
     event.waitUntil(
         caches.keys().then((cacheNames) => {
-            const allowedCaches = [STATIC_CACHE, API_CACHE, GAME_CACHE, JS_CACHE, CSS_CACHE];
+            const allowedCaches = [STATIC_CACHE, API_CACHE, JS_CACHE, CSS_CACHE];
             // console.log('[SW] Allowed caches:', allowedCaches);
             // console.log('[SW] Found caches:', cacheNames);
             
@@ -163,7 +161,9 @@ self.addEventListener('fetch', (event) => {
     if (event.request.method !== 'GET') return;
 
     const url = new URL(event.request.url);
-    if (url.pathname === '/api/time' || url.hostname === 'server.arcgisonline.com' || url.pathname === '/iftar-haritasi/vakitler') return;
+    if (url.pathname === '/indir/android-apk') return;
+    if (url.pathname.startsWith('/hava/') || url.pathname.startsWith('/osmanli-saati/')) return;
+    if (url.pathname === '/api/time' || url.hostname === 'server.arcgisonline.com' || url.pathname === '/iftar-haritasi/vakitler' || url.pathname === '/ezan-atlasi/vakitler') return;
     if (url.pathname.startsWith('/admin') || url.pathname.endsWith('/imsakiye/ramazan.pdf')) return;
 
     if (url.origin === self.location.origin) {
@@ -214,41 +214,9 @@ self.addEventListener('fetch', (event) => {
         return;
     }
 
-    // Oyun worker dosyaları bypass
-    if (
-        url.pathname === '/workermain.js' ||
-        url.pathname.startsWith('/scripts/jobworker') ||
-        url.pathname.startsWith('/scripts/dispatchworker')
-    ) {
-        return;
-    }
-
     // Hiç cache'lenmeyecek URL'ler
     if (NO_CACHE_URLS.some(p => url.pathname === p)) {
         event.respondWith(fetch(event.request));
-        return;
-    }
-
-    // Oyun dosyaları
-    if (url.pathname.startsWith('/kaynak/under-the-red-sky/')) {
-        event.respondWith(
-            caches.open(GAME_CACHE).then((cache) => {
-                return cache.match(event.request).then((cachedResponse) => {
-                    const fetchPromise = fetch(event.request).then((networkResponse) => {
-                        if (networkResponse && networkResponse.status === 200) {
-                            cache.put(event.request, networkResponse.clone());
-                        }
-                        return networkResponse;
-                    }).catch((err) => {
-                        if (cachedResponse) {
-                            return;
-                        }
-                        throw err;
-                    });
-                    return cachedResponse || fetchPromise;
-                });
-            })
-        );
         return;
     }
 
@@ -317,7 +285,6 @@ self.addEventListener('fetch', (event) => {
                 .then((response) => {
                     if (response.ok && response.status === 200 &&
                         !response.url.includes('/offline') &&
-                        !response.url.includes('/kaynak/') &&
                         !response.url.includes('/canli-kaynak/')) {
                         const responseClone = response.clone();
                         caches.open(STATIC_CACHE).then((cache) => {

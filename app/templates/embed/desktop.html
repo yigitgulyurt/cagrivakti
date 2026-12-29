@@ -2,6 +2,19 @@
 <html lang="tr">
 <meta charset="UTF-8">
     <script>{% include '_clock.js' %}</script>
+{% if not embedded %}
+<style>
+body, body * { -webkit-user-select: none; user-select: none; -webkit-user-drag: none; cursor: default; }
+</style>
+<script>
+for (const type of ['contextmenu', 'click', 'dblclick', 'dragstart', 'selectstart']) {
+    document.addEventListener(type, event => {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+    }, true);
+}
+</script>
+{% endif %}
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Çağrı Vakti · Masaüstü</title>
 <style>

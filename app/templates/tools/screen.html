@@ -1,4 +1,8 @@
 <style>
+{% if request.endpoint == "views.cami_ekrani" %}
+body[data-page="cami_ekrani"]{overflow:hidden;padding:0;scrollbar-gutter:auto}
+body[data-page="cami_ekrani"] > :not(main){display:none!important}
+{% endif %}
 body[data-page="ekran_koruyucu"]{overflow:hidden;padding:0}
 body[data-page="ekran_koruyucu"] > :not(main){display:none!important}
 #screen-bar{position:fixed;top:calc(env(safe-area-inset-top) + 10px);right:4vw;display:flex;gap:8px;z-index:2;transition:opacity .3s}
@@ -35,6 +39,25 @@ body[data-page="ekran_koruyucu"] > :not(main){display:none!important}
     #screen-bar.android ~ .cv-today .cv-slot strong{font-size:min(3.6vw,6vh)}
     #screen-bar.android ~ .cv-today .cv-slot span{font-size:13px}
 }
+{% if request.endpoint == "views.cami_ekrani" %}
+#screen-bar ~ .cv-today #screen-clock{display:block;font:700 min(13vw,18vh)/1.05 monospace;color:#fff;margin:1vh 0;letter-spacing:-.05em}
+#screen-bar ~ .cv-today .cv-copy{padding:4vh 5vw;display:flex;flex-direction:column}
+#screen-bar ~ .cv-today h1{order:-1;font-size:min(6vw,7vh);margin:0 0 1vh;overflow-wrap:anywhere}
+#screen-bar ~ .cv-today .cv-next strong{font-size:min(9vw,10vh);line-height:1.1}
+#screen-bar ~ .cv-today .cv-next{margin:2vh 0 0}
+#screen-bar ~ .cv-today .cv-schedule{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));padding:2vh 1vw;background:#071923}
+#screen-bar ~ .cv-today .cv-slot strong{font-size:4.5vw}
+#screen-bar ~ .cv-today .cv-slot span{font-size:2.1vw}
+#screen-bar ~ .cv-today .cv-time-icon{display:none}
+#screen-bar ~ .cv-today .cv-slot.upcoming{background:#ffda92;border-radius:1.4vw}
+#screen-bar ~ .cv-today .cv-slot.upcoming :is(span,strong){color:#122631}
+@media(max-aspect-ratio:1/1){
+    #screen-bar ~ .cv-today .cv-schedule{grid-template-columns:repeat(3,minmax(0,1fr))}
+    #screen-bar ~ .cv-today .cv-slot strong{font-size:7vw}
+    #screen-bar ~ .cv-today .cv-slot span{font-size:4vw}
+    #screen-bar ~ .cv-today .cv-copy{padding-bottom:24vw}
+}
+{% endif %}
 </style>
 <div id="screen-bar">
     <button type="button" id="dim-screen" aria-pressed="false" hidden>☾ Loş</button>

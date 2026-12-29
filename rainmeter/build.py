@@ -1,10 +1,30 @@
 """Build from the bundled WebView DLLs or two explicitly supplied plugin files."""
 from settings import settings
 from release import VERSION, CODE, FILENAME
+import io
+import math
+import wave
 import struct
 import sys
 from pathlib import Path
 from zipfile import ZipFile, ZIP_DEFLATED
+
+def chime():
+    output = io.BytesIO()
+    rate = 22050
+    with wave.open(output, 'wb') as audio:
+        audio.setparams((1, 2, rate, 0, 'NONE', 'not compressed'))
+        samples = []
+        for i in range(rate * 2):
+            sample = 0
+            for start, frequency in ((0, 523.25), (0.24, 784)):
+                t = i / rate - start
+                if t > 0:
+                    sample += min(1, t * 100) * math.exp(-4*t) * math.sin(math.tau*frequency*t)
+            samples.append(int(sample * 12000))
+        audio.writeframes(struct.pack(f'<{len(samples)}h', *samples))
+    return output.getvalue()
+
 
 root = Path(__file__).resolve().parents[1]
 directory = root / 'app/static/data'
@@ -46,6 +66,10 @@ MinimumRainmeter=4.5.28.3936
 MinimumWindows=10.0
 """, 'ascii')
     base = 'Skins/cagrivakti/'
+    archive.writestr(base+'@Resources/Chime.wav', chime())
+    write(base+'Bildirimler/Bildirimler.ini', (root/'rainmeter/alerts.ini').read_text(encoding='utf8'))
+    write(base+'@Resources/Alerts.lua', (root/'rainmeter/alerts.lua').read_text(encoding='utf8'), 'utf8')
+    write(base+'@Resources/AlertMenu.lua', (root/'rainmeter/alert_menu.lua').read_text(encoding='utf8'), 'utf8')
     logo = root / 'app/static/icons/android/android-launchericon-96-96.png'
     archive.writestr(base+'@Resources/CagriVakti.png', logo.read_bytes())
     write(base+'@Resources/Variables.inc', """[Variables]
@@ -55,17 +79,30 @@ VakitYolu=sehir/Ankara
 Ulke=TR
 Width=420
 Height=228
+AlertMode=0
+LastEvent=0
 """)
     # Keep the command static. Never interpolate city names or web responses into it.
     command = ' '.join((root/'rainmeter/update.ps1').read_text(encoding='utf8').splitlines())
     menu = r"""[Rainmeter]
 Update=1000
 AccurateText=1
+OnRefreshAction=[!CommandMeasure AlertMenu "OpenMenu()"]
 @Include=#@#Variables.inc
+
+[Variables]
+Mode0=Bildirimler · Kapalı
+Mode1=Bildirimler · Sessiz
+Mode2=Bildirimler · Sesli
+
+[AlertMenu]
+Measure=Script
+ScriptFile=#@#AlertMenu.lua
+UpdateDivider=-1
 
 [Panel]
 Meter=Shape
-Shape=Rectangle 0,0,300,450,18 | Fill Color 14,26,48,252 | StrokeWidth 0
+Shape=Rectangle 0,0,300,488,18 | Fill Color 14,26,48,252 | StrokeWidth 0
 Shape2=Rectangle 14,269,272,1 | Fill Color 68,85,106 | StrokeWidth 0
 AntiAlias=1
 
@@ -152,6 +189,7 @@ Text=Kartları açmak veya kapatmak için tıkla
     actions = [(title, rf'[!ToggleConfig "cagrivakti\{card[0]}" "{card[0]}.ini"]')
                for title, card in zip(titles, cards)]
     refresh = ''.join(rf'[!Refresh "cagrivakti\{card[0]}"]' for card in cards)
+    refresh += r'[!Refresh "cagrivakti\Bildirimler"]'
     cities = (root/'android-widget/assets/cities.txt').read_text(encoding='utf8').splitlines()
     panel, keys = settings([line.split('|') for line in cities], refresh)
     write(base+'Ayarlar/Ayarlar.ini', panel)
@@ -164,6 +202,7 @@ Text=Kartları açmak veya kapatmak için tıkla
         ('Kartları yenile', refresh),
         ('Güncellemeleri kontrol et', update),
         ('Kurulum rehberi  ↗', '["https://cagrivakti.com.tr/rainmeter-rehber"]'),
+        ('Bildirimler · Kapalı', r'[!CommandMeasure AlertMenu "Cycle()"]'),
     ])
     for index, (title, action) in enumerate(actions):
         meter = f'Action{index}'

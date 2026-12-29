@@ -28,7 +28,6 @@ Proje, yüksek performans ve sürdürülebilirlik odaklı modern bir teknoloji y
 - **Kıble Pusulası:** Harita destekli, hassas ve görsel kıble yönü tespit aracı.
 - **Bilgi Köşesi:** Temel dini bilgiler, ibadet rehberleri ve günlük içeriklerin yer aldığı zengin kütüphane.
 - **Web Bileşeni (Widget):** Diğer web sitesi sahiplerinin kendi sitelerine ekleyebileceği özelleştirilebilir vakit kartı.
-- **Ekstra Araçlar:** QR kod okuyucu, asal sayı kontrolü gibi günlük yardımcı araçlar ve "Under the Red Sky" adlı mini oyun deneyimi.
 - **Atatürk Sayfası:** Milli değerlerimize saygı duruşu niteliğinde özel bir bölüm.
 
 ### 🚀 Gelecek Planları
@@ -61,7 +60,6 @@ The project is built on a modern technology stack focused on high performance an
 - **Qibla Compass:** A map-supported, precise, and visual tool for determining the direction of the Qibla.
 - **Info Corner:** A rich library containing basic religious information, worship guides, and daily spiritual content.
 - **Web Widget:** A customizable prayer time card that other website owners can easily embed into their own sites.
-- **Extra Tools:** Daily utility tools such as a QR code reader, prime number checker, and a mini-game experience titled "Under the Red Sky."
 - **Ataturk Memorial:** A special section dedicated to honoring national values.
 
 ### 🚀 Future Plans

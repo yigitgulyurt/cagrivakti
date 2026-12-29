@@ -112,7 +112,18 @@ def make_pdf(place, start, end, rows, source, link, hijri_year):
     text(25,65,source,8.6,MUTED,limit=453)
     text(25,35,'cagrivakti.com.tr',12,GREEN,'Bold')
     text(162,35,'Güncel vakitler için QR kodunu okutun.',9,MUTED)
-    qr = QrCodeWidget(link,barWidth=83,barHeight=83,barFillColor=HexColor(INK))
+    # Süslemeler kodun dört modüllük boş kenarının dışında kalır.
+    box(485,21,93,93,INK,9)
+    box(487,23,89,89,GOLD,7)
+    box(488,24,87,87,'#FFFAF0',6)
+    for x in (489,574):
+        for y in (25,110):
+            c.saveState()
+            c.translate(x,y)
+            c.rotate(45)
+            box(-2,-2,4,4,GOLD)
+            c.restoreState()
+    qr = QrCodeWidget(link,barWidth=83,barHeight=83,barLevel='M',barFillColor=HexColor(INK))
     drawing = Drawing(83,83)
     drawing.add(qr)
     renderPDF.draw(drawing,c,490,26)

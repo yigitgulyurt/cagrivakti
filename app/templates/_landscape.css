@@ -28,9 +28,9 @@ body .cv-sky.cv-scenic::before {content:none}
 }
 .cv-orbit,.cv-shore,.fasting .cv-panorama::after {position:absolute;inset:0;width:100%;height:100%}
 .cv-orbit {overflow:visible}
-.cv-shore {background:url('/static/ui/horizon.svg?v=2#daylight') right bottom/100% auto no-repeat}
+.cv-shore {background:url('/static/ui/horizon.svg?v=3#daylight') right bottom/100% auto no-repeat}
 .cv-landscape:is([data-phase=night],[data-phase=dawn],[data-phase=sunset]) .cv-shore {
-    background-image:url('/static/ui/horizon.svg?v=2');
+    background-image:url('/static/ui/horizon.svg?v=3#lunar');
 }
 .cv-landscape:is([data-phase=night],[data-phase=dawn],[data-phase=sunset]) :is(.cv-daylight,.cv-clouds) {display:none}
 .fasting .cv-panorama::after {
@@ -86,3 +86,38 @@ body .cv-sky.cv-scenic::before {content:none}
 @media(max-width:350px) {
     .cv-scenic.header #cv-vakit-gorseli span {display:none}
 }
+.cv-season{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.cv-season g,.cv-lunar{display:none}
+.cv-landscape:is([data-phase=night],[data-phase=dawn],[data-phase=sunset]) .cv-lunar,
+[data-season=winter] .cv-season .winter,[data-season=spring] .cv-season .spring,
+[data-season=summer] .cv-season .summer,[data-season=autumn] .cv-season .autumn{display:inline}
+.cv-weather-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;min-height:24px;line-height:1.4;font-size:13px;color:var(--mint);margin-top:8px}
+.cv-today .cv-weather-row{justify-content:center}
+.cv-weather-row a{font-size:11px;color:var(--gray);text-decoration:none}
+#cv-weather:empty::after{content:"Hava durumu…";opacity:.7}
+.cv-landscape[data-weather]:not([data-weather=snow]) .cv-season .winter,
+.cv-landscape:is([data-weather=rain],[data-weather=fog],[data-weather=snow]) .cv-season :is(.spring,.summer,.autumn),
+.cv-landscape[data-weather=clear] .cv-clouds,
+.cv-landscape:is([data-weather=rain],[data-weather=fog],[data-weather=snow]) :is(.cv-lunar,.cv-daylight){display:none}
+.cv-landscape[data-weather=rain] .cv-season .rain,
+.cv-landscape[data-weather=snow] .cv-season .winter{display:inline}
+.cv-landscape:is([data-weather=cloud],[data-weather=rain],[data-weather=snow]) .cv-clouds{display:inline;opacity:.45}
+.cv-landscape[data-weather=cloud] :is(.cv-lunar,.cv-daylight){opacity:.48}
+.cv-landscape:is([data-weather=fog],[data-weather=rain],[data-weather=snow]) .cv-panorama:before{
+    content:"";position:absolute;inset:0;background:linear-gradient(transparent 20%,#9caeb980 68%,transparent);mask-image:linear-gradient(90deg,transparent,#000 60%)
+}
+.cv-landscape .cv-panorama:before{z-index:1}
+.cv-landscape[data-weather=fog] .cv-panorama:before{background:linear-gradient(transparent,#c0d3dabc 60%,#7a9aab44)}
+@media(prefers-reduced-motion:no-preference){
+    .cv-season .rain{animation:cv-rain 1s linear infinite}
+    .cv-season .winter circle{animation:cv-flurry 6s ease-in-out infinite alternate}
+    .cv-landscape[data-phase=night]:not([data-weather=rain],[data-weather=snow],[data-weather=cloud],[data-weather=fog]) .cv-meteor{
+        position:absolute;left:70%;top:10%;width:17%;height:2px;border-radius:100%;opacity:0;
+        background:linear-gradient(90deg,#fff8cf,transparent);filter:drop-shadow(0 0 3px #faeaba);
+        animation:cv-meteor 31s 4s ease-out infinite
+    }
+    .cv-landscape[data-phase=night] .cv-meteor.second{left:45%;top:22%;animation-delay:20s;animation-duration:47s}
+}
+@keyframes cv-meteor{0%{transform:rotate(-32deg);opacity:0}1%{opacity:.95}4%,100%{transform:rotate(-32deg) translateX(-170%);opacity:0}}
+@keyframes cv-rain{0%{transform:translate(12px,-32px);opacity:0}24%,70%{opacity:.62}100%{transform:translate(-24px,64px);opacity:0}}
+@keyframes cv-flurry{to{transform:translate(-13px,27px)}}

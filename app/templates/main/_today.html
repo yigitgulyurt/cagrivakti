@@ -3,7 +3,7 @@
         {% include "_landscape.html" %}
         <div class="cv-copy">
             <div class="cv-date cv-line" id="local-date"></div>
-            {% if request.endpoint == 'views.ekran_koruyucu' %}<time id="screen-clock"></time>{% endif %}
+            {% if request.endpoint in ('views.ekran_koruyucu','views.cami_ekrani') %}<time id="screen-clock"></time>{% endif %}
             <h1 id="today-title">
                 <a href="{{ url_for('views.sehir_sayfasi', sehir=sehir, country=country_code) }}" id="active-city-name">{{ get_display_name(sehir) }}</a>
             </h1>
@@ -43,7 +43,15 @@
         </div>
         {% endfor %}
     </div>
+    {% if request.endpoint == 'views.index' %}
+    <aside id="friday-note" hidden>
+        <div><strong>Hayırlı cumalar</strong><br><span id="friday-time"></span></div>
+        <a href="https://dinhizmetleri.diyanet.gov.tr/kategoriler/yayinlarimiz/hutbeler/t%C3%BCrk%C3%A7e" target="_blank" rel="noopener noreferrer">Diyanet hutbeleri ↗</a>
+    </aside>
+    {% endif %}
+    {% if request.endpoint == 'views.index' %}{% include '_weather.html' %}{% endif %}
     <div class="cv-tools">
+        {% if request.endpoint == 'views.index' %}<a id="share-today" href="{{ location_url(sehir,country_code) }}#paylas">↗ Vakitleri paylaş</a>{% endif %}
         {% if not preview_key %}<a href="{{ url_for('views.ekran_koruyucu') }}">⛶ Ekran koruyucu</a>{% endif %}
         <a id="city-schedule" href="{{ url_for('views.imsakiye_detay', sehir=sehir, country=country_code) }}"><svg class="icon" aria-hidden="true"><use xlink:href="{{ sprite_url }}#fa-calendar-days-solid"/></svg>Vakit çizelgesi</a>
         {% if ramadan_info.status in ('upcoming', 'active') %}

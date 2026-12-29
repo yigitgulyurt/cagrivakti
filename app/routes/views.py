@@ -79,6 +79,76 @@ def ramadan_preview(key):
     return response
 
 
+@views_bp.app_template_global()
+def southern_cities():
+    return [key for key, city in WORLD_CITIES.items() if city.latitude < 0]
+
+
+@views_bp.route('/hava/<city>')
+def hava(city):
+    from app.services.sky_conditions import weather_for, POINTS
+    if city not in POINTS:
+        abort(404)
+    response = jsonify(weather_for(city))
+    response.cache_control.no_store = True
+    return response
+
+
+@views_bp.route('/osmanli-saati')
+def osmanli_saati():
+    from app.services.sky_conditions import POINTS
+    prefs = UserService.get_current_user_preferences()
+    city = DISTRICT_PARENT.get(prefs['sehir'], prefs['sehir'])
+    cities = [(k, CITY_DISPLAY_NAME_MAPPING.get(k,k), COUNTRY_NAME_MAPPING[v[0]])
+              for k,v in POINTS.items()]
+    return render_template('tools/ottoman.html',title='Osmanlı saati',
+                           city=city if city in POINTS else 'Istanbul',
+                           cities=sorted(cities,key=lambda item:item[1].casefold()))
+
+
+@views_bp.route('/osmanli-saati/<city>')
+def osmanli_data(city):
+    from app.services.sky_conditions import POINTS, sunset_anchors
+    if city not in POINTS:
+        abort(404)
+    response = jsonify(zone=POINTS[city][1], anchors=sunset_anchors(city, datetime.now(ZoneInfo('UTC'))))
+    response.cache_control.no_store = True
+    return response
+
+
+@views_bp.route('/zekat-hesaplayici')
+def zekat():
+    return render_template('tools/zekat.html', title='Zekât hesaplayıcı')
+
+
+@views_bp.route('/tesbihat')
+def tesbihat():
+    return render_template('tools/counter.html', title='Tesbihat', tesbihat=True)
+
+
+@views_bp.route('/ezan-atlasi')
+def ezan_atlasi():
+    return render_template('tools/map.html', title='Dünya Ezan Atlası', atlas=True)
+
+
+@views_bp.route('/ezan-atlasi/vakitler')
+@cache.cached(timeout=15)
+def atlas_data():
+    from app.services.iftar_map import prayer_rows, POINTS
+    return jsonify(points=prayer_rows(), total=len(POINTS))
+
+
+@views_bp.route('/esmaul-husna')
+def esma():
+    from app.services.esma import NAMES
+    return render_template('tools/esma.html', title='Esmaül Hüsna', names=NAMES)
+
+
+@views_bp.route('/cami-ekrani')
+def cami_ekrani():
+    return index()
+
+
 @views_bp.route('/iftar-haritasi')
 def iftar_haritasi():
     return render_template('tools/map.html', title='Dünya İftar Haritası')
@@ -98,7 +168,10 @@ def camiler():
 
 @views_bp.route('/zikirmatik')
 def zikirmatik():
-    return render_template('tools/counter.html', title='Zikirmatik')
+    from app.services.esma import NAMES
+    number = request.args.get('esma', 0, type=int)
+    name = NAMES[number-1][0] if 1 <= number <= len(NAMES) else None
+    return render_template('tools/counter.html', title='Zikirmatik', name=name, number=number if name else 0)
 
 
 @views_bp.route('/favoriler')
@@ -716,8 +789,19 @@ def ilkelerimiz():
                            og_image_url=og_image_url)
 
 
+@views_bp.route('/indir/android-apk')
+def android_apk():
+    version = current_app.config['ANDROID_RELEASE']['version']
+    response = send_from_directory(
+        current_app.static_folder, f'data/CagriVakti-{version}.apk',
+        as_attachment=True, mimetype='application/vnd.android.package-archive',
+    )
+    response.headers['Cache-Control'] = 'no-store'
+    return response
+
+
 @views_bp.route('/indir')
-@cache.cached(timeout=86400)
+@cache.cached(timeout=86400, key_prefix='download-qr-v1')
 def indir():
     og_image_url = url_for(
         'og.og_image',
@@ -1184,38 +1268,6 @@ def download_widget(filename=None):
 #     return redirect(obj.url)
 
 
-@views_bp.route('/oyunlar/under-the-red-sky')
-def under_the_red_sky():
-    title       = "Under the Red Sky — Çağrı Vakti"
-    description = "Under the Red Sky oyununu online oynayın."
-
-    og_image_url = url_for(
-        'og.og_image',
-        title     = 'Under the Red Sky',
-        subtitle  = 'Under the Red Sky oyununu online oynayın.',
-        theme     = 'game-page',
-        icon      = r'\udb81\udca5',
-        prompt    = 'Oyun oyna',
-        domain    = 'cagrivakti.com.tr',
-        _external = True,
-    )
-
-    return render_template('extra/oyun/oyun.html', 
-                           oyun_adi="Under the Red Sky",
-                           seo_title=title,
-                           seo_description=description,
-                           og_image_url=og_image_url)
-
-
-@views_bp.route('/kaynak/under-the-red-sky/<path:filename>')
-def serve_game_files(filename):
-    game_dir = os.path.join(current_app.root_path, 'static', 'games', 'under-the-red-sky')
-    return send_from_directory(game_dir, filename)
-
-# ======================================================
-# ==== STREAM ====
-# ======================================================
-
 @views_bp.route('/offline')
 @cache.cached(timeout=86400)
 def offline():
@@ -1236,7 +1288,7 @@ def serve_sitemap():
         'views.neden_biz', 'views.indir', 'views.konum_bul',
         'views.iletisim', 'views.ilkelerimiz', 'views.lisans',
         'views.bilgi_kosesi_liste', 'views.prime_number',
-        'views.under_the_red_sky', 'views.dini_gunler', 'views.milli_gunler',
+        'views.dini_gunler', 'views.milli_gunler',
         'views.iftar_haritasi', 'views.camiler', 'views.zikirmatik', 'views.ekran_koruyucu',
     ]
     for rule in static_urls:
@@ -1480,5 +1532,7 @@ def durum():
 @views_bp.route('/<sehir>')
 def root_sehir_redirect(sehir):
     """Kök dizinden şehir adına yönlendirme (örn: /ankara → /sehir/ankara)"""
+    if sehir.casefold() in {"oyun", "oyunlar"}:
+        abort(404)
     query_params = {k: v for k, v in request.args.items() if k != 'sehir'}
     return redirect(url_for('views.sehir_sayfasi', sehir=sehir, **query_params), code=301)

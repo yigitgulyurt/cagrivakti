@@ -1,0 +1,55 @@
+{% extends 'tools/base.html' %}
+{% block intro %}Para, altın ve ticaret malları için tahmini zekâtınızı hesaplayın. Tutarlar bu sayfada işlenir, kaydedilmez.{% endblock %}
+{% block tool %}
+<style>
+#zakat{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:18px}
+#zakat>div{background:var(--panel);border:1px solid var(--line);padding:clamp(18px,3vw,30px);border-radius:24px}
+#zakat label{display:block;font-weight:600;font-size:.9rem;margin-bottom:16px}
+#zakat input:not([type=checkbox]){display:block;margin-top:6px;width:100%;font-variant-numeric:tabular-nums}
+#zakat input[type=checkbox]{accent-color:var(--mint);width:18px;height:18px;vertical-align:middle}
+#zakat .summary{background:radial-gradient(ellipse at top right,#245055,transparent 75%),var(--panel);overflow-wrap:anywhere}
+#zakat output{display:block;color:var(--primary);font-size:clamp(25px,4vw,42px);font-weight:750;margin:10px 0}
+#zakat dl div{display:flex;justify-content:space-between;padding:16px 0;gap:10px;border-bottom:1px solid var(--line)}
+#zakat dd{margin:0;text-align:right;color:var(--mint);font-variant-numeric:tabular-nums}
+</style>
+<form id="zakat" autocomplete="off">
+<div>
+{% for key,label in [('price','Güncel saf altın gram fiyatı (₺)'),('gold','Saf altın karşılığı (gram)'),('cash','Nakit ve dövizin TL karşılığı (₺)'),('trade','Ticaret malları ve tahsil edilebilir alacaklar (₺)'),('debt','Düşülebilir borçlar (₺)')] %}
+<label>{{ label }}<input type="number" name="{{ key }}" min="{{ '0.01' if key=='price' else '0' }}" step="0.01" max="1000000000000" inputmode="decimal" placeholder="{{ 'Gram fiyatı girin' if key=='price' else '0,00' }}" {% if key=='price' %}required{% endif %}></label>
+{% endfor %}
+<label><input type="checkbox" name="year"> Nisaba ulaştığımdan beri bir kamerî yıl geçti.</label>
+<div class="tool-row"><button type="submit" aria-pressed="true">Hesapla</button><button type="reset">Temizle</button></div>
+</div>
+<div class="summary" aria-live="polite">
+<span class="cv-kicker">Tahmini zekât</span><output id="amount">—</output>
+<dl>{% for key,label in [('threshold','Nisap · 80,18 g'),('net','Net varlık'),('gap','Nisaba kalan')] %}<div><dt>{{ label }}</dt><dd id="{{ key }}">—</dd></div>{% endfor %}</dl>
+<p id="explain">Gram altın fiyatını ve varlıklarınızı girin. Fiyatı kendiniz güncelleyin.</p>
+<small>Temel ihtiyaçlarınızı eklemeyin. Uzun vadeli borçların yalnızca bu yıl ödenecek kısmını dikkate alın. Nisap ve yıl şartları sağlandığında net tutarın tamamının kırkta biri hesaplanır.</small>
+<p>Tarım, hayvancılık ve farklı ayarlardaki ziynet eşyaları için özel hükümler bulunur. <a href="https://tdv.org/tr-TR/zekat/" target="_blank" rel="noopener noreferrer">Türkiye Diyanet Vakfı rehberi ↗</a></p>
+</div>
+</form>
+<script>
+(()=>{
+    const form=document.getElementById('zakat'), info=document.getElementById('explain'), initial=info.textContent;
+    const money=new Intl.NumberFormat('tr-TR',{style:'currency',currency:'TRY'});
+    function clear(){
+        form.querySelectorAll('output,dd').forEach(n=>n.textContent='—');
+        info.textContent=initial;
+    }
+    form.oninput=form.onreset=clear;
+    form.onsubmit=e=>{
+        e.preventDefault();
+        const units=k=>BigInt(Math.round(Number(form.elements.namedItem(k).value)*100));
+        const show=(key,v)=>document.getElementById(key).textContent=money.format(Number(v)/10000);
+        const threshold=8018n*units('price');
+        const total=(units('cash')+units('trade')-units('debt'))*100n+units('price')*units('gold');
+        const net=total>0n?total:0n, enough=net>=threshold, year=form.elements.year.checked;
+        show('threshold',threshold);
+        show('net',net);
+        show('gap',enough?0n:threshold-net);
+        if(!enough||year) show('amount',enough?((net+2000n)/4000n)*100n:0n);
+        info.textContent=!enough?'Girilen varlıklar nisabın altında.':year?'Nisaba ulaşıldı. Hesaplama oranı %2,5.':'Nisaba ulaşıldı. Bir kamerî yıl şartını kontrol edin.';
+    };
+})();
+</script>
+{% endblock %}

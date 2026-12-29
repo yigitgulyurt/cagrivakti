@@ -350,7 +350,7 @@ function prevStep() {
    ============================================================ #}
 {% block content %}
 <div class="landing-wrapper">
-    {% if request.endpoint == "views.ekran_koruyucu" %}{% include "tools/screen.html" %}{% endif %}
+    {% if request.endpoint in ("views.ekran_koruyucu", "views.cami_ekrani") %}{% include "tools/screen.html" %}{% endif %}
 
     {# --------------------------------------------------------
        HERO
@@ -500,6 +500,8 @@ document.addEventListener('DOMContentLoaded', function () {
             const path = (province ? '/ilce/' + encodeURIComponent(province) + '/' : '/sehir/') + encodeURIComponent(city);
             const query = province ? '' : '?country=' + encodeURIComponent(country);
             cityEl.href = path + query;
+            const shareToday = document.getElementById('share-today');
+            if (shareToday) shareToday.href = cityEl.href + '#paylas';
             const schedule = new URL(path + '/imsakiye' + query, location.origin);
             document.getElementById('city-schedule').href = schedule.href;
             document.getElementById('local-date').textContent = new Intl.DateTimeFormat('tr-TR', {
@@ -518,6 +520,8 @@ document.addEventListener('DOMContentLoaded', function () {
             dayLabel.textContent = fasting.day ? 'Ramazan · ' + fasting.day + '/' + fasting.total : 'Yarın ilk oruç';
             link.replaceChildren(dayLabel, 'İmsakiye →');
             const friday = new Date(today + 'T12:00:00Z').getUTCDay() === 5;
+            const note = document.getElementById('friday-note');
+            if(note) note.hidden=!friday;
             const prayers = slots.map(slot => {
                 const id = slot.dataset.prayer;
                 const label = slot.querySelector('span');
@@ -536,7 +540,12 @@ document.addEventListener('DOMContentLoaded', function () {
                 const localTime = clock.format(now);
                 if (screenClock) screenClock.textContent = localTime;
                 const current = seconds(localTime);
-                window.paintPrayerSky(times, current);
+                window.paintPrayerSky(times, current, now.getTime());
+                if(friday && note) {
+                    const mins=Math.ceil((prayers[2].start-current)/60);
+                    document.getElementById('friday-time').textContent='Öğle vakti '+times.ogle+
+                        (mins>0?' · '+mins+' dk kaldı':' · Vakit girdi')+' · Cemaat saati camiye göre değişebilir.';
+                }
                 const index = prayers.findIndex(prayer => prayer.start > current);
                 const focus = fastingTarget(fasting,index);
                 const next = prayers[focus ? focus.index : index];
@@ -587,7 +596,11 @@ document.addEventListener('DOMContentLoaded', function () {
    EXTRA CSS
    ============================================================ #}
 {% block extra_css %}
-<style>{% include "_landscape.css" %}</style>
+<style>
+#friday-note:not([hidden]){display:flex;justify-content:space-between;flex-wrap:wrap;align-items:center;gap:14px;padding:18px 22px;background:linear-gradient(105deg,#134640,#112738);color:#f5ead6;border-radius:18px;margin-top:14px;font-size:.9rem}
+#friday-note strong{font: bold 1.5rem Georgia,serif;color:#ffda93}
+#friday-note a{color:#a3ebdc}
+{% include "_landscape.css" %}</style>
 <style>{% include "main/_daily_mahya.css" %}</style>
 <style>
 @keyframes pulse-animation {

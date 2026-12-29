@@ -20,6 +20,11 @@
 .downloads .install-link,.downloads .sizes button{background:#ffc107;color:#231b08;border:0;border-radius:50px;padding:12px 24px;display:inline-block;font:inherit;font-weight:700;text-decoration:none;cursor:pointer}
 .downloads .install-link{box-shadow:0 4px 15px #ffc10740}
 .downloads .install-link:hover{background:#ffd044;color:#231b08}
+.downloads .apk-qr{display:none}
+@media(min-width:800px){
+    .downloads .apk-intro{display:grid;grid-template-columns:1fr min(36%,300px);align-items:center;gap:28px;margin-bottom:20px}
+    .downloads .apk-qr{display:block;width:100%;height:auto;border-radius:16px;box-shadow:var(--card-shadow)}
+}
 #rainmeter{scroll-margin-top:100px}
 #rainmeter li::marker{color:var(--mint);font-weight:bold}
 #rainmeter code{display:block;overflow-wrap:anywhere;background:#8099aa20;padding:12px;border-radius:10px}
@@ -84,10 +89,16 @@
     </header>
     <div class="choices">
         <section id="apk" data-devices="android">
-            <small>ANDROID 8+ · SÜRÜM {{ config.ANDROID_RELEASE.version }}</small>
-            <h2>Android uygulaması</h2>
-            <p>Namaz vakitleri, günün içeriği, dini ve milli günler için kartlar ve kıble pusulası kısayolu.</p>
-            <a class="btn btn-primary install-link" href="{{ url_for('static', filename='data/CagriVakti-' ~ config.ANDROID_RELEASE.version ~ '.apk') }}" download="CagriVakti-{{ config.ANDROID_RELEASE.version }}.apk">APK indir · {{ config.ANDROID_RELEASE.kb }} KB</a>
+            <div class="apk-intro">
+                <div>
+                    <small>ANDROID 8+ · SÜRÜM {{ config.ANDROID_RELEASE.version }}</small>
+                    <h2>Android uygulaması</h2>
+                    <p>Namaz vakitleri, günün içeriği, dini ve milli günler için kartlar ve kıble pusulası kısayolu.</p>
+                    <a class="btn btn-primary install-link" href="{{ url_for('static', filename='data/CagriVakti-' ~ config.ANDROID_RELEASE.version ~ '.apk') }}" download="CagriVakti-{{ config.ANDROID_RELEASE.version }}.apk">APK indir · {{ config.ANDROID_RELEASE.kb }} KB</a>
+                </div>
+                <img class="apk-qr" src="{{ url_for('static', filename='icons/apk-qr.svg') }}"
+                     width="600" height="810" alt="Güncel APK’yı indirmek için Android telefonunuzun kamerasıyla QR kodu okutun.">
+            </div>
             <details>
                 <summary>Vakit bildirimlerini nasıl açarım?</summary>
                 <p>Android uygulamasında Widget menüsünden konumunuzu seçin. Bildirim menüsünde vakitleri ve hatırlatma zamanını seçip kaydedin. Telefonunuz isterse bildirim izni verin.</p>

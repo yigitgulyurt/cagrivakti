@@ -1,8 +1,17 @@
 {% extends "tools/base.html" %}
-{% block intro %}Hedefinizi seçin. Her dokunuşta bir sayı ilerleyin.{% endblock %}
+{% block intro %}{% if tesbihat %}Her bölümde 33 kez sayın. Bölümler otomatik ilerler. <a href="/zikirmatik">Serbest sayaç ↗</a>{% else %}{% if name %}<a href="/esmaul-husna">{{ name }} · Esmaül Hüsna</a> — {% endif %}Hedefinizi seçin. Her dokunuşta bir sayı ilerleyin. <a href="/tesbihat">Tesbihata geç ↗</a>{% endif %}{% endblock %}
 {% block tool %}
 <section id="dhikr">
-    <div class="tool-row" id="goals">
+    {% if tesbihat %}
+    <div id="beads" class="tool-row">{% for label in ['Sübhânallah','Elhamdülillah','Allahu ekber'] %}<span>{{ label }}</span>{% endfor %}</div>
+    <style>
+    #beads span{font-size:.86rem;color:var(--gray);padding:8px 4px;border-bottom:2px solid var(--line)}
+    #beads .current{border-color:var(--primary);color:var(--primary)}
+    #beads .done{color:var(--mint)}
+    #count-up span:first-child{font-size:clamp(16px,4vw,23px);font-weight:650}
+    </style>
+    {% endif %}
+    <div class="tool-row" id="goals" {% if tesbihat %}style="display:none"{% endif %}>
         {% for value in [33,99,100] %}<button type="button" data-goal="{{ value }}">{{ value }}</button>{% endfor %}
         <form><input type="number" min="1" max="99999" required placeholder="Özel" aria-label="Özel hedef"><button>Uygula</button></form>
     </div>
@@ -24,7 +33,7 @@
 </section>
 <script>
 (() => {
-    const $=id=>document.getElementById(id), key='cv-zikir';
+    const $=id=>document.getElementById(id), key='{% if tesbihat %}cv-tesbihat{% else %}cv-zikir{% if number %}-{{ number }}{% endif %}{% endif %}';
     let count=0, goal=33, confirmTimer;
     try {
         const saved=JSON.parse(localStorage.getItem(key));
@@ -32,6 +41,8 @@
         if(Number.isInteger(saved?.goal) && saved.goal>0 && saved.goal<=99999) goal=saved.goal;
         $('buzz').checked=!!saved?.buzz;
     } catch {}
+    const beads=[...document.querySelectorAll('#beads span')];
+    if(beads.length){goal=99;count=Math.min(count,goal);}
     const canBuzz=typeof navigator.vibrate==='function';
     $('buzz-settings').hidden=!canBuzz;
     function vibrate(pattern){
@@ -49,13 +60,26 @@
         $('count-up').querySelector('strong').textContent=count;
         $('remaining').textContent='Hedef '+goal;
         $('count-status').textContent=count>=goal?'Hedef tamamlandı ✓':(goal-count)+' kaldı';
+        if(beads.length){
+            const step=Math.floor(count/33), complete=count===99;
+            beads.forEach((node,i)=>{
+                node.classList.toggle('current',i===step);
+                node.classList.toggle('done',i<step);
+            });
+            $('count-up').firstElementChild.textContent=complete?'Tamamlandı':beads[step].textContent;
+            $('count-up').querySelector('strong').textContent=complete?33:count%33;
+            $('remaining').textContent='Toplam '+count+' / 99';
+            $('count-up').setAttribute('aria-label',complete?'Tesbihat tamamlandı':beads[step].textContent+' bir artır');
+            $('count-status').textContent=complete?'Allah kabul etsin.':beads[step].textContent+' · '+(33-count%33)+' kaldı';
+        }
         document.querySelectorAll('[data-goal]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.goal===goal));
         try{localStorage.setItem(key,JSON.stringify({count,goal,buzz:$('buzz').checked}));}
         catch{$('memory').textContent='Depolama kapalı. Sayfadan ayrılınca sayaç silinebilir.';}
     }
     $('count-up').onclick=()=>{
+        if(beads.length && count>=99) return;
         count++; draw();
-        if($('buzz').checked) vibrate(count===goal?[120,70,180]:65);
+        if($('buzz').checked) vibrate(count===goal || (beads.length && count%33===0)?[120,70,180]:65);
     };
     $('buzz').onchange=()=>{
         $('buzz-info').textContent='';

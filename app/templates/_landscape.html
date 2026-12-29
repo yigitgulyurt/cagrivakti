@@ -13,6 +13,10 @@
                 <path d="M438 50l93-8q12-18 42-14c21-36 75-32 89 5q30 0 41 17Z"/>
                 <path d="M344 160l55-4q22-29 54-5l57 9Z"/>
             </g>
+            <g class="cv-lunar" transform="translate(300 66)">
+                <circle r="32" fill="#0d203b" opacity=".62"/>
+                <path fill="#ffe6a7"/>
+            </g>
             <g class="cv-daylight">
                 <g class="cv-sun">
                     <circle r="146" fill="url(#cv-halo)"/>
@@ -21,15 +25,74 @@
                 </g>
             </g>
         </svg>
+        <span class="cv-meteor"></span>
+        <span class="cv-meteor second"></span>
         <div class="cv-shore"></div>
         <div class="cv-landmark"></div>
+        <svg class="cv-season" viewBox="0 -100 720 520" aria-hidden="true">
+            <g class="rain" stroke="#d5efff" opacity=".62" stroke-width="2" stroke-linecap="round">
+                {% for n in range(52) %}<path d="M{{ 80+n*149%639 }} {{ n*47%348-65 }}l-6 16"/>{% endfor %}
+            </g>
+            <g class="winter" fill="#effaff" opacity=".8">
+                <path d="M502 163q-47 21-56 46l20-11 5 4 14-13 16 5 9-10 32 13Q526 174 502 163"/>
+                {% for n in range(30) %}<circle cx="{{ 70+(n*137)%640 }}" cy="{{ (n*83)%320-58 }}" r="{{ 1+n%3 }}"/>{% endfor %}
+            </g>
+            {% for season,color in [('spring','#ffcada'),('autumn','#ed9c56')] %}
+            <g class="{{ season }}" fill="{{ color }}" opacity=".85">
+                {% for n in range(14) %}<path transform="translate({{ 104+(n*157)%585 }} {{ (n*71)%256-46 }}) rotate({{ n*43 }})" d="M-6 0Q0-7 7 0Q0 6-6 0"/>{% endfor %}
+            </g>
+            {% endfor %}
+            <g class="summer" stroke="#ffe49c" stroke-linecap="round" opacity=".7">
+                {% for n in range(12) %}<path d="M{{ 300+(n*89)%350 }} {{ 346+n*2 }}h{{ 4+n%5*3 }}" stroke-width="2"/>{% endfor %}
+            </g>
+        </svg>
     </div>
 </div>
 <script>
 (() => {
     const sky = document.querySelector('.cv-landscape');
     const landmark = sky.querySelector('.cv-landmark');
+    let activeCity, pendingWeather, refreshWeather=0;
+    async function weather(){
+        const label=document.getElementById('cv-weather');
+        if(!label||document.hidden||!activeCity||pendingWeather||cvClock.now()<refreshWeather) return;
+        const controller=pendingWeather=new AbortController(), city=activeCity;
+        const timeout=setTimeout(()=>controller.abort(),8500);
+        try{
+            const response=await fetch('/hava/'+encodeURIComponent(city),{cache:'no-store',signal:controller.signal});
+            if(!response.ok) throw Error();
+            const result=await response.json();
+            if(city!==activeCity||controller.signal.aborted) return;
+            if(!result.kind || Math.abs(cvClock.now()-result.at*1000)>3600000) throw Error();
+            const time=new Date(result.at*1000).toLocaleTimeString('tr-TR',{timeZone:result.zone,hour:'2-digit',minute:'2-digit'});
+            sky.dataset.weather=result.kind;
+            label.textContent=result.city+' · '+result.temp+'°C · '+result.label+' · '+time;
+            label.title='Open-Meteo · Şehir merkezi, yerel saat';
+            refreshWeather=cvClock.now()+900000;
+        }catch{
+            if(pendingWeather!==controller)return;
+            sky.dataset.weather='unavailable';
+            label.textContent='Hava bilgisi alınamadı';
+            refreshWeather=cvClock.now()+180000;
+        }finally{
+            clearTimeout(timeout);
+            if(pendingWeather===controller)pendingWeather=null;
+        }
+    }
+    document.addEventListener('DOMContentLoaded',()=>cvClock.ready.then(weather));
+    document.addEventListener('visibilitychange',weather);
+    setInterval(weather,60000);
     window.setPrayerLandscape = (city, country) => {
+        if(activeCity!==city){
+            activeCity=city;
+            pendingWeather?.abort();
+            pendingWeather=null;
+            refreshWeather=0;
+            delete sky.dataset.weather;
+            const label=document.getElementById('cv-weather');
+            if(label)label.textContent='';
+            if(document.readyState!=='loading')cvClock.ready.then(weather);
+        }
         sky.dataset.city = city;
         landmark.style.backgroundImage = country && /^[A-Za-z.-]+$/.test(city)
             ? `url("/static/ui/${country === 'TR' ? 'provinces.svg?v=2' : 'world-cities.svg?v=1'}#${city}")` : 'none';
@@ -37,14 +100,29 @@
     window.setPrayerLandscape(sky.dataset.city, {{ country_code | default('TR', true) | tojson }});
     const sun = sky.querySelector('.cv-sun');
     const phases = ['dawn','morning','noon','afternoon','sunset','night'];
+    const south = new Set({{ southern_cities()|tojson }});
+    // Approximate lunar elongation using the principal periodic terms (degrees).
+    function paintMoon(ms, southern) {
+        const d=ms/86400000-10957.5, rad=Math.PI/180;
+        const D=297.8502+12.19074912*d, M=357.5291+.98560028*d, L=134.9634+13.06499295*d;
+        const sin=x=>Math.sin(x*rad);
+        const angle=(D+6.289*sin(L)+1.274*sin(2*D-L)+.658*sin(2*D)+.214*sin(2*L)-2.1*sin(M))*rad;
+        const x=32*Math.cos(angle), moon=sky.querySelector('.cv-lunar path');
+        moon.setAttribute('d', 'M0 -32 A32 32 0 0 1 0 32 A'+Math.abs(x)+' 32 0 0 '+(x<0?1:0)+' 0 -32Z');
+        moon.setAttribute('transform', (Math.sin(angle)<0)!==southern?'scale(-1 1)':'scale(1)');
+    }
     let previous;
     // Both countdowns already use the selected location's local clock.
-    window.paintPrayerSky = (times, seconds) => {
+    window.paintPrayerSky = (times, seconds, instant=cvClock.now()) => {
         const minute = Math.floor(seconds / 60);
         const stamps = ['imsak','gunes','ogle','ikindi','aksam','yatsi'].map(k => times[k]);
-        const key = minute + '/' + stamps.join('/');
+        const key = [minute, Math.floor(instant/60000), sky.dataset.city, ...stamps].join('/');
         if (previous === key) return;
         previous = key;
+        const southern=south.has(sky.dataset.city);
+        const month=Number(cvClock.zone(times.timezone||'Europe/Istanbul').day(instant).slice(5,7));
+        sky.dataset.season=['winter','spring','summer','autumn'][Math.floor(((month+(southern?6:0))%12)/3)];
+        paintMoon(instant,southern);
         const starts = stamps.map(value => {
             if (!/^([01]?\d|2[0-3]):[0-5]\d$/.test(value)) return NaN;
             const [h,m] = value.split(':').map(Number);

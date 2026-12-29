@@ -1,0 +1,83 @@
+{% extends 'tools/base.html' %}
+{% block intro %}Alaturka saatte gün batımı 12.00 kabul edilir. Burada seçtiğiniz şehrin takvimindeki akşam vakti esas alınır.{% endblock %}
+{% block tool %}
+<style>
+#ottoman{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));align-items:center;gap:24px;padding:clamp(16px,4vw,44px);background:radial-gradient(ellipse at 20% 40%,#215258,#0b2030 75%);border:1px solid #eac17a55;border-radius:28px}
+#ottoman svg{width:min(100%,420px);margin:auto;filter:drop-shadow(0 14px 20px #0005)}
+#ottoman select{background:#112735;color:#effafa;font:inherit;padding:12px;border-radius:12px;border:1px solid #7fc6bc88;width:100%;margin:10px 0 24px}
+#ottoman time{display:block;color:var(--primary);font:600 clamp(34px,6vw,72px) monospace}
+#ottoman strong{color:#a0e6d7}
+#ottoman p{color:#c3d7dc}
+</style>
+<section id="ottoman">
+<svg viewBox="-160 -160 320 320" aria-hidden="true" fill="none" stroke="#edca8a">
+<circle r="155" fill="#071b27" stroke-width="2"/><circle r="149"/><circle r="126" stroke-opacity=".4"/>
+{% for n in range(60) %}<path transform="rotate({{ n*6 }})" stroke-width="{{ 2.8 if n%5==0 else 1 }}" d="M0-143V-{{ 130 if n%5==0 else 138 }}"/>{% endfor %}
+{% for n in range(1,13) %}<text transform="rotate({{ n*30 }}) translate(0 -109) rotate(-{{ n*30 }})" y="7" font-size="22" text-anchor="middle" fill="#ffe2ac" stroke="none">{{ '٠١٢٣٤٥٦٧٨٩'[n] if n<10 else ['١٠','١١','١٢'][n-10] }}</text>{% endfor %}
+{% for n in range(8) %}<path d="M0 0L-24 -47 0 -75 24 -47Z" stroke-opacity=".16" transform="rotate({{ n*45 }})"/>{% endfor %}
+<g id="hands" visibility="hidden" stroke-linecap="round">
+<path d="M0 12V-62" stroke-width="7"/><path d="M0 14V-90" stroke-width="4" stroke="#fff2d7"/><path d="M0 19V-98" stroke="#88dfcf" stroke-width="1.6"/></g>
+<circle r="6" fill="#ecbe6b"/>
+</svg>
+<div>
+<label for="clock-place">Şehir</label>
+<select id="clock-place">{% for key,name,country in cities %}<option value="{{ key }}" {% if key==city %}selected{% endif %}>{{ name }} · {{ country }}</option>{% endfor %}</select>
+<strong>EZANÎ SAAT</strong><time id="ezani">--:--:--</time>
+<p id="modern"></p><p id="anchor-time" role="status">Akşam vakti yükleniyor…</p>
+<small>Saat son akşam vaktinden itibaren 12 saatlik döngüyle ilerler. Her akşam yeniden ayarlanır.</small>
+</div>
+</section>
+<script>
+(()=>{
+    const $=id=>document.getElementById(id), select=$('clock-place'), hands=$('hands');
+    let data, request, refresh=0;
+    const two=n=>String(n).padStart(2,'0');
+    function draw(){
+        const now=cvClock.now();
+        if(!request && now>=refresh && !document.hidden) load();
+        if(!data) return;
+        const zone=cvClock.zone(data.zone), local=zone.seconds(now);
+        $('modern').textContent='Yerel saat · '+[Math.floor(local/3600),Math.floor(local/60)%60,local%60].map(two).join(':');
+        const anchor=data.anchors.filter(t=>t<=now).pop();
+        if(!anchor || now-anchor>26*3600000){
+            $('anchor-time').textContent='Son akşam vakti bulunamadı.';
+            $('ezani').textContent='--:--:--';
+            hands.setAttribute('visibility','hidden');
+            return;
+        }
+        const elapsed=Math.floor((now-anchor)/1000)%43200;
+        $('ezani').textContent=[Math.floor(elapsed/3600)||12,Math.floor(elapsed/60)%60,elapsed%60].map(two).join(':');
+        hands.setAttribute('visibility','visible');
+        [elapsed/120,elapsed/10,elapsed*6].forEach((a,i)=>hands.children[i].setAttribute('transform','rotate('+a+')'));
+        $('anchor-time').textContent='Son ayar · '+new Date(anchor).toLocaleString('tr-TR',{timeZone:data.zone,day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'});
+    }
+    async function load(){
+        request?.abort();
+        const controller=request=new AbortController();
+        const timeout=setTimeout(()=>controller.abort(),10000);
+        try{
+            const res=await fetch('/osmanli-saati/'+encodeURIComponent(select.value),{cache:'no-store',signal:controller.signal});
+            if(!res.ok) throw Error();
+            const result=await res.json();
+            if(request!==controller) return;
+            data=result;
+            refresh=cvClock.now()+(data.anchors.length?3600000:60000);
+            draw();
+        }catch{
+            if(request!==controller) return;
+            refresh=cvClock.now()+60000;
+            if(!data) $('anchor-time').textContent='Vakitler alınamadı. Tekrar denenecek.';
+        }finally{clearTimeout(timeout);if(request===controller) request=null;}
+    }
+    select.onchange=()=>{
+        data=null;
+        hands.setAttribute('visibility','hidden');
+        $('ezani').textContent='--:--:--';
+        $('modern').textContent='';
+        $('anchor-time').textContent='Akşam vakti yükleniyor…';
+        load();
+    };
+    cvClock.ready.then(()=>{draw();setInterval(draw,1000);});
+})();
+</script>
+{% endblock %}

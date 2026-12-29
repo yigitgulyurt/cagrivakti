@@ -1,0 +1,47 @@
+{% extends 'tools/base.html' %}
+{% block intro %}Allah’ın 99 güzel ismini ve kısa anlamlarını keşfedin. Bir isme dokunarak o isme özel sayacı açabilirsiniz.{% endblock %}
+{% block tool %}
+<style>
+.names-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px}
+.names-grid a,#daily-name{border-radius:20px;border:1px solid var(--line);background:var(--panel);padding:20px;display:block}
+.names-grid a[hidden]{display:none}
+.names-grid a:hover,.names-grid a:focus-visible{border-color:var(--mint)}
+.names-grid b,#daily-name b{display:block;color:var(--text);font: bold 1.55rem Georgia,serif;margin:10px 0}
+#daily-name[hidden]{display:none}
+#daily-name{background:radial-gradient(circle at right top,#23615b,transparent 70%),#102738;text-align:center;padding:28px}
+#daily-name b{font-size:clamp(28px,5vw,48px);color:#ffda98}
+#daily-name small{color:#e6f6f3;font-size:1rem;margin:8px}
+#names-search{width:100%;margin:20px 0}
+</style>
+<a id="daily-name" hidden></a>
+<input id="names-search" type="search" aria-label="İsim veya anlam ara" placeholder="İsim veya anlam ara">
+<div class="names-grid">
+{% for name,meaning in names %}
+<a href="{{ url_for('views.zikirmatik',esma=loop.index) }}"><span>{{ '%02d'|format(loop.index) }} · Zikirmatik ↗</span><b>{{ name }}</b><small>{{ meaning }}</small></a>
+{% endfor %}
+</div>
+<p id="no-names" hidden>Bu aramayla eşleşen isim bulunamadı.</p>
+<a href="https://kuran.diyanet.gov.tr/tefsir/sure/7/ayet/180?kaynak=1">A‘râf suresi 180. ayet ve tefsiri ↗</a>
+<script>
+(()=>{
+    const cards=[...document.querySelectorAll('.names-grid a')], hero=document.querySelector('#daily-name');
+    function today(){
+        const day=cvClock.zone('Europe/Istanbul').day(cvClock.now());
+        if(hero.dataset.day===day) return;
+        hero.dataset.day=day;
+        const card=cards[Math.floor(Date.parse(day)/86400000)%cards.length];
+        hero.href=card.href;
+        hero.replaceChildren('✧  Günün ismi',card.querySelector('b').cloneNode(true),card.querySelector('small').cloneNode(true),'Zikirmatikte aç →');
+        hero.hidden=false;
+    }
+    cvClock.ready.then(today);
+    setInterval(today,60000);
+    const fold=s=>s.toLocaleLowerCase('tr').normalize('NFD').replace(/[\u0300-\u036f’' -]/g,'').replaceAll('ı','i');
+    document.querySelector('#names-search').oninput=e=>{
+        const q=fold(e.target.value);
+        cards.forEach(card=>card.hidden=!fold(card.textContent).includes(q));
+        document.querySelector('#no-names').hidden=cards.some(card=>!card.hidden);
+    };
+})();
+</script>
+{% endblock %}

@@ -28,7 +28,7 @@
                 <svg class="icon" aria-hidden="true"><use xlink:href="{{ sprite_url }}#fa-file-code"/></svg>
                 Sitene ekle<span aria-hidden="true">↗</span>
             </a>
-            {% for target, text, icon in [('favoriler','Favoriler','star'),('camiler','Camiler','mosque'),('zikirmatik','Zikirmatik','circle-check-solid'),('iftar_haritasi','İftar haritası','moon')] %}
+            {% for target, text, icon in [('tesbihat','Tesbihat','circle-check-solid'),('zekat','Zekât hesabı','star'),('osmanli_saati','Osmanlı saati','moon'),('ezan_atlasi','Ezan atlası','map-marker-alt'),('esma','Esmaül Hüsna','star'),('cami_ekrani','Cami ekranı','mosque'),('favoriler','Favoriler','star'),('camiler','Camiler','mosque'),('zikirmatik','Zikirmatik','circle-check-solid'),('iftar_haritasi','İftar haritası','moon')] %}
             <a href="{{ url_for('views.' ~ target) }}"><svg class="icon" aria-hidden="true"><use href="{{ sprite_url }}#{{ 'fa-' ~ icon }}"/></svg>{{ text }}<span aria-hidden="true">↗</span></a>
             {% endfor %}
         </div>
