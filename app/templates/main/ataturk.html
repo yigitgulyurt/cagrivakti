@@ -1,5 +1,4 @@
 {% extends "base.html" %}
-{% set page_fonts = ['Playfair', 'Crimson Pro'] %}
 {% block title %}{{ seo_title }}{% endblock %}
 {% block description %}{{ seo_description }}{% endblock %}
 {% block og_title %}{{ seo_title }}{% endblock %}
@@ -11,26 +10,26 @@ body[data-page="ataturk"] #main-content {padding:0; margin:0; width:100%; max-wi
 .ata {--gold:#e3bf88; --paper:#fff5e4; --rule:#dfbf8d38; background:#151417; color:var(--paper); text-align:left}
 .ata * {box-sizing:border-box}
 .ata :is(h1,h2,h3,p,ol,li) {margin:0;padding:0;color:inherit}
-.ata :is(h1,h2,h3) {display:block;font-family:Playfair,Georgia,serif;line-height:1.13;text-align:left;letter-spacing:-.035em;text-wrap:balance}
+.ata :is(h1,h2,h3) {display:block;font-family:'Ayça Orhun',Georgia,serif;line-height:1.13;text-align:left;letter-spacing:-.035em;text-wrap:balance}
 .ata h2 {font-size:clamp(2rem,4vw,3.45rem)}
 .ata h3 {font-size:1.55rem;letter-spacing:-.015em}
-.ata p {font:1.28rem/1.5 'Crimson Pro',Georgia,serif;color:#ded5ca}
+.ata p {font:1.28rem/1.5 'Ayça',Georgia,serif;color:#ded5ca}
 .ata a {color:inherit;text-underline-offset:5px}
 .ata-inner {width:min(90%,1100px);margin:auto}
 .ata-cover {background:radial-gradient(ellipse at 80% 40%,#661823,transparent 65%),#210e14;overflow:hidden}
 .ata-cover .ata-inner {position:relative;display:grid;grid-template-columns:49% 51%;align-items:center;min-height:clamp(490px,44vw,625px)}
 .ata-photo {position:absolute;left:-10%;width:68%;height:100%;object-fit:cover;object-position:center 12%;filter:sepia(.18) contrast(1.08);mask-image:linear-gradient(90deg,transparent,#000 25%,#000 58%,transparent 100%),linear-gradient(#000 73%,transparent);mask-composite:intersect}
 .ata-name {grid-column:2;position:relative;padding:3rem 0}
-.ata-label {font:700 .71rem/1.6 Montserrat,sans-serif;letter-spacing:.17em;text-transform:uppercase;color:var(--gold);display:flex;align-items:center;gap:1rem;margin-bottom:1.1rem}
+.ata-label {font:700 .71rem/1.6 Ayça,sans-serif;letter-spacing:.17em;text-transform:uppercase;color:var(--gold);display:flex;align-items:center;gap:1rem;margin-bottom:1.1rem}
 .ata-label::before {content:"";width:2.5rem;height:1px;background:currentColor}
 .ata h1 {font-size:clamp(3rem,5.2vw,4.8rem);font-weight:700}
 .ata h1 span {display:block;font-size:1.68em;line-height:1.1}
-.ata-years {font:400 1.6rem 'Crimson Pro',serif;letter-spacing:.16em;margin-top:1.7rem;color:var(--gold)}
+.ata-years {font:400 1.6rem 'Ayça',serif;letter-spacing:.16em;margin-top:1.7rem;color:var(--gold)}
 .ata-sign {display:block;width:clamp(135px,16vw,200px);height:auto;filter:invert(1);margin-top:1.25rem}
 .ata-nav {border-block:1px solid var(--rule);background:#211a1c}
 .ata-nav .ata-inner {display:flex;justify-content:center;gap:clamp(1rem,5vw,5rem)}
 .ata-nav a {display:flex;align-items:center;gap:.75rem;text-decoration:none;font-size:.92rem;font-weight:600;padding:1.4rem 0}
-.ata-nav span {font:italic 1.2rem Georgia;color:var(--gold)}
+.ata-nav span {font:italic 1.2rem Ayça,sans-serif;color:var(--gold)}
 .ata a:hover {color:var(--gold)}
 .ata section {padding-block:clamp(3.4rem,7vw,6.4rem);scroll-margin-top:74px}
 .ata-history {display:grid;grid-template-columns:39% 1fr;gap:7%;align-items:start}
@@ -40,7 +39,7 @@ body[data-page="ataturk"] #main-content {padding:0; margin:0; width:100%; max-wi
 .ata li {position:relative;padding:0 0 2rem 2.2rem}
 .ata li:last-child {padding-bottom:0}
 .ata li::before {content:"";position:absolute;left:-5px;top:.55rem;width:9px;height:9px;background:var(--gold);transform:rotate(45deg);box-shadow:0 0 0 6px #151417}
-.ata time {font:600 .86rem Montserrat,sans-serif;color:var(--gold)}
+.ata time {font:600 .86rem Ayça,sans-serif;color:var(--gold)}
 .ata li h3 {margin:.45rem 0}
 .ata-legacy {background:#211e20;border-block:1px solid var(--rule)}
 .ata-columns {display:grid;grid-template-columns:repeat(2,1fr);gap:2.4rem 5rem;margin-top:2.4rem}
@@ -49,7 +48,7 @@ body[data-page="ataturk"] #main-content {padding:0; margin:0; width:100%; max-wi
 .ata-speech .ata-inner {max-width:730px}
 .ata-speech h2 {margin-bottom:2rem}
 .ata-speech p {margin:1em 0;font-size:clamp(1.28rem,2vw,1.53rem);line-height:1.6;color:var(--paper)}
-.ata-speech p:first-of-type::first-letter {float:left;font:4rem/.92 Playfair,serif;color:var(--gold);margin-right:.4rem}
+.ata-speech p:first-of-type::first-letter {float:left;font:4rem/.92 'Ayça Orhun',serif;color:var(--gold);margin-right:.4rem}
 .ata-speech img {margin-left:auto}
 .ata-sources {display:flex;gap:1.5rem;flex-wrap:wrap;align-items:center;padding-block:2rem;font-size:.88rem}
 .ata-sources a:last-child {margin-left:auto}

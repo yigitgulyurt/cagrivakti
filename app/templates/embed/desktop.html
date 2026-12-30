@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="tr">
 <meta charset="UTF-8">
+<style>{% include '_fonts.css' %}</style>
     <script>{% include '_clock.js' %}</script>
 {% if not embedded %}
 <style>
@@ -19,7 +20,7 @@ for (const type of ['contextmenu', 'click', 'dblclick', 'dragstart', 'selectstar
 <title>Çağrı Vakti · Masaüstü</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#0c162e;color:#fff;font:clamp(11px,3.5vw,17px)/1.3 "Segoe UI",sans-serif;--accent:#ffda88}
+body{margin:0;background:#0c162e;color:#fff;font:clamp(11px,3.5vw,17px)/1.3 Ayça,sans-serif;--accent:#ffda88}
 main{height:100vh;padding:5vh 3.5vw;display:flex;flex-direction:column;justify-content:space-between;gap:2vh;border-radius:18px;background:linear-gradient(145deg,var(--top,#192e54),#0c162e);overflow:hidden}
 header,.middle{display:flex;align-items:center;justify-content:space-between;gap:2vw}
 header b{font-size:1.25em}small{color:#cedaf4;font-size:.9em}
@@ -41,7 +42,7 @@ h1{font-size:min(6vw,13vh);line-height:1.08;margin:4vh 0;overflow-wrap:anywhere}
 .dial{width:min(36vw,64vh);aspect-ratio:1;background:center/contain no-repeat;display:grid;place-content:center;text-align:center;font-size:min(3.4vw,6vh)}
 .dial strong{font-size:2.35em;line-height:1.08}
 footer{background:#ffffff16;padding:3vh 3vw;border-radius:10px;font-size:.93em}
-blockquote{font:clamp(14px,5.6vw,30px)/1.32 Georgia,serif;text-align:center;margin:auto 0;overflow:auto;overflow-wrap:anywhere}
+blockquote{font:clamp(14px,5.6vw,30px)/1.32 Ayça,sans-serif;text-align:center;margin:auto 0;overflow:auto;overflow-wrap:anywhere}
 .icerik footer{text-align:center;background:none;padding:0}
 .icerik footer img{display:block;margin:0 auto 2vh;width:38%;height:5vh}
 .icerik h2{display:flex;align-items:center;gap:2vw}
@@ -96,6 +97,8 @@ body.light{background:#fff;color:#192b46}
 
 .center .cv-province {position:absolute;left:1%;bottom:min(6%,4vw);max-width:23%;max-height:93%;height:auto;filter:drop-shadow(0 0 6px #ffcd7638)}
 .center.ramadan .cv-province {max-height:70%}
+h1 {font-family:'Ayça Tamga',sans-serif}
+#timer {font-family:'Ayça Tamga Mono',monospace}
 </style>
 <body class="{{ 'light' if light else 'dark' }}">
 {% set months = ['','Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'] %}

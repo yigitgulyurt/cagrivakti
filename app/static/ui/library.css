@@ -4,7 +4,7 @@
     background:url(horizon.svg) right bottom/auto 95% no-repeat,linear-gradient(115deg,#123d46,#12253e);
 }
 .library-cover .cv-kicker,.library-source h2 {display:flex;align-items:center;gap:10px}
-.library-cover h1 {font:700 clamp(36px,5vw,60px)/1.1 'Crimson Pro',Georgia,serif;letter-spacing:-.03em;margin:12px 0}
+.library-cover h1 {font:700 clamp(36px,5vw,60px)/1.1 'Ayça',Georgia,serif;letter-spacing:-.03em;margin:12px 0}
 .library-cover p {max-width:54%;color:#d7e5eb;line-height:1.65;margin:0}
 .library-nav {display:flex;background:var(--panel);border:1px solid var(--line);border-top:0;border-radius:0 0 22px 22px;padding:8px;gap:6px;margin-bottom:32px}
 .library-nav a {display:grid;align-items:center;flex:1;text-align:center;min-height:46px;padding:6px;border-radius:14px;font-weight:600;color:var(--gray);text-decoration:none;font-size:clamp(12px,1.6vw,15px)}
@@ -13,7 +13,7 @@
 .library-filter input {background:var(--panel);color:var(--text);width:100%;font:inherit;border:1px solid var(--line);padding:15px 20px;border-radius:15px}
 .library-filter input::placeholder {color:var(--gray)}
 .library-filter div {display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
-.library-filter button {border:1px solid var(--line);background:transparent;color:var(--gray);border-radius:28px;cursor:pointer;padding:10px 14px;font:600 13px Montserrat,sans-serif}
+.library-filter button {border:1px solid var(--line);background:transparent;color:var(--gray);border-radius:28px;cursor:pointer;padding:10px 14px;font:600 13px Ayça,sans-serif}
 .library-filter p {font-size:14px;color:var(--gray);margin:18px 0}
 .library .guide-card[hidden] {display:none}
 .lesson,.library-source {margin:0 auto 24px;padding:clamp(20px,3vw,36px);border:1px solid var(--line);border-radius:22px;background:var(--panel)}
@@ -35,7 +35,7 @@
 .example-day .cv-kicker {grid-column:1/-1;letter-spacing:.05em}
 .example-day div,.fast-cases div {background:#0b1b29;border-radius:16px;padding:20px;line-height:1.6;color:var(--gray);font-size:15px}
 .example-day strong,.fast-cases h3 {display:block;color:var(--text);font-size:17px}
-.example-day b {display:block;font:600 28px 'JetBrains Mono',monospace;margin:6px 0;color:var(--primary)}
+.example-day b {display:block;font:600 28px 'Ayça Tamga Mono',monospace;margin:6px 0;color:var(--primary)}
 .example-day div:nth-of-type(2) b {color:var(--gray)}
 .fast-cases h3 {margin:10px 0 4px}
 .fast-cases p {margin:0;line-height:1.65}

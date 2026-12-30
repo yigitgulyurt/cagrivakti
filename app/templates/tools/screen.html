@@ -24,7 +24,7 @@ body[data-page="ekran_koruyucu"] > :not(main){display:none!important}
 }
 #screen-bar>[hidden],#screen-clock{display:none}
 #screen-bar.android ~ .cv-today #screen-clock{
-    display:block;color:var(--mint);font:600 min(8vw,8vh)/1.25 monospace;margin-top:10px
+    display:block;color:var(--mint);font:600 min(8vw,8vh)/1.25 "Ayça Tamga Mono",monospace;margin-top:10px
 }
 #screen-bar.android ~ .cv-today{transition:opacity .35s ease}
 #screen-bar.dim ~ .cv-today{opacity:.45}
@@ -40,7 +40,7 @@ body[data-page="ekran_koruyucu"] > :not(main){display:none!important}
     #screen-bar.android ~ .cv-today .cv-slot span{font-size:13px}
 }
 {% if request.endpoint == "views.cami_ekrani" %}
-#screen-bar ~ .cv-today #screen-clock{display:block;font:700 min(13vw,18vh)/1.05 monospace;color:#fff;margin:1vh 0;letter-spacing:-.05em}
+#screen-bar ~ .cv-today #screen-clock{display:block;font:700 min(13vw,18vh)/1.05 "Ayça Tamga Mono",monospace;color:#fff;margin:1vh 0;letter-spacing:-.05em}
 #screen-bar ~ .cv-today .cv-copy{padding:4vh 5vw;display:flex;flex-direction:column}
 #screen-bar ~ .cv-today h1{order:-1;font-size:min(6vw,7vh);margin:0 0 1vh;overflow-wrap:anywhere}
 #screen-bar ~ .cv-today .cv-next strong{font-size:min(9vw,10vh);line-height:1.1}

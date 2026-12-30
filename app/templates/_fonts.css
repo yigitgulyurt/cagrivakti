@@ -1,21 +1,19 @@
 {% set faces = {
-    'Montserrat': [('Montserrat', '100 900', 'normal')],
-    'Cinzel': [('Cinzel', '400 900', 'normal')],
-    'JetBrains Mono': [('JetBrainsMono', '100 800', 'normal')],
-    'Crimson Pro': [('CrimsonPro', '400', 'normal')],
-    'Amiri': [('Amiri-Regular', '400', 'normal'), ('Amiri-Bold', '700', 'normal')],
-    'Orbitron': [('Orbitron', '400 900', 'normal')],
-    'Rajdhani': [('Rajdhani-Regular', '400', 'normal'), ('Rajdhani-SemiBold', '600', 'normal')],
-    'Playfair': [('Playfair', '700 900', 'normal'), ('Playfair-Italic', '900', 'italic')]
+    'Ayça': [('Ayca-Regular', '100 500'), ('Ayca-Bold', '501 900')],
+    'Ayça Tamga': [('AycaTamga-Bold', '400 900')],
+    'Ayça Tamga Mono': [('AycaTamgaMono-Bold', '400 900')],
+    'Ayça Orhun': [('AycaOrhun-Bold', '400 900')],
+    'Amiri': [('Amiri-Regular', '400'), ('Amiri-Bold', '700')]
 } %}
-{% for family in ['Montserrat', 'Cinzel', 'JetBrains Mono'] + (page_fonts | default([])) %}
-{% for filename, weight, style in faces[family] %}
+{# External site styles still refer to the original family names. #}
+{% set aliases = {'Montserrat':'Ayça', 'Cinzel':'Ayça Tamga', 'JetBrains Mono':'Ayça Tamga Mono'} %}
+{% for family in faces.keys()|list + aliases.keys()|list %}
+{% for filename, weight in faces[aliases.get(family, family)] %}
 @font-face {
     font-family: '{{ family }}';
-    font-style: {{ style }};
     font-weight: {{ weight }};
     font-display: swap;
-    src: url("{{ url_for('static', filename='fonts/' ~ filename ~ '.woff2') }}") format('woff2');
+    src: url("{{ url_for('static', filename='fonts/' ~ filename ~ '.woff2', v=app_version) }}") format('woff2');
 }
 {% endfor %}
 {% endfor %}

@@ -31,7 +31,7 @@
     font:inherit;color:var(--gray);margin:28px auto 12px;user-select:none;box-shadow:0 16px 36px #0003
 }
 #count-up:active{transform:scale(.98)}
-#count-up strong{color:var(--primary);font:700 clamp(30px,10vw,58px)/1.2 monospace}
+#count-up strong{color:var(--primary);font:700 clamp(30px,10vw,58px)/1.2 "Ayça Tamga Mono",monospace}
 #count-status{color:var(--mint);font-weight:600;margin:16px auto}
 .legend,#results strong{color:var(--mint)}
 .cv-tool .past,.cv-tool .past strong{color:var(--primary)}

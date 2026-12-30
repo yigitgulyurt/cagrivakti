@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Ziyaret sayısı · Çağrı Vakti</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#09151d;color:#edf5f4;font:15px/1.55 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+{% include '_fonts.css' %}
+*{box-sizing:border-box}body{margin:0;background:#09151d;color:#edf5f4;font:15px/1.55 Ayça, sans-serif,sans-serif;font-variant-numeric:tabular-nums}
 main{max-width:1190px;margin:auto;padding:26px 4% 80px}
 header,nav,.flex,.bar,.session{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 header,.bar,.flex{justify-content:space-between}
@@ -33,6 +34,7 @@ summary{font-weight:600}.session{display:inline-flex;max-width:94%;vertical-alig
 ol{border-left:2px solid #375461;list-style:none;padding-left:15px}li{padding:4px}li time{display:inline-block;width:135px}
 .note{border-left:3px solid #ffd78e;padding:8px 14px;background:#ffda920a}
 @media(max-width:760px){.grid{grid-template-columns:1fr}.metrics{grid-template-columns:repeat(2,1fr)}nav{gap:6px}nav a{font-size:13px;padding:8px}section,article{padding:14px}.session{gap:6px;font-size:14px}}
+h1 {font-family:'Ayça Tamga',sans-serif}
 </style>
 </head>
 <body>

@@ -18,6 +18,8 @@ const STATIC_ASSETS = [
     '/static/icons/android/mono-192.png?v=3',
     '/static/icons/android/mono-512.png?v=3',
     '/static/icons/android/maskable-512.png?v=3',
+    ...['Ayca-Regular', 'Ayca-Bold', 'AycaTamga-Bold', 'AycaTamgaMono-Bold', 'AycaOrhun-Bold']
+        .map(name => `/static/fonts/${name}.woff2?v=${CACHE_VERSION}`),
     `/static/fonts/Amiri-Regular.woff2?v=${CACHE_VERSION}`,
     '/static/icons/android/android-launchericon-96-96.png?v=2',
     '/static/icons/ios/180.png?v=3',

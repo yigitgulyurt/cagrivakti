@@ -92,13 +92,13 @@ body[data-page] .navbar .nav-link {
 }
 .cv-copy { padding:clamp(32px,4vw,60px); position:relative }
 .cv-date { color:var(--mint); font-size:15px; font-weight:600; letter-spacing:.02em }
-.cv-copy h1 { font:700 clamp(52px,6.2vw,88px)/1.17 'Crimson Pro',Georgia,serif; letter-spacing:-.035em; margin:10px 0 18px; overflow-wrap:anywhere }
+.cv-copy h1 { font:700 clamp(52px,6.2vw,88px)/1.17 'Ayça',Georgia,serif; letter-spacing:-.035em; margin:10px 0 18px; overflow-wrap:anywhere }
 .cv-copy h1 a { color:#fff9ef; text-decoration:none }
 .cv-next { display:grid; gap:4px; color:#d5e1e5; font-weight:500; font-size:16px }
-.cv-next strong { font:600 clamp(36px,3.8vw,54px)/1.24 'JetBrains Mono',monospace; letter-spacing:-.05em; color:var(--primary); min-height:1.24em }
+.cv-next strong { font:600 clamp(36px,3.8vw,54px)/1.24 'Ayça Tamga Mono',monospace; letter-spacing:-.05em; color:var(--primary); min-height:1.24em }
 .cv-actions,.cv-tools,.cv-action,.cv-tools :is(a,button) { display:flex; align-items:center; gap:10px }
 .cv-actions {margin-top:28px;flex-wrap:wrap}
-.cv-action,.cv-tools :is(a,button) {font:600 14px 'Montserrat',sans-serif;text-decoration:none;cursor:pointer}
+.cv-action,.cv-tools :is(a,button) {font:600 14px 'Ayça',sans-serif;text-decoration:none;cursor:pointer}
 .cv-action { padding:0 20px; min-height:49px; background:#0b202b88; color:#fff; border:1px solid #ffffff47; border-radius:14px }
 .cv-action.solid { color:#282116; background:var(--primary); border-color:transparent }
 .cv-action:hover { border-color:var(--primary); background:#214555 }
@@ -156,7 +156,7 @@ body:is([data-page="sehir_secimi"],[data-page="imsakiye_secimi"]) .header {
 body[data-page] .header .search-container {position:relative;margin:0;width:min(430px,100%);max-width:none}
 .header .search-container .search-box {
     width:100%;height:54px;border:1px solid #ffffff30;background:#0b1a25;color:var(--text);
-    border-radius:14px;padding:0 16px 0 48px;font:500 16px Montserrat,sans-serif;
+    border-radius:14px;padding:0 16px 0 48px;font:500 16px Ayça,sans-serif;
 }
 .header .search-container .search-box:focus {border-color:var(--mint);box-shadow:0 0 0 3px #8adecb15}
 .header .search-box::placeholder {color:var(--gray)}
@@ -170,7 +170,7 @@ body[data-page] #main-content :is(.category-tabs,.imsakiye-tabs) {
 }
 body[data-page] #main-content :is(.category-tab,.tab-btn) {
     flex:1 0 auto;width:auto;cursor:pointer;padding:12px 22px;border:none;border-radius:11px;
-    font:600 14px Montserrat,sans-serif;background:none;color:var(--gray);box-shadow:none;
+    font:600 14px Ayça,sans-serif;background:none;color:var(--gray);box-shadow:none;
 }
 body[data-page] #main-content :is(.category-tab,.tab-btn):hover {background:var(--hover-color);color:var(--text)}
 body[data-page] #main-content :is(.category-tab,.tab-btn).active {background:var(--primary);color:#1a2024}
@@ -192,7 +192,7 @@ body[data-page] #main-content :is(.category-tab,.tab-btn).active {background:var
 .vakit-bilgisi div {display:grid;align-content:space-between;gap:3px}
 .vakit-bilgisi div+div {text-align:right}
 .vakit-bilgisi span {font-size:12px;font-weight:500}
-.vakit-bilgisi b {color:var(--text);font:600 16px 'JetBrains Mono',monospace}
+.vakit-bilgisi b {color:var(--text);font:600 16px 'Ayça Tamga Mono',monospace}
 .vakit-bilgisi div+div b {color:var(--primary)}
 
 /* Şehir detayı */
@@ -377,7 +377,7 @@ body[data-page] .qibla-warning {color:var(--gray);border-color:var(--line)}
 .cv-sections,.cv-foot-inner {width:min(var(--measure),92%);margin-inline:auto}
 .cv-sections {display:grid;gap:clamp(36px,5vw,64px);margin-block:38px 48px}
 .cv-sections > [hidden] {display:none}
-.cv-restore {justify-self:center;font:600 14px Montserrat,sans-serif;cursor:pointer;color:var(--mint);background:none;border:1px solid var(--line);padding:12px 18px;border-radius:12px}
+.cv-restore {justify-self:center;font:600 14px Ayça,sans-serif;cursor:pointer;color:var(--mint);background:none;border:1px solid var(--line);padding:12px 18px;border-radius:12px}
 .cv-sections a,.cv-footer a {color:inherit;text-decoration:none}
 .cv-sections .icon,.cv-footer .icon {width:1em;height:1em;fill:currentColor;flex:none}
 .cv-heading {display:flex;align-items:center;gap:16px;margin-bottom:20px}
@@ -400,7 +400,7 @@ body[data-page] .qibla-warning {color:var(--gray);border-color:var(--line)}
 .cv-story p,.cv-platforms p {color:#c3d2da;font-size:15px;line-height:1.65;margin:0}
 .cv-story:first-child {grid-row:span 2;gap:12px;background:linear-gradient(125deg,#194349,#112936);padding:32px 24% 32px 32px}
 .cv-story:only-child {grid-column:1/-1}
-.cv-story:first-child h3 {font:650 clamp(30px,2.8vw,38px)/1.1 'Crimson Pro',Georgia,serif;color:#fff6e7}
+.cv-story:first-child h3 {font:650 clamp(30px,2.8vw,38px)/1.1 'Ayça',Georgia,serif;color:#fff6e7}
 .cv-story:hover h3,.cv-platforms a:hover h3 {color:var(--primary)}
 .cv-story .icon {position:absolute;top:calc(50% - 8px);right:22px;color:var(--mint)}
 .cv-book {position:absolute;right:-24px;bottom:0;width:28%;color:#ffd18a;opacity:.55;transform:rotate(-12deg);z-index:-1}
@@ -420,7 +420,7 @@ body[data-page] .qibla-warning {color:var(--gray);border-color:var(--line)}
     opacity:.14;mask-image:linear-gradient(225deg,black,transparent 58%);
 }
 .cv-app-intro img {margin-bottom:24px}
-.cv-app-intro h2 {font:700 clamp(32px,3.3vw,48px)/1.03 'Crimson Pro',Georgia,serif;letter-spacing:-.035em;margin:12px 0}
+.cv-app-intro h2 {font:700 clamp(32px,3.3vw,48px)/1.03 'Ayça',Georgia,serif;letter-spacing:-.035em;margin:12px 0}
 .cv-app-intro p {color:#c3d2da;font-size:15px;line-height:1.65;margin:0;max-width:40ch}
 .cv-platforms {display:grid;padding:8px 26px}
 .cv-platforms a {display:grid;grid-template-columns:auto 1fr auto;gap:16px;padding:18px 0;align-items:center}
@@ -435,7 +435,7 @@ body[data-page] .qibla-warning {color:var(--gray);border-color:var(--line)}
 .cv-facts b {font-size:clamp(23px,3vw,36px);color:var(--text);letter-spacing:-.04em;margin-right:6px}
 
 /* Site alt bilgisi */
-.cv-footer {background:#07121a;border-top:1px solid var(--line);color:var(--gray);font:500 14px/1.6 Montserrat,sans-serif}
+.cv-footer {background:#07121a;border-top:1px solid var(--line);color:var(--gray);font:500 14px/1.6 Ayça,sans-serif}
 .cv-foot-inner {padding-block:48px 26px}
 .cv-directory {display:grid;grid-template-columns:1.65fr repeat(3,1fr) .7fr;gap:28px}
 .cv-footer .cv-sign {display:flex;align-items:center;gap:10px;color:var(--text);font-size:23px;letter-spacing:-.04em;font-weight:750}
@@ -512,10 +512,10 @@ body[data-page] .qibla-warning {color:var(--gray);border-color:var(--line)}
         linear-gradient(112deg,#12333f,#173949);
 }
 #main-content .cv-subhero>span {
-    display:block; color:var(--mint); font:700 12px/1.45 Montserrat,sans-serif; letter-spacing:.13em
+    display:block; color:var(--mint); font:700 12px/1.45 Ayça,sans-serif; letter-spacing:.13em
 }
 #main-content .cv-subhero h1 {
-    font:800 clamp(29px,4vw,44px)/1.15 Montserrat,sans-serif; letter-spacing:-.04em;
+    font:800 clamp(29px,4vw,44px)/1.15 Ayça,sans-serif; letter-spacing:-.04em;
     margin:10px 0 0; text-align:left; color:var(--text); max-width:66%; background:none;
     -webkit-text-fill-color:currentColor; text-shadow:none; padding:0; border:0
 }
@@ -719,3 +719,9 @@ body[data-page] #main-content .category-tab[data-category=favorites]:not(.active
     #countries-grid > .city-card:has(.cv-province) {--city-art:31px}
     #countries-grid > .city-card .city-name {font-size:14px;letter-spacing:-.02em}
 }
+
+body, button, input, select, textarea {font-family: 'Ayça', sans-serif}
+body h1, .nav-brand span, .cv-copy h1, .cv-app-intro h2, .cv-story:first-child h3 {
+    font-family: 'Ayça Tamga', 'Ayça', sans-serif;
+}
+body[data-page="milli_gunler"] h1, .ata h1 {font-family:'Ayça Orhun', 'Ayça Tamga', sans-serif}
