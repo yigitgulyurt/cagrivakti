@@ -77,7 +77,7 @@ public class MainActivity extends Activity {
         TextView tab = tabs[index] = new TextView(this);
         tab.setText(label);
         tab.setTextSize(11);
-        tab.setTypeface(android.graphics.Typeface.create("sans-serif-medium", 0));
+        tab.setTypeface(getResources().getFont(R.font.ayca_bold));
         tab.setGravity(android.view.Gravity.CENTER);
         tab.setMaxLines(1);
         tab.setAutoSizeTextTypeUniformWithConfiguration(8,11,1,android.util.TypedValue.COMPLEX_UNIT_SP);

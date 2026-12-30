@@ -70,6 +70,11 @@ MinimumWindows=10.0
     write(base+'Bildirimler/Bildirimler.ini', (root/'rainmeter/alerts.ini').read_text(encoding='utf8'))
     write(base+'@Resources/Alerts.lua', (root/'rainmeter/alerts.lua').read_text(encoding='utf8'), 'utf8')
     write(base+'@Resources/AlertMenu.lua', (root/'rainmeter/alert_menu.lua').read_text(encoding='utf8'), 'utf8')
+    for font in (root / 'android-widget/res/font').glob('ayca*.ttf'):
+        archive.writestr(base+'@Resources/Fonts/'+font.name, font.read_bytes())
+    for license_name in ('Montserrat-OFL.txt', 'OldTurkic-OFL.txt'):
+        archive.writestr(base+'@Resources/Fonts/'+license_name,
+                         (root / 'android-widget/assets' / license_name).read_bytes())
     logo = root / 'app/static/icons/android/android-launchericon-96-96.png'
     archive.writestr(base+'@Resources/CagriVakti.png', logo.read_bytes())
     write(base+'@Resources/Variables.inc', """[Variables]
@@ -107,7 +112,7 @@ Shape2=Rectangle 14,269,272,1 | Fill Color 68,85,106 | StrokeWidth 0
 AntiAlias=1
 
 [Type]
-FontFace=Segoe UI
+FontFace=Ayça
 FontColor=238,244,255
 FontSize=11
 AntiAlias=1
@@ -158,6 +163,8 @@ PreserveAspectRatio=1
 
 [Title]
 Meter=String
+FontFace=Ayça Tamga
+StringStyle=Bold
 MeterStyle=Type
 X=58
 Y=12
@@ -252,7 +259,8 @@ SolidColor=12,22,46,255
 Meter=String
 X=12
 Y=4
-FontFace=Segoe UI
+FontFace=Ayça Tamga
+StringStyle=Bold
 FontColor=183,202,224
 FontSize=9
 AntiAlias=1
@@ -264,7 +272,7 @@ Meter=String
 StringAlign=Center
 X=(#Width#/2)
 Y=4
-FontFace=Segoe UI
+FontFace=Ayça
 FontColor=255,211,138
 FontSize=9
 AntiAlias=1
@@ -276,7 +284,7 @@ Meter=String
 StringAlign=Right
 X=(#Width#-12)
 Y=4
-FontFace=Segoe UI
+FontFace=Ayça
 FontColor=255,211,138
 FontSize=9
 AntiAlias=1

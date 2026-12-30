@@ -26,7 +26,7 @@ Shape=Rectangle 0,0,388,510,18 | Fill Color 14,26,48,255 | StrokeWidth 0
 AntiAlias=1
 
 [Style]
-FontFace=Segoe UI
+FontFace=Ayça
 FontSize=10
 FontColor=240,246,255
 AntiAlias=1
@@ -70,7 +70,7 @@ W=260
 H=32
 SolidColor=30,47,71
 FontColor=255,211,138
-FontFace=Segoe UI
+FontFace=Ayça
 FontSize=11
 FocusDismiss=1
 DefaultValue=

@@ -1,4 +1,12 @@
 <resources>
+    <style name="AycaTheme" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:fontFamily">@font/ayca</item>
+        <item name="android:dialogTheme">@style/AycaDialog</item>
+        <item name="android:alertDialogTheme">@style/AycaDialog</item>
+    </style>
+    <style name="AycaDialog" parent="@android:style/Theme.Material.Dialog.Alert">
+        <item name="android:fontFamily">@font/ayca</item>
+    </style>
     <style name="PrayerTime">
         <item name="android:layout_width">0dp</item>
         <item name="android:layout_weight">1</item>
@@ -6,7 +14,7 @@
         <item name="android:gravity">center</item>
         <item name="android:includeFontPadding">false</item>
         <item name="android:lineSpacingExtra">3dp</item>
-        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:fontFamily">@font/ayca_bold</item>
         <item name="android:lines">2</item>
     </style>
 </resources>

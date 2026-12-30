@@ -3,7 +3,6 @@ package tr.com.cagrivakti.widget;
 import android.app.*;
 import android.content.res.ColorStateList;
 import android.graphics.drawable.*;
-import android.graphics.Typeface;
 import android.view.*;
 import android.widget.*;
 
@@ -29,7 +28,7 @@ final class Panels {
         t.setText(value);
         t.setTextSize(size);
         t.setTextColor(color);
-        if(color!=MUTED)t.setTypeface(Typeface.DEFAULT_BOLD);
+        t.setTypeface(t.getResources().getFont(color == MUTED ? R.font.ayca_regular : R.font.ayca_bold));
         t.setPadding(0,dp(t,5),0,dp(t,5));
         box.addView(t);
         return t;

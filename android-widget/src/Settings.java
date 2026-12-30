@@ -27,6 +27,7 @@ public class Settings extends Activity {
         TextView title = new TextView(this);
         title.setText("Konum");
         title.setTextSize(26);
+        title.setTypeface(getResources().getFont(R.font.aycatamga_bold));
         title.setTextColor(0xffffd18a);
         box.addView(title);
         TextView help = new TextView(this);

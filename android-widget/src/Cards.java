@@ -90,7 +90,10 @@ public class Cards extends AppWidgetProvider {
 
     RemoteViews render(Context c,int i,int w,int h,String title,String body,String detail,String count,String line,PendingIntent tap){
         boolean full=i!=1 && w>=260 && h>=145;
-        RemoteViews v=new RemoteViews(c.getPackageName(),i==1?R.layout.daily:full?R.layout.feature:R.layout.card);
+        int layout = full ? R.layout.feature : R.layout.card;
+        if (i == 1) layout = R.layout.daily;
+        if (i == 3) layout = full ? R.layout.national_feature : R.layout.national_card;
+        RemoteViews v = new RemoteViews(c.getPackageName(), layout);
         if(i==1){
             if(!detail.isEmpty() && w>=245){
                 String pattern=w>=340?"d MMMM EEEE":"d MMM";

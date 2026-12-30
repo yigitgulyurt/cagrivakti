@@ -1,4 +1,4 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="tr.com.cagrivakti.widget" android:versionName="1.35" android:versionCode="36">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="tr.com.cagrivakti.widget" android:versionName="1.36" android:versionCode="37">
     <uses-permission android:name="android.permission.VIBRATE"/>
     <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="35"/>
     <queries><package android:name="com.appsfolder.livebridge"/><package android:name="com.locnall.KimGiSa"/></queries>
@@ -12,7 +12,7 @@
     <uses-permission android:name="android.permission.CAMERA"/>
     <uses-feature android:name="android.hardware.camera" android:required="false"/>
     <uses-feature android:name="android.hardware.camera.autofocus" android:required="false"/>
-    <application android:label="Çağrı Vakti" android:icon="@mipmap/launcher_pwa" android:roundIcon="@mipmap/launcher_pwa" android:theme="@android:style/Theme.Material.NoActionBar" android:allowBackup="false" android:usesCleartextTraffic="false">
+    <application android:label="Çağrı Vakti" android:icon="@mipmap/launcher_pwa" android:roundIcon="@mipmap/launcher_pwa" android:theme="@style/AycaTheme" android:allowBackup="false" android:usesCleartextTraffic="false">
         <service android:name=".PrayerTile" android:exported="true"
                  android:permission="android.permission.BIND_QUICK_SETTINGS_TILE"
                  android:icon="@drawable/notification" android:label="Çağrı Vakti">
@@ -29,7 +29,7 @@
                 <action android:name="android.intent.action.TIMEZONE_CHANGED"/>
             </intent-filter>
         </receiver>
-        <activity android:name=".UpdateActivity" android:exported="false" android:launchMode="singleTop" android:theme="@android:style/Theme.Material.Dialog.Alert" android:configChanges="orientation|screenSize|keyboardHidden"/>
+        <activity android:name=".UpdateActivity" android:exported="false" android:launchMode="singleTop" android:theme="@style/AycaDialog" android:configChanges="orientation|screenSize|keyboardHidden"/>
         <receiver android:name=".UpdateActivity$Result" android:exported="false"/>
         <activity android:name=".Settings" android:exported="false" android:windowSoftInputMode="adjustResize"/>
         <activity android:name=".MainActivity" android:exported="true" android:windowSoftInputMode="adjustResize"/>
