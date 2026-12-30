@@ -42,7 +42,7 @@ local function show(title,detail,sound)
 end
 
 function Preview()
-    show('Çağrı Vakti','Deneme bildirimi',false)
+    show(SKIN:GetVariable('PreviewTitle'),SKIN:GetVariable('PreviewNotice'),false)
 end
 
 function Update()
@@ -61,8 +61,8 @@ function Update()
             if event>number('LastEvent') then
                 SKIN:Bang('!SetVariable','LastEvent',tostring(event))
                 SKIN:Bang('!WriteKeyValue','Variables','LastEvent',tostring(event),SKIN:GetVariable('@')..'Variables.inc')
-                local detail=soon and (math.ceil(-age/60)..' dakika kaldı') or
-                    (entry.id==2 and 'Güneş doğdu' or 'Ezan vakti girdi')
+                local detail=soon and (math.ceil(-age/60)..' '..SKIN:GetVariable('RemainingNotice')) or
+                    SKIN:GetVariable(entry.id==2 and 'SunriseNotice' or 'PrayerNotice')
                 show(names[entry.id]..'  '..entry.time,detail,not soon and entry.id~=2)
             end
         end
