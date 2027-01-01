@@ -14,7 +14,7 @@
   "@type": "WebSite",
   "name": "Çağrı Vakti",
   "url": "https://cagrivakti.com.tr",
-  "description": "{{ seo_description }}",
+  "description": {{ (seo_description ) | tojson }},
   "potentialAction": {
     "@type": "SearchAction",
     "target": "https://cagrivakti.com.tr/sehir/{search_term_string}",

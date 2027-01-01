@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% set canonical_url = "https://cagrivakti.com.tr" ~ location_url(sehir, country_code, calendar=False) %}
 {% set page_layout = 'sehir_sayfasi' %}
 
 {# ============================================================
@@ -15,15 +16,15 @@
   "@graph": [
     {
       "@type": "WebPage",
-      "name": "{{ seo_title }}",
-      "description": "{{ seo_description }}",
+      "name": {{ (seo_title ) | tojson }},
+      "description": {{ (seo_description ) | tojson }},
       "mainEntity": {
         "@type": "Place",
-        "name": "{{ get_display_name(sehir) }}",
+        "name": {{ (get_display_name(sehir) ) | tojson }},
         "address": {
           "@type": "PostalAddress",
-          "addressLocality": "{{ get_display_name(sehir) }}",
-          "addressCountry": "{{ country_code }}"
+          "addressLocality": {{ (get_display_name(sehir) ) | tojson }},
+          "addressCountry": {{ (country_code ) | tojson }}
         }
       },
       "breadcrumb": {
@@ -31,34 +32,22 @@
         "itemListElement": [
           { "@type": "ListItem", "position": 1, "name": "Ana Sayfa", "item": "https://cagrivakti.com.tr" },
           { "@type": "ListItem", "position": 2, "name": "Şehirler",  "item": "https://cagrivakti.com.tr/sehir" },
-          { "@type": "ListItem", "position": 3, "name": "{{ get_display_name(sehir) }} Namaz Vakitleri", "item": "https://cagrivakti.com.tr{{ request.path }}" }
+          { "@type": "ListItem", "position": 3, "name": {{ (get_display_name(sehir) ~ ' Namaz Vakitleri' ) | tojson }}, "item": {{ ('https://cagrivakti.com.tr' ~ request.path ) | tojson }} }
         ]
       }
     },
     {
       "@type": "Dataset",
-      "name": "{{ get_display_name(sehir) }} Ezan Vakitleri {{ current_year }}",
-      "description": "{{ get_display_name(sehir) }} için {{ current_year }} yılı günlük ve aylık ezan vakitleri verisi.",
+      "name": {{ (get_display_name(sehir) ~ ' Ezan Vakitleri ' ~ current_year ) | tojson }},
+      "description": {{ (get_display_name(sehir) ~ ' için ' ~ current_year ~ ' yılı günlük ve aylık ezan vakitleri verisi.' ) | tojson }},
       "publisher": { "@type": "Organization", "name": "Çağrı Vakti" },
-      "spatialCoverage": "{{ get_display_name(sehir) }}, {{ country_code }}",
+      "spatialCoverage": {{ (get_display_name(sehir) ~ ', ' ~ country_code ) | tojson }},
       "variableMeasured": ["İmsak", "Güneş", "Öğle", "İkindi", "Akşam", "Yatsı"]
     }
   ]
 }
 {% endblock %}
 
-{% block breadcrumb_json_ld %}
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "BreadcrumbList",
-  "itemListElement": [
-    { "@type": "ListItem", "position": 1, "name": "Ana Sayfa",                     "item": "https://cagrivakti.com.tr" },
-    { "@type": "ListItem", "position": 2, "name": "{{ get_display_name(sehir) }}", "item": "https://cagrivakti.com.tr{{ request.path }}" }
-  ]
-}
-</script>
-{% endblock %}
 
 {% block brand_text %}ANA SAYFA{% endblock %}
 

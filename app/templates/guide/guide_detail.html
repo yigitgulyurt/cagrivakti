@@ -201,16 +201,16 @@
 {
   "@context": "https://schema.org",
   "@type": "Article",
-  "headline": "{{ guide.title }}",
-  "description": "{{ guide.description }}",
+  "headline": {{ (guide.title ) | tojson }},
+  "description": {{ (guide.description ) | tojson }},
   "author": {
     "@type": "Organization",
     "name": "Çağrı Vakti"
   },
-  "dateModified": "{{ guide.last_updated }}",
+  "dateModified": {{ (guide.last_updated ) | tojson }},
   "mainEntityOfPage": {
     "@type": "WebPage",
-    "@id": "https://cagrivakti.com.tr/bilgi-kosesi/{{ guide.slug }}"
+    "@id": {{ ('https://cagrivakti.com.tr/bilgi-kosesi/' ~ guide.slug ) | tojson }}
   }
 }
 {% endblock %}
@@ -233,8 +233,8 @@
   },{
     "@type": "ListItem",
     "position": 3,
-    "name": "{{ guide.title }}",
-    "item": "https://cagrivakti.com.tr/bilgi-kosesi/{{ guide.slug }}"
+    "name": {{ (guide.title ) | tojson }},
+    "item": {{ ('https://cagrivakti.com.tr/bilgi-kosesi/' ~ guide.slug ) | tojson }}
   }]
 }
 </script>

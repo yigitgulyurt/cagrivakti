@@ -1,4 +1,4 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="tr.com.cagrivakti.widget" android:versionName="1.36" android:versionCode="37">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="tr.com.cagrivakti.widget" android:versionName="1.37" android:versionCode="38">
     <uses-permission android:name="android.permission.VIBRATE"/>
     <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="35"/>
     <queries><package android:name="com.appsfolder.livebridge"/><package android:name="com.locnall.KimGiSa"/></queries>

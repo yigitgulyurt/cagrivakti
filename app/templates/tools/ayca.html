@@ -1,0 +1,143 @@
+{% extends 'tools/base.html' %}
+{% block intro %}Bir harf, üç yorum. Ayça’nın sade çizgilerini, Tamga’nın köşeli uçlarını ve Hat’ın kalem izlerini kendi metninle karşılaştır.{% endblock %}
+{% block tool %}
+{% set styles = [
+    ('Ayça Regular', 'Ayça', 400, 'Ayca-Regular', 'Günün ilk ışıkları'),
+    ('Ayça Bold', 'Ayça', 700, 'Ayca-Bold', 'Çağrı Vakti'),
+    ('Ayça Tamga', 'Ayça Tamga', 700, 'AycaTamga-Bold', 'GÖKTÜRK · AYÇA'),
+    ('Ayça Tamga Mono', 'Ayça Tamga Mono', 700, 'AycaTamgaMono-Bold', '06:32  12:58  19:04'),
+    ('Ayça Tamga Pro', 'Ayça Tamga Pro', 700, 'AycaTamgaPro-Bold', 'BOZKIR · ÖTÜKEN'),
+    ('Ayça Hat', 'Ayça Hat', 400, 'AycaHat-Regular', 'Gönülden gönüle'),
+    ('Ayça Serif', 'Ayça Serif', 400, 'AycaSerif-Regular', 'Bir yaz akşamı'),
+    ('Ayça İnce · Thin', 'Ayça', 100, 'Ayca-Thin', 'İnce bir hilal'),
+    ('Ayça Hafif · Light', 'Ayça', 300, 'Ayca-Light', 'Göl kıyısında'),
+    ('Ayça İtalik', 'Ayça', 400, 'Ayca-Italic', 'Akıp giden zaman'),
+    ('Ayça Variable', 'Ayça Variable', 400, 'AycaVariable-Regular', 'Rüzgârın sesi'),
+    ('Ayça Simge', 'Ayça Simge', 400, 'AycaSimge-Regular', '             '),
+    ('Ayça Orhun', 'Ayça Orhun', 700, 'AycaOrhun-Bold', '𐰚𐰇𐰛 𐱅𐰇𐰼𐰰')
+] %}
+<style>
+{% for label, family, weight, filename, sample in styles if family in ['Ayça Tamga Pro','Ayça Hat','Ayça Serif','Ayça Variable','Ayça Simge'] %}
+@font-face{font-family:'{{family}}';font-weight:{{'100 900' if family=='Ayça Variable' else weight}};src:url("{{url_for('static',filename='fonts/' ~ filename ~ '.woff2',v='ay2r6')}}") format('woff2');font-display:swap}
+{% endfor %}
+.ayca-controls label[hidden]{display:none}
+.ayca-controls label{min-width:0}
+.ayca-trio{display:grid;gap:12px;border-top:1px solid var(--line);padding-top:18px}
+.ayca-trio p{margin:0;color:var(--text);overflow-wrap:anywhere;font-size:clamp(22px,4vw,40px);line-height:1.4}
+.ayca-trio small{color:var(--mint)}
+
+.ayca-panel{background:var(--panel);border:1px solid var(--line);border-radius:24px;padding:clamp(16px,4vw,32px);margin-block:20px}
+.ayca-controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px 24px;align-items:end}
+.ayca-controls label:not(.ayca-check){display:grid;gap:8px}
+.ayca-field-title{display:flex;justify-content:space-between;gap:12px}
+.ayca-controls output{color:var(--primary);font-variant-numeric:tabular-nums}
+.ayca-panel :is(select,textarea,.ayca-check,.ayca-range){
+    box-sizing:border-box;width:100%;min-width:0;border:1px solid var(--line);border-radius:12px;
+    background:#0b1923;color:var(--text);color-scheme:dark;font:inherit;padding:10px 12px;
+}
+.ayca-panel :is(select,.ayca-check,.ayca-range){height:46px}
+.ayca-panel select{padding-inline-end:28px;cursor:pointer}
+.ayca-check,.ayca-range{display:flex;align-items:center;gap:10px}
+.ayca-check{cursor:pointer}
+.ayca-panel input{accent-color:var(--primary)}
+.ayca-range input{width:100%;min-width:0;margin:0;cursor:pointer}
+.ayca-panel textarea{display:block;min-height:88px;resize:vertical}
+.ayca-panel :is(select,input,textarea):focus-visible{outline:2px solid var(--mint);outline-offset:3px}
+@media(max-width:760px){.ayca-controls{grid-template-columns:1fr}}
+.ayca-preview{color:var(--primary);line-height:1.32;overflow-wrap:anywhere;white-space:pre-wrap;margin:24px 0;font-family:'Ayça Tamga';font-weight:700;font-size:52px}
+.ayca-samples{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:16px}
+.ayca-samples h3{margin:0;font-size:.9rem}
+.ayca-samples p{font-size:clamp(24px,4.5vw,38px);overflow-wrap:anywhere;margin:12px 0;color:var(--primary)}
+.ayca-downloads{display:flex;gap:18px;flex-wrap:wrap}
+.ayca-actions{display:flex;flex-wrap:wrap;gap:10px;margin:20px 0}
+.ayca-actions .cv-action{white-space:normal;text-align:center}
+.ayca-catalog summary{cursor:pointer;color:var(--mint);font-weight:700;padding:14px 0}
+.ayca-catalog{border-block:1px solid var(--line);scroll-margin-top:100px}
+.ayca-catalog iframe{display:block;width:100%;height:75vh;height:75dvh;border:1px solid var(--line);border-radius:16px;margin:14px 0}
+.ayca-catalog a{color:var(--mint);text-decoration:underline}
+@media(max-width:540px){.ayca-actions .cv-action{width:100%;justify-content:center;box-sizing:border-box}}
+</style>
+{% set catalog = url_for('static', filename='fonts/Ayca-Katalog.html', v='ay2r6') %}
+<div class="ayca-actions">
+    <a class="cv-action primary" href="{{ url_for('static', filename='fonts/Ayca-Ailesi.zip',v='ay2r6') }}" download>Ayça ailesini indir · TTF + WOFF2</a>
+    <a class="cv-action" href="{{ url_for('static', filename='fonts/Ayca-Katalog.pdf',v='ay2r6') }}" download="Ayca-Katalog.pdf">PDF kataloğunu indir · 14 sayfa</a>
+</div>
+<details class="ayca-catalog" id="katalog">
+    <summary>İnteraktif katalog · 13 yazı tipini incele</summary>
+    <a href="{{ catalog }}" target="_blank" rel="noopener">Kataloğu yeni sekmede aç ↗</a>
+    <iframe loading="lazy" title="Ayça 2.0 interaktif yazı tipi kataloğu" data-src="{{ catalog }}"></iframe>
+</details>
+<section class="ayca-panel" aria-label="Yazı tipi deneme alanı">
+    <div class="ayca-controls">
+        <label>Yazı tipi <select id="ayca-style">
+            {% for label, family, weight, filename, sample in styles %}
+            <option value="{{filename}}" data-family="{{family}}" data-sample="{{sample}}" data-weight="{{weight}}" {% if loop.index == 3 %}selected{% endif %}>{{label}}</option>
+            {% endfor %}
+        </select></label>
+        <label><span class="ayca-field-title">Boyut <output id="ayca-size-label" for="ayca-size">52 px</output></span><span class="ayca-range"><input id="ayca-size" type="range" min="18" max="96" value="52"></span></label>
+        <label id="ayca-weight-field" hidden><span class="ayca-field-title">Kalınlık <output id="ayca-weight-label" for="ayca-weight">400</output></span><span class="ayca-range"><input id="ayca-weight" type="range" min="100" max="900" value="400"></span></label>
+        <label class="ayca-check"><input type="checkbox" id="ayca-ligatures"> Özel harf birleşimleri</label>
+    </div>
+    <p><label for="ayca-text">Deneme metni</label></p>
+    <textarea id="ayca-text" rows="2" maxlength="240" dir="auto">Çağrı Vakti · 06:32</textarea>
+    <div id="ayca-preview" class="ayca-preview" dir="auto">Çağrı Vakti · 06:32</div>
+    <div class="ayca-trio">
+        {% for family in ['Ayça','Ayça Tamga','Ayça Hat'] %}
+        <div><small>{{family}}</small><p style="font-family:'{{family}}';font-weight:{{700 if family=='Ayça Tamga' else 400}}"></p></div>
+        {% endfor %}
+    </div>
+</section>
+<div class="ayca-samples">
+    {% for label, family, weight, filename, sample in styles %}
+    <article class="ayca-panel">
+        <h3>{{ label }}</h3>
+        <p dir="auto" style="font-family:'{{ family }}';font-weight:{{ weight }};font-style:{{ "italic" if filename=="Ayca-Italic" else "normal" }}">{{ sample }}</p>
+        <div class="ayca-downloads"><a href="{{ url_for('static',filename='fonts/' ~ filename ~ '.woff2',v='ay2r6') }}" download>WOFF2 indir</a></div>
+    </article>
+    {% endfor %}
+</div>
+<p>Türkçe ve temel Latin harfleriyle rakamlar Ayça 2.0 için yeniden çizildi. Simge kartındaki motifleri kopyalayıp Ayça Simge ile kullanabilirsin. SIL Açık Yazı Tipi Lisansı ve TTF dosyaları ZIP paketindedir.</p>
+<script>
+(() => {
+    const catalog = document.querySelector('#katalog');
+    const frame = catalog.querySelector('iframe');
+    catalog.addEventListener('toggle', () => {
+        if (catalog.open && !frame.hasAttribute('src')) frame.src = frame.dataset.src;
+    });
+    if (location.hash === '#katalog') catalog.open = true;
+    const style = document.querySelector('#ayca-style');
+    const size = document.querySelector('#ayca-size');
+    const label = document.querySelector('#ayca-size-label');
+    const text = document.querySelector('#ayca-text');
+    const ligatures = document.querySelector('#ayca-ligatures');
+    const preview = document.querySelector('#ayca-preview');
+    const weight = document.querySelector('#ayca-weight');
+    const trio = document.querySelector('.ayca-trio');
+    let original = text.value;
+    let special = false;
+    function render() {
+        const option = style.selectedOptions[0];
+        const variable = style.value === 'AycaVariable-Regular';
+        document.querySelector('#ayca-weight-field').hidden = !variable;
+        document.querySelector('#ayca-weight-label').value = weight.value;
+        trio.hidden = special;
+        trio.style.display = special ? 'none' : '';
+        trio.querySelectorAll('p').forEach(p => p.textContent = text.value);
+        preview.textContent = text.value;
+        preview.style.fontFamily = option.dataset.family;
+        preview.style.fontStyle = style.value === 'Ayca-Italic' ? 'italic' : 'normal';
+        preview.style.fontWeight = variable ? weight.value : option.dataset.weight;
+        preview.style.fontSize = label.value = size.value + ' px';
+        preview.style.fontFeatureSettings = ligatures.checked ? '"dlig" 1' : 'normal';
+    }
+    style.addEventListener('change', () => {
+        if (!special) original = text.value;
+        special = ['AycaSimge-Regular','AycaOrhun-Bold'].includes(style.value);
+        text.value = special ? style.selectedOptions[0].dataset.sample : original;
+        render();
+    });
+    [weight, size, text, ligatures].forEach(control => control.addEventListener('input', render));
+    render();
+})();
+</script>
+{% endblock %}

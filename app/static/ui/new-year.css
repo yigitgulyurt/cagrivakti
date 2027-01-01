@@ -1,0 +1,91 @@
+body.cv-new-year-active .navbar {
+    border-bottom-color: #e7b96988;
+}
+.cv-new-year[hidden] { display: none }
+.cv-new-year {
+    position: relative;
+    isolation: isolate;
+    padding: 18px 16px 10px;
+    background: radial-gradient(ellipse at 50% 0%, #225451, transparent 70%), #0b2030;
+    border-bottom: 1px solid #e7b96966;
+    color: #eefaf6;
+    text-align: center;
+}
+.cv-new-year::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background: radial-gradient(circle, #ffe2a8 1px, transparent 1.6px) 0 0 / 83px 61px,
+                radial-gradient(circle, #bcfff4 0.8px, transparent 1.4px) 11px 13px / 47px 43px;
+    mask-image: linear-gradient(90deg, #000, transparent 33% 67%, #000);
+}
+.ny-greeting {
+    font: 700 clamp(1.35rem, 3vw, 2rem)/1.3 'Ayça Tamga Mono', monospace;
+    color: #ffd18a;
+}
+.ny-greeting span { display: inline-block; font-size: .65em; vertical-align: middle }
+@media (prefers-reduced-motion: no-preference) {
+    .ny-greeting span { animation: ny-spark 3s ease-in-out infinite alternate }
+    .ny-greeting span:last-child { animation-delay: -3s }
+    @keyframes ny-spark { to { opacity: .55; transform: scale(.75) rotate(45deg) } }
+}
+.ny-message { margin-top: 4px; text-wrap: balance }
+.cv-new-year summary {
+    width: fit-content;
+    margin: auto;
+    padding: 12px 6px;
+    color: #9beada;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: .92rem;
+}
+.ny-note {
+    margin: 0 auto 12px;
+    max-width: 68ch;
+    background: #0c2230;
+    border: 1px solid #ffffff26;
+    border-radius: 16px;
+    padding: clamp(16px, 3vw, 28px);
+    text-align: left;
+    line-height: 1.65;
+}
+.ny-note p { margin: 0 0 1em; color: #eefaf6 }
+.ny-note b { color: #ffda9f }
+.ny-note a { display: block; color: #9beada; text-decoration: underline; padding: 5px 0 }
+
+.ny-snow { display: none }
+@media screen and (prefers-reduced-motion: no-preference) {
+    .cv-new-year-active .ny-snow {
+        display: block;
+        position: fixed;
+        inset: 0;
+        overflow: hidden;
+        pointer-events: none;
+        z-index: 100;
+    }
+    .ny-snow::before, .ny-snow::after {
+        content: "";
+        position: absolute;
+        inset: -300px -40px 0;
+        background:
+            radial-gradient(circle at 12% 34%, #fff9 1px, transparent 2px),
+            radial-gradient(circle at 63% 9%, #e1f6ff70 1.5px, transparent 2.5px),
+            radial-gradient(circle at 86% 70%, #fff7 1px, transparent 1.8px),
+            radial-gradient(circle at 39% 87%, #fff8 .7px, transparent 1.5px);
+        background-size: 290px 300px;
+        animation: ny-fall 8s linear infinite;
+    }
+    .ny-snow::after {
+        background-size: 213px 300px;
+        opacity: .55;
+        animation: ny-fall 14s linear -6s infinite;
+        transform: scaleX(-1);
+    }
+    @keyframes ny-fall {
+        0% { translate: 0 0 }
+        50% { translate: 21px 150px }
+        100% { translate: 0 300px }
+    }
+}

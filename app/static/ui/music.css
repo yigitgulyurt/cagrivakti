@@ -1,0 +1,47 @@
+#cvMusic {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 4px 12px;
+    padding: 6px 12px;
+    margin-top: 10px;
+    border-radius: 12px;
+    background: #193541;
+    color: #90e7d4;
+}
+#cvMusic button {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    flex: 1;
+    text-align: left;
+    background: transparent;
+    border: none;
+    color: var(--text);
+    cursor: pointer;
+    font-size: 14px; font-weight: 600; line-height: 1.5;
+    font-family: inherit;
+    padding: 4px 0;
+    min-height: 48px;
+}
+#cvMusic svg { background: #90e7d4; border-radius: 50%; color: #102531 }
+#cvMusic [aria-pressed=false] path:last-child,
+#cvMusic [aria-pressed=true] path:first-child { display: none }
+#cvMusic small { display: block; color: #9beada; font-size: 12px }
+#cvMusic small:empty { display: none }
+#cvMusic input { width: 36%; min-width: 72px; height: 32px; accent-color: #90e7d4; cursor: pointer }
+#cvMusic select {
+    width: 100%;
+    margin-bottom: 6px;
+    padding: 0 12px;
+    min-height: 44px;
+    border: 1px solid #90e7d440;
+    border-radius: 10px;
+    background: #102531;
+    color: #a2edde;
+    font: inherit;
+    font-size: 16px;
+    cursor: pointer;
+    color-scheme: dark;
+}
+#cvMusic select:focus-visible { outline: 2px solid #ffd18a }

@@ -101,7 +101,7 @@ def osmanli_saati():
     city = DISTRICT_PARENT.get(prefs['sehir'], prefs['sehir'])
     cities = [(k, CITY_DISPLAY_NAME_MAPPING.get(k,k), COUNTRY_NAME_MAPPING[v[0]])
               for k,v in POINTS.items()]
-    return render_template('tools/ottoman.html',title='Osmanlı saati',
+    return render_template('tools/ottoman.html',title='Osmanlı saati', seo_description='Şehrinizi seçip Osmanlı usulü alaturka saati görün. Gün batımını 12.00 kabul eden saat düzenini yerel vakitlere göre takip edin.',
                            city=city if city in POINTS else 'Istanbul',
                            cities=sorted(cities,key=lambda item:item[1].casefold()))
 
@@ -118,17 +118,17 @@ def osmanli_data(city):
 
 @views_bp.route('/zekat-hesaplayici')
 def zekat():
-    return render_template('tools/zekat.html', title='Zekât hesaplayıcı')
+    return render_template('tools/zekat.html', title='Zekât hesaplayıcı', seo_description='Altın, para ve diğer varlıklarınızı girerek zekât hesaplaması yapın. Nisap eşiğini ve tahmini zekât tutarını görün.')
 
 
 @views_bp.route('/tesbihat')
 def tesbihat():
-    return render_template('tools/counter.html', title='Tesbihat', tesbihat=True)
+    return render_template('tools/counter.html', title='Tesbihat', seo_description='Namaz sonrası tesbihat için dijital sayaç. Sübhanallah, Elhamdülillah ve Allahu Ekber adımlarını sırasıyla takip edin.', tesbihat=True)
 
 
 @views_bp.route('/ezan-atlasi')
 def ezan_atlasi():
-    return render_template('tools/map.html', title='Dünya Ezan Atlası', atlas=True)
+    return render_template('tools/map.html', title='Dünya Ezan Atlası', seo_description='Dünyanın farklı şehirlerindeki namaz vakitlerini haritada karşılaştırın. Sıradaki ezanların hangi şehirlerde olduğunu görün.', atlas=True)
 
 
 @views_bp.route('/ezan-atlasi/vakitler')
@@ -141,17 +141,19 @@ def atlas_data():
 @views_bp.route('/esmaul-husna')
 def esma():
     from app.services.esma import NAMES
-    return render_template('tools/esma.html', title='Esmaül Hüsna', names=NAMES)
+    return render_template('tools/esma.html', title='Esmaül Hüsna', seo_description='Allah’ın 99 ismini Türkçe anlamları ve Arapça yazılışlarıyla inceleyin. İsimler arasında arama yapın ve günlük ismi keşfedin.', names=NAMES)
 
 
 @views_bp.route('/cami-ekrani')
 def cami_ekrani():
-    return index()
+    response = make_response(index())
+    response.headers['X-Robots-Tag'] = 'noindex'
+    return response
 
 
 @views_bp.route('/iftar-haritasi')
 def iftar_haritasi():
-    return render_template('tools/map.html', title='Dünya İftar Haritası')
+    return render_template('tools/map.html', title='Dünya İftar Haritası', seo_description='İftar saatlerini dünya haritasında karşılaştırın. Bir şehir seçerek akşam vaktini ve iftara kalan süreyi görün.')
 
 
 @views_bp.route('/iftar-haritasi/vakitler')
@@ -163,7 +165,7 @@ def iftar_data():
 
 @views_bp.route('/yakindaki-camiler')
 def camiler():
-    return render_template('tools/map.html', title='Yakınımdaki camiler', mosques=True)
+    return render_template('tools/map.html', title='Yakınımdaki camiler', seo_description='Konumunuza yakın camileri haritada bulun. Cami işaretlerini seçerek mesafeyi ve yol tarifi seçeneklerini görün.', mosques=True)
 
 
 @views_bp.route('/zikirmatik')
@@ -171,7 +173,7 @@ def zikirmatik():
     from app.services.esma import NAMES
     number = request.args.get('esma', 0, type=int)
     name = NAMES[number-1][0] if 1 <= number <= len(NAMES) else None
-    return render_template('tools/counter.html', title='Zikirmatik', name=name, number=number if name else 0)
+    return render_template('tools/counter.html', title='Zikirmatik', seo_description='Hedef belirleyip zikrinizi çevrimiçi sayaçla sayın. Hazır sayılardan birini seçin veya kendi hedefinizi girin.', name=name, number=number if name else 0)
 
 
 @views_bp.route('/favoriler')
@@ -184,7 +186,7 @@ def favoriler():
             name = CITY_DISPLAY_NAME_MAPPING.get(DISTRICT_PARENT[city], DISTRICT_PARENT[city]) + ' › ' + name
         locations.append(dict(key=city, code=code, name=name, url=location_url(city,code),
                               country=COUNTRY_NAME_MAPPING[code]))
-    return render_template('tools/favorites.html', title='Favori şehirler', locations=locations)
+    return render_template('tools/favorites.html', title='Favori şehirler', seo_description='Kaydettiğiniz şehirleri tek sayfadan açın ve namaz vakitlerine hızlıca ulaşın.', locations=locations)
 
 
 @views_bp.route('/ekran-koruyucu')
@@ -216,8 +218,15 @@ def index():
         _external = True,
     )
 
-    title        = f"Ezan Vakitleri {current_year()} — Çağrı Vakti"
-    description  = f"En doğru ve güncel ezan vakitleri ve imsakiye."
+    title        = "Ezan Vakitleri ve Namaz Saatleri | Çağrı Vakti"
+    description  = "Şehrinizi seçip bugünün imsak, güneş ve namaz saatlerini görün. Sıradaki vakti geri sayımla takip edin, Ramazan imsakiyesine ve kıble pusulasına ulaşın."
+
+    if request.endpoint == 'views.ekran_koruyucu':
+        title = "Tam Ekran Namaz Vakitleri | Çağrı Vakti"
+        description = "Saati, günün namaz vakitlerini ve sıradaki vakte kalan süreyi seçtiğiniz şehre göre tam ekranda gösterin."
+    elif request.endpoint == 'views.cami_ekrani':
+        title = "Cami Ekranı | Çağrı Vakti"
+        description = "Seçtiğiniz şehrin namaz vakitlerini ve sıradaki vakte kalan süreyi cami ekranında gösterin."
 
     return render_template('main/index.html', home_stats=HOME_STATS,
                            district_parents=DISTRICT_PARENT,
@@ -240,48 +249,60 @@ def index():
 
 
 
+def city_name_index():
+    names = {}
+    for city in ALL_CANONICAL_CITIES:
+        if city not in DISTRICT_PARENT:
+            name = CITY_DISPLAY_NAME_MAPPING.get(city, city).casefold()
+            names.setdefault(name, set()).add(city)
+    return names
+
+
+CITY_NAMES = city_name_index()
+
+
+def city_namesakes(city):
+    return CITY_NAMES.get(CITY_DISPLAY_NAME_MAPPING.get(city, city).casefold(), ())
+
+
 @views_bp.app_template_global()
 def location_url(sehir, country="TR", calendar=False, **options):
     if sehir in DISTRICT_PARENT:
         endpoint = "views.ilce_imsakiye" if calendar else "views.ilce"
         return url_for(endpoint, il=DISTRICT_PARENT[sehir], sehir=sehir, **options)
     endpoint = "views.imsakiye_detay" if calendar else "views.sehir_sayfasi"
-    return url_for(endpoint, sehir=sehir, country=country if country != "TR" else None, **options)
+    return url_for(endpoint, sehir=sehir, **options)
 
 
-def district_redirect(sehir, il, calendar=False):
-    parent = DISTRICT_PARENT.get(sehir)
-    if il is not None and (il != parent or request.view_args["sehir"] != sehir):
+def city_page_location(sehir, il, region, calendar=False):
+    from urllib.parse import urlencode
+
+    city = sehir if sehir in CITY_DISPLAY_NAME_MAPPING else normalize_city_name(sehir)
+    legacy_country = request.args.get("country")
+    requested = (region or legacy_country or "").upper()
+    if requested and get_country_for_city(city) != requested:
+        candidates = [key for key in city_namesakes(city) if get_country_for_city(key) == requested]
+        if len(candidates) == 1:
+            city = candidates[0]
+        elif region:
+            abort(404)
+    if il is not None and (il != DISTRICT_PARENT.get(city) or sehir != city):
         abort(404)
-    if parent and (il is None or "country" in request.args):
-        from urllib.parse import urlencode
+    country = get_country_for_city(city)
+    path = location_url(city, country, calendar=calendar)
+    if request.path != path or legacy_country is not None:
         query = urlencode([(k, v) for k, v in request.args.items(multi=True) if k != "country"])
-        return redirect(location_url(sehir, calendar=calendar) + ("?" + query if query else ""), 301)
+        return city, country, redirect(path + ("?" + query if query else ""), 301)
+    return city, country, None
 
 
 @views_bp.route('/ilce/<il>/<sehir>', endpoint='ilce')
+@views_bp.route('/sehir/<region>/<sehir>', endpoint='qualified_city')
 @views_bp.route('/sehir/<sehir>')
-def sehir_sayfasi(sehir, il=None):
-    canonical_sehir = normalize_city_name(sehir)
-    target = district_redirect(canonical_sehir, il, calendar=False)
+def sehir_sayfasi(sehir, il=None, region=None):
+    canonical_sehir, country_code, target = city_page_location(sehir, il, region)
     if target:
         return target
-    if canonical_sehir != sehir:
-        query_params = request.query_string.decode('utf-8')
-        if query_params:
-            return redirect(url_for('views.sehir_sayfasi', sehir=canonical_sehir) + '?' + query_params, 301)
-        else:
-            return redirect(url_for('views.sehir_sayfasi', sehir=canonical_sehir), 301)
-            
-    if not is_latin_only(canonical_sehir):
-        abort(400, description="Gecersiz karakter iceren sehir ismi.")
-
-    country_code = request.args.get('country')
-    if not country_code:
-        country_code = get_country_for_city(canonical_sehir) or 'TR'
-
-    if not is_latin_only(country_code):
-        abort(400, description="Gecersiz karakter iceren ulke kodu.")
 
     UserService.save_user_preferences(canonical_sehir, country_code)
     vakitler = PrayerService.get_vakitler(canonical_sehir, country_code)
@@ -304,8 +325,13 @@ def sehir_sayfasi(sehir, il=None):
         _external = True,
     )
 
-    title       = f"{sehir_adi} Ezan Vakitleri — Çağrı Vakti"
-    description = f"{sehir_adi} ezan vakitleri. {sehir_adi} günlük ezan vakitleri ve aylık imsakiye."
+    province = DISTRICT_PARENT.get(canonical_sehir)
+    region_name = CITY_DISPLAY_NAME_MAPPING.get(province, province) if province else None
+    if not region_name and country_code != "TR":
+        region_name = COUNTRY_NAME_MAPPING.get(country_code)
+    seo_place = f"{sehir_adi} ({region_name})" if region_name else sehir_adi
+    title       = f"{seo_place} Namaz Vakitleri ve Ezan Saatleri | Çağrı Vakti"
+    description = f"{seo_place} için bugün imsak, güneş, öğle, ikindi, akşam ve yatsı saatlerini öğrenin. Sıradaki vakte kalan süreyi ve günlük namaz takvimini görün."
 
     response = make_response(render_template('city/city_page.html',
                                              favorite_url=location_url(canonical_sehir, country_code),
@@ -335,8 +361,8 @@ def sehir_secimi():
         _external = True,
     )
 
-    title       = f"İl ve İlçe Seçimi — Çağrı Vakti"
-    description = f"Türkiye ve dünya illeri arasından seçiminizi yaparak namaz vakitlerini öğrenin."
+    title       = "Şehre Göre Namaz Vakitleri | Çağrı Vakti"
+    description = "Türkiye’de ve dünyada şehir ya da ilçe arayın. Konumunuzu seçerek günlük namaz saatlerini ve imsakiyeyi görüntüleyin."
 
     return render_template('city/city_selection.html',
                             times=card_times(), **city_groups(),
@@ -401,7 +427,7 @@ def imsakiye_secimi():
     )
 
     title       = f"{current_year()} Ramazan İmsakiyesi — Çağrı Vakti"
-    description = f"Şehrinizi seçin, sahur ve iftar vakitlerini görün."
+    description = f"{current_year()} Ramazan imsakiyesi için şehir veya ilçenizi seçin. Gün gün sahur, imsak ve iftar saatlerini takvim üzerinden görüntüleyin."
     return render_template('imsakiye/imsakiye_selection.html', **city_groups(), og_image_url=og_image_url, seo_title=title, seo_description=description)
 
 
@@ -443,29 +469,13 @@ def ramadan_pdf(sehir, il=None):
 
 
 @views_bp.route('/imsakiye/<sehir>', endpoint='legacy_imsakiye')
+@views_bp.route('/sehir/<region>/<sehir>/imsakiye', endpoint='qualified_imsakiye')
 @views_bp.route('/sehir/<sehir>/imsakiye')
 @views_bp.route('/ilce/<il>/<sehir>/imsakiye', endpoint='ilce_imsakiye')
-def imsakiye_detay(sehir, il=None):
-    canonical_sehir = normalize_city_name(sehir)
-    target = district_redirect(canonical_sehir, il, calendar=True)
+def imsakiye_detay(sehir, il=None, region=None):
+    canonical_sehir, country_code, target = city_page_location(sehir, il, region, calendar=True)
     if target:
         return target
-    if request.endpoint == 'views.legacy_imsakiye' or canonical_sehir != sehir:
-        query_params = request.query_string.decode('utf-8')
-        if query_params:
-            return redirect(url_for('views.imsakiye_detay', sehir=canonical_sehir) + '?' + query_params, 301)
-        else:
-            return redirect(url_for('views.imsakiye_detay', sehir=canonical_sehir), 301)
-            
-    if not is_latin_only(canonical_sehir):
-        abort(400, description="Gecersiz karakter iceren sehir ismi.")
-
-    country_code = request.args.get('country')
-    if not country_code:
-        country_code = get_country_for_city(canonical_sehir) or 'TR'
-
-    if not is_latin_only(country_code):
-        abort(400, description="Gecersiz karakter iceren ulke kodu.")
 
     yil_param = request.args.get('yil', type=int)
     secilen_yil = yil_param if yil_param else current_year()
@@ -488,8 +498,13 @@ def imsakiye_detay(sehir, il=None):
         _external =True,
     )
 
-    title       = f"{sehir_adi} {secilen_yil} İmsakiyesi — Çağrı Vakti"
-    description = f"{sehir_adi} için {secilen_yil} yılı Ramazan imsakiyesi. İftar ve sahur vakitleri."
+    province = DISTRICT_PARENT.get(canonical_sehir)
+    region_name = CITY_DISPLAY_NAME_MAPPING.get(province, province) if province else None
+    if not region_name and country_code != "TR":
+        region_name = COUNTRY_NAME_MAPPING.get(country_code)
+    seo_place = f"{sehir_adi} ({region_name})" if region_name else sehir_adi
+    title       = f"{seo_place} {secilen_yil} İmsakiyesi | Sahur ve İftar Saatleri"
+    description = f"{seo_place} için {secilen_yil} Ramazan imsakiyesi, günlük sahur ve iftar saatleri. Namaz vakitlerini haftalık, aylık veya yıllık takvimde inceleyin."
     period = printable_period(canonical_sehir, get_country_for_city(canonical_sehir))
     printable = None
     if period:
@@ -714,6 +729,13 @@ def embed_widget(sehir):
     response.set_etag(etag)
     return response
 
+@views_bp.after_request
+def exclude_utility_urls_from_index(response):
+    if request.endpoint in {'views.embed_widget', 'views.serve_sw'}:
+        response.headers['X-Robots-Tag'] = 'noindex'
+    return response
+
+
 # ======================================================
 # ==== STATIC ====
 # ======================================================
@@ -798,6 +820,12 @@ def android_apk():
     )
     response.headers['Cache-Control'] = 'no-store'
     return response
+
+
+@views_bp.route('/ayca')
+def ayca():
+    return render_template('tools/ayca.html', title='Ayça 2.0 Yazı Ailesi',
+                           seo_description='Ayça 2.0 ailesindeki 13 yazı tipini dene. Tamga Pro, Hat, Serif ve değişken kalınlık seçeneklerini keşfet. Türkçe karakter destekli TTF ve WOFF2 fontlarını indir.')
 
 
 @views_bp.route('/indir')
@@ -1278,39 +1306,35 @@ def offline():
 # ======================================================
 
 @views_bp.route('/sitemap.xml')
-@cache.cached(timeout=86400)
+@cache.cached(timeout=86400, key_prefix='sitemap-search-metadata')
 def serve_sitemap():
     pages = []
 
+    origin = 'https://cagrivakti.com.tr'
     static_urls = [
         'views.index', 'views.sehir_secimi', 'views.imsakiye_secimi',
         'views.ramazan_nedir', 'views.orucu_bozan_durumlar',
-        'views.neden_biz', 'views.indir', 'views.konum_bul',
+        'views.neden_biz', 'views.indir', 'views.kible_pusulasi',
         'views.iletisim', 'views.ilkelerimiz', 'views.lisans',
         'views.bilgi_kosesi_liste', 'views.prime_number',
-        'views.dini_gunler', 'views.milli_gunler',
-        'views.iftar_haritasi', 'views.camiler', 'views.zikirmatik', 'views.ekran_koruyucu',
+        'views.dini_gunler', 'views.milli_gunler', 'views.ataturk',
+        'views.iftar_haritasi', 'views.camiler', 'views.zikirmatik',
+        'views.ekran_koruyucu', 'views.ayca', 'views.ezan_atlasi',
+        'views.tesbihat', 'views.zekat', 'views.esma',
+        'views.osmanli_saati',
     ]
-    for rule in static_urls:
-        pages.append({
-            'loc':     url_for(rule, _external=True),
-            'lastmod': datetime.now().strftime('%Y-%m-%d'),
-            'priority': '1.0' if rule == 'views.index' else '0.8',
-        })
+    paths = [url_for(endpoint) for endpoint in static_urls]
 
-    sehirler = UserService.get_sehirler('ALL')
-    for s in sehirler:
-        country = get_country_for_city(s)
-        pages.append({'loc': location_url(s, _external=True),
-                      'lastmod': datetime.now().strftime('%Y-%m-%d'), 'priority': '0.9'})
+    for city in UserService.get_sehirler('ALL'):
+        country = get_country_for_city(city)
+        paths.append(location_url(city, country))
         if country == 'TR':
-            pages.append({'loc': location_url(s, calendar=True, _external=True),
-                          'lastmod': datetime.now().strftime('%Y-%m-%d'), 'priority': '0.7'})
+            paths.append(location_url(city, country, calendar=True))
 
     for guide in get_guide_summaries():
-        pages.append({'loc': url_for('views.bilgi_kosesi_detay', slug=guide['slug'], _external=True),
-                      'lastmod': datetime.now().strftime('%Y-%m-%d'), 'priority': '0.6'})
+        paths.append(url_for('views.bilgi_kosesi_detay', slug=guide['slug']))
 
+    pages = [origin + path for path in dict.fromkeys(paths)]
     sitemap_xml = render_template('utils/sitemap_template.xml', pages=pages)
     response    = make_response(sitemap_xml)
     response.headers['Content-Type'] = 'application/xml'
@@ -1325,7 +1349,7 @@ def serve_robots():
     content += "Disallow: /admin/\n"
     content += "Disallow: /offline\n"
     content += "Disallow: /static/data/\n"
-    content += f"Sitemap: {url_for('views.serve_sitemap', _external=True)}\n"
+    content += "Sitemap: https://cagrivakti.com.tr/sitemap.xml\n"
     response = make_response(content)
     response.headers['Content-Type'] = 'text/plain'
     return response

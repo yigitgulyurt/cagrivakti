@@ -4,9 +4,9 @@
     <meta charset="UTF-8">
     <script>{% include '_clock.js' %}</script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="preload" as="font" type="font/woff2" crossorigin href="{{ url_for('static', filename='fonts/Ayca-Regular.woff2', v=app_version) }}">
+    <link rel="preload" as="font" type="font/woff2" crossorigin href="{{ url_for('static', filename='fonts/Ayca-Regular.woff2', v=app_version ~ '-ay2r6') }}">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <title>{% block title %}Çağrı Vakti | Çağdaş, Hızlı ve Doğru{% endblock %}</title>
+    <title>{% block title %}{{ seo_title | default("Çağrı Vakti | Namaz Vakitleri ve İmsakiye") }}{% endblock %}</title>
 
     {# Detect Firefox early (before render) so CSS can target .firefox-user #}
     <script>
@@ -18,19 +18,18 @@
     </script>
     
     {# ---- SEO ---- #}
-    <meta name="description" content="{% block description %}Dünya genelinde ezan vakitleri, imsakiye ve dini içerikler. Çağdaş arayüz ve doğru verilerle yanınızdayız.{% endblock %}">
-    <meta name="keywords"    content="{% block keywords %}ramazan, imsakiye, ezan vakitleri, iftar ve sahur vakitleri{% endblock %}">
+    <meta name="description" content="{% block description %}{{ seo_description | default("Türkiye ve dünya için güncel namaz vakitleri, Ramazan imsakiyesi, kıble pusulası ve dini günler.") }}{% endblock %}">
     <meta name="author"      content="Çağrı Vakti">
-    <link rel="canonical"    href="{% block canonical %}https://cagrivakti.com.tr{{ request.path }}{% endblock %}">
+    <link rel="canonical"    href="{% block canonical %}{{ canonical_url | default("https://cagrivakti.com.tr" ~ request.path) }}{% endblock %}">
 
     {# ---- Open Graph ---- #}
     {# og_image_url: route'tan geçirilirse dinamik OG image, yoksa statik fallback #}
     {% set _og_image = og_image_url if og_image_url is defined and og_image_url else 'https://cagrivakti.com.tr/og-image' %}
 
     <meta property="og:type"         content="website" />
-    <meta property="og:url"          content="https://cagrivakti.com.tr{{ request.path }}" />
-    <meta property="og:title"        content="{% block og_title %}Çağrı Vakti{% endblock %}" />
-    <meta property="og:description"  content="{% block og_description %}Namaz Vakitlerine anında eriş{% endblock %}" />
+    <meta property="og:url"          content="{{ canonical_url | default("https://cagrivakti.com.tr" ~ request.path) }}" />
+    <meta property="og:title"        content="{% block og_title %}{{ self.title() }}{% endblock %}" />
+    <meta property="og:description"  content="{% block og_description %}{{ self.description() }}{% endblock %}" />
     <meta property="og:image"        content="{{ _og_image }}" />
     <meta property="og:image:width"  content="1200" />
     <meta property="og:image:height" content="630" />
@@ -38,9 +37,9 @@
 
     {# ---- Twitter Card ---- #}
     <meta name="twitter:card"        content="summary_large_image" />
-    <meta name="twitter:url"         content="https://cagrivakti.com.tr{{ request.path }}" />
-    <meta name="twitter:title"       content="{% block twitter_title %}Çağrı Vakti{% endblock %}" />
-    <meta name="twitter:description" content="{% block twitter_description %}Namaz Vakitlerine anında eriş{% endblock %}" />
+    <meta name="twitter:url"         content="{{ canonical_url | default("https://cagrivakti.com.tr" ~ request.path) }}" />
+    <meta name="twitter:title"       content="{% block twitter_title %}{{ self.og_title() }}{% endblock %}" />
+    <meta name="twitter:description" content="{% block twitter_description %}{{ self.og_description() }}{% endblock %}" />
     <meta name="twitter:image"       content="{{ _og_image }}" />
 
     {# ---- JSON-LD Structured Data ---- #}
@@ -115,9 +114,7 @@
       ]
     }
     </script>
-    <script type="application/ld+json">
     {% block breadcrumb_json_ld %}{% endblock %}
-    </script>
 
     <link rel="icon" type="image/png" sizes="32x32" href="{{ favicon_uri }}">
     <link rel="apple-touch-icon" sizes="180x180" href="/static/icons/ios/180.png?v=3">
@@ -173,6 +170,10 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='ui/site.css', v=app_version) }}" media="screen">
     <link rel="stylesheet" href="{{ url_for('static', filename='ui/ramazan.css', rev=3) }}" media="screen">
     <style>{% include "_skeleton.css" %}</style>
+    <link rel="stylesheet" href="{{ url_for('static', filename='ui/new-year.css') }}?v=3">
+    <link rel="stylesheet" href="{{ url_for('static', filename='ui/music.css', v=2) }}">
+    <script defer src="{{ url_for('static', filename='ui/music.js', v=2) }}"></script>
+    <script defer src="{{ url_for('static', filename='ui/new-year.js') }}?v=2"></script>
     <noscript><style>.cv-line:empty,.cv-placeholder,#cv-fast[hidden] + .cv-fast-space {display:none!important}</style></noscript>
 </head>
 
@@ -236,7 +237,8 @@
     {# ================================================================
        NAVBAR
        ================================================================ #}
-    <nav class="navbar">
+    <div data-nosnippet style="display:contents">
+<nav class="navbar">
         <a href="{{ url_for('views.index') }}" class="nav-brand" title="Ana Sayfa" aria-label="Çağrı Vakti ana sayfa">
             <img src="/static/icons/cagri-vakti.svg" alt="" width="34" height="34" style="flex:none">
             <span>Çağrı Vakti</span>
@@ -283,7 +285,7 @@
                     ('orucu_bozan_durumlar','Orucu Bozan Durumlar'),('dini_gunler','Dini Günler'),('milli_gunler','Millî Günler')]),
                 ('Çağrı Vakti','circle-info', [
                     ('neden_biz','Neden Biz?'),('ilkelerimiz','İlkelerimiz'),('iletisim','İletişim'),
-                    ('ataturk','Atatürk')])
+                    ('ayca','Ayça Yazı Ailesi'),('ataturk','Atatürk')])
             ] %}
             {% for heading, icon, items in menu_groups %}
             <details name="cv-menu-group">
@@ -293,9 +295,25 @@
                 </div>
             </details>
             {% endfor %}
+            <div id="cvMusic" data-nosnippet>
+                <button type="button" aria-label="Fon müziği" aria-pressed="false">
+                    <svg width="30" height="30" viewBox="0 0 30 30" fill="currentColor" aria-hidden="true">
+                        <path d="M11 8v14l11-7z"/><path d="M10 8h4v14h-4zm7 0h4v14h-4z"/>
+                    </svg>
+                    <span>Fon müziği</span>
+                </button>
+                <input type="range" min="0" max="100" value="35" aria-label="Fon müziği ses düzeyi">
+                <select aria-label="Fon müziği seç">
+                    {% for slug, title in [('seher','Seher · Ud ve ney'), ('duru','Duru · Piyano'), ('yakamoz','Yakamoz · Kanun'), ('sukun','Sükûn · Yaylılar')] %}
+                    <option value="{{ slug }}" data-src="{{ url_for('static', filename='audio/' ~ slug ~ '.mp3') }}">{{ title }}</option>
+                    {% endfor %}
+                </select>
+                <small role="status"></small>
+            </div>
             <div class="menu-install">{{ menu_item('indir','Uygulamayı indir','mobile-screen-button') }}</div>
         </div>
     </nav>
+</div>
     {% if ramadan_info %}
     {% set next_fast = ramadan_info.start_date or ramadan_info.next_ramadan_date %}
     <aside id="cv-fast" hidden aria-label="Türkiye imsak ve iftar vakitleri"
@@ -320,7 +338,24 @@
     {# ================================================================
        MAIN CONTENT
        ================================================================ #}
+    <div class="ny-snow" aria-hidden="true"></div>
     <main id="main-content">
+        {% if request.endpoint == 'views.index' %}
+        <div class="cv-new-year" hidden data-nosnippet>
+            <div class="ny-greeting"><span aria-hidden="true">✦</span> <strong></strong> <span aria-hidden="true">✦</span></div>
+            <div class="ny-message">Yeni yıl hepimize sağlık, huzur ve umut getirsin.</div>
+            <details>
+                <summary>Yeni yılı kutlamak günah mı?</summary>
+                <div class="ny-note">
+                    <p><b>“Mutlu yıllar” demek ne anlama gelir?</b> Birine “Yeni yılın sağlıkla geçsin” derken onun iyiliğini diliyoruz. Diyanet’in yayımladığı ilmihal, miladî takvimi kullanmanın ve yeni yıl vesilesiyle iyi dilekleri paylaşmanın kendi başına sakıncasız görülebileceğini belirtiyor.</p>
+                    <p><b>Kutlamanın biçimi neden önemli?</b> Mısır Darü’l-İftası, bir okulun yılbaşı etkinliğiyle ilgili soruya verdiği yanıtta, İslam inancıyla çelişen bir davranış içermeyen sosyal kutlamalara katılmayı caiz görüyor. Bu yaklaşıma göre ailece sofraya oturup geçen yılı anmak ve gelecek yıl için dua etmek, başka bir dinin ibadetine katılmak anlamına gelmiyor.</p>
+                    <p>İlmihal ise başka dinlere özgü geleneklerin taklit edilmesi konusunda daha ihtiyatlı. Ayrıca yeni bir yıla girmek, içki ve kumar gibi yasakları değiştirmiyor. Kutlamayı tercih etmeyenlerin hassasiyetlerine de saygı gösterebiliriz.</p>
+                    <a href="https://webdosya.diyanet.gov.tr/DiyanetAnasayfa/UserFiles/DiniBilgiler/ilmihal_cilt_2.pdf#page=520">İlmihal II · Yılbaşı (PDF)</a>
+                    <a href="https://www.dar-alifta.org/en/fatwa/details/14800/young-children-celebrating-the-new-year">Mısır Darü’l-İftası · 14800 sayılı fetva (İngilizce)</a>
+                </div>
+            </details>
+        </div>
+        {% endif %}
         {% block content %}{% endblock %}
     </main>
 
